@@ -62,3 +62,7 @@ python experiments/single_result_edit/ffn_selector_control.py --cache cache --ra
 ```
 
 [Wider shortlist, same selector](ffn-margin-guard-control-48.json): with 48 instead of 16 proposals, the rank-504 case picked the same weight and still changed 38 held-out lists. The rank-555 case chose a different projection entry, changing 411 guard slots versus 547 at budget 16, but still moved the candidate set on every held-out query. More proposals improved the design criterion without solving transfer.
+
+### A coordinate is not a semantic identity
+
+I rotated both E5 embedding tables by the same three seeded orthogonal matrices. This preserves the exact dot scorer algebraically; the measured float32 score differences were at most `1.8e-6`, and the target stayed at rank 504 before any intervention. The same one-coordinate search on **normalized embedding factors** then chose axis **312** in the original basis and **276, 9, or 381** in the rotated bases. Each symbolic edit admitted the target at 500. Those rotated axes are directions in an equivalent score representation, **not** original ONNX weights. This is another reason to report how a coordinate was picked rather than give it a concept name. [Basis control](basis-dependence.json) · [code](basis_dependence.py).
