@@ -1,0 +1,243 @@
+{
+  "datasets": {
+    "nfcorpus": {
+      "corpus": 3633,
+      "train": 1200,
+      "test": 323,
+      "train_overlap_excluded": 5,
+      "training_grade_gt1_queries": 114,
+      "training_splits": [
+        "train",
+        "dev"
+      ],
+      "models": {
+        "bm25/global_pairwise": {
+          "pairs": 417120,
+          "eligible_queries": 1088,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.4174903290025251,
+            -0.2532258886497055,
+            0.11214819266645308,
+            0.25345877751162715,
+            0.017431328343516125,
+            0.22768110562943736
+          ]
+        },
+        "bm25/boundary_uniform": {
+          "pairs": 244680,
+          "eligible_queries": 866,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            -0.7164312082746481,
+            -2.5993004996381788,
+            0.09355330667821336,
+            0.10631415465409086,
+            0.05906583654401075,
+            0.08308451596016853
+          ]
+        },
+        "bm25/boundary_gain": {
+          "pairs": 244680,
+          "eligible_queries": 866,
+          "nonunit_weight_pairs": 1284,
+          "weights": [
+            -0.720685137912498,
+            -2.5957744670353273,
+            0.09396454011264857,
+            0.10690992185355486,
+            0.059325872126071474,
+            0.08427748497473254
+          ]
+        },
+        "bge/global_pairwise": {
+          "pairs": 459252,
+          "eligible_queries": 1185,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.1215167404369178,
+            0.10695272533683957,
+            0.1630033004009557,
+            0.18913516995927612,
+            0.08150200139151874,
+            0.17135844511273385
+          ]
+        },
+        "bge/boundary_uniform": {
+          "pairs": 217308,
+          "eligible_queries": 1016,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.045201151905902764,
+            0.04275492105959553,
+            -1.7418525868029884,
+            -1.7932092239683965,
+            -0.07716854600813894,
+            -0.03435273276175908
+          ]
+        },
+        "bge/boundary_gain": {
+          "pairs": 217308,
+          "eligible_queries": 1016,
+          "nonunit_weight_pairs": 924,
+          "weights": [
+            0.04440662463921311,
+            0.04301075635346016,
+            -1.7426755880250626,
+            -1.7938515050036752,
+            -0.07687857737229124,
+            -0.030973191726798792
+          ]
+        }
+      },
+      "elapsed_seconds": 34.16
+    },
+    "scifact": {
+      "corpus": 5183,
+      "train": 807,
+      "test": 300,
+      "train_overlap_excluded": 2,
+      "training_grade_gt1_queries": 0,
+      "training_splits": [
+        "train"
+      ],
+      "models": {
+        "bm25/global_pairwise": {
+          "pairs": 10776,
+          "eligible_queries": 789,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.3062882680680534,
+            0.24017214832834433,
+            0.3207763900131635,
+            0.529314066231453,
+            0.1671471158316046,
+            0.23876106691652935
+          ]
+        },
+        "bm25/boundary_uniform": {
+          "pairs": 300,
+          "eligible_queries": 24,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            -1.0242042080368616,
+            -1.4766852299169977,
+            0.6529833262833318,
+            0.4946638415191897,
+            0.2133073923254851,
+            -0.1945425271150229
+          ]
+        },
+        "bm25/boundary_gain": {
+          "pairs": 300,
+          "eligible_queries": 24,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            -1.0242042080368616,
+            -1.4766852299169977,
+            0.6529833262833318,
+            0.4946638415191897,
+            0.2133073923254851,
+            -0.1945425271150229
+          ]
+        },
+        "bge/global_pairwise": {
+          "pairs": 11004,
+          "eligible_queries": 807,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.2652886672161549,
+            0.2721037464368493,
+            0.3985900207542845,
+            0.46745738176736323,
+            0.0676065778823713,
+            0.15990000239364227
+          ]
+        },
+        "bge/boundary_uniform": {
+          "pairs": 156,
+          "eligible_queries": 13,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.31496550984095445,
+            0.27414496502072905,
+            -1.6222126152066068,
+            -1.5498647640229217,
+            0.025009390274982196,
+            -0.2936712776375596
+          ]
+        },
+        "bge/boundary_gain": {
+          "pairs": 156,
+          "eligible_queries": 13,
+          "nonunit_weight_pairs": 0,
+          "weights": [
+            0.31496550984095445,
+            0.27414496502072905,
+            -1.6222126152066068,
+            -1.5498647640229217,
+            0.025009390274982196,
+            -0.2936712776375596
+          ]
+        }
+      },
+      "elapsed_seconds": 16.33
+    }
+  },
+  "config": {
+    "datasets": [
+      "nfcorpus",
+      "scifact"
+    ],
+    "batch_size": 40,
+    "retrieval_batch_size": 16,
+    "threads": 6,
+    "max_tokens": 128,
+    "train_cap": 1200,
+    "test_limit": 0,
+    "seed": 1234
+  },
+  "models": {
+    "bge": {
+      "id": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "onnx": "onnx/model.onnx",
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "doc_prefix": "",
+      "pooling": "cls"
+    },
+    "e5": {
+      "id": "Xenova/e5-small-v2",
+      "revision": "02af79985278377e65c724a76275707cb0333c70",
+      "onnx": "onnx/model.onnx",
+      "query_prefix": "query: ",
+      "doc_prefix": "passage: ",
+      "pooling": "mean"
+    },
+    "minilm": {
+      "id": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "onnx": "onnx/model.onnx",
+      "query_prefix": "",
+      "doc_prefix": "",
+      "pooling": "mean"
+    }
+  },
+  "archive_md5": {
+    "nfcorpus": "a89dba18a62ef92f7d323ec890a0d38d",
+    "scifact": "5f7d1de60b170fc8027bb7898e2efca1"
+  },
+  "python": "3.12.16",
+  "platform": "x86_64",
+  "versions": {
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.6.1",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.22.2"
+  },
+  "candidate_budget": 500,
+  "retrieval_depth": 2000,
+  "protected_head": 10,
+  "tail_policy_protected_head": 250
+}
