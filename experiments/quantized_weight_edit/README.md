@@ -37,3 +37,33 @@ Held-out changes in percentage points versus the frozen baseline; `Irrelevant Δ
 | E5 / 8 bits | Yes | Quantized | −0.12 | −1.14 | −0.17 | −0.78 |
 
 **Do not promote these edits on WANDS.** The Exact recall intervals cross zero for every nonzero edit, every nonzero edit changed candidate membership on all 352 test queries, and most edits lost more Partial recall than the validation guard allowed. The margin loss reduced Partial loss for float-trained BGE, but did not fix transfer and made the E5 tradeoff worse. The successful sparse, retrospectively mined one-result cases are not evidence that optimizing shared quantized weights improves retail retrieval broadly.
+
+## Pairwise loss on missed positives
+
+I replaced the judged-list training term with weighted logistic comparisons: each judged missed Exact from 501–2,000 outranks a lower-grade judged result already inside 500. Irrelevant negatives get full weight; lower-grade non-Irrelevant items receive 0.3 weight. The frozen score anchor, Partial margin control, and validation decision stay the same.
+
+| Quantized training | Exact@500 Δ | Partial@500 Δ | nDCG@10 Δ | Irrelevant Δ |
+|---|---:|---:|---:|---:|
+| [BGE / 6 bits](wands-bge-6-pairwise.json) | +0.17 pp | −0.26 pp | −0.01 pp | −0.53 per list |
+| [E5 / 8 bits](wands-e5-8-pairwise.json) | +0.05 pp | +0.09 pp | +0.04 pp | −0.13 per list |
+
+The pairwise objective had a better tradeoff than the guarded listwise recipe here, especially for BGE, but comparison with its float-training control does not show that learning through the quantizer helped. Both Exact-recall intervals cross zero, and both selected pairwise patches changed all 352 test candidate sets.
+
+```sh
+PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --model bge --bits 6 --partial-guard .5 --objective pairwise --out experiments/quantized_weight_edit/wands-bge-6-pairwise.json
+```
+
+### How the sparse support was selected
+
+Start with the full fit-only LayerNorm update, then rank candidate coordinates by their expected typical change to a query embedding channel: `abs(delta_bias)` for bias and `abs(delta_scale) × RMS(fit activation)` for scale. Fix the top **16** or **64** coordinates before retraining and force every other optimizer update to zero. Validation can pick either support, and unchanged baseline is still eligible. This searches only supports proposed by the full fit, not every 16- or 64-weight combination.
+
+For [BGE / six bits with the pairwise target](wands-bge-6-sparse.json), validation picked 64 weights. The quantization-aware version delivered **+0.36 points Exact recall@500** (paired interval **−0.24 to +1.14**), **−0.40 Partial recall** and **−0.14 nDCG@10**, with a mean decrease of **0.38** judged Irrelevant candidates. It changed every test candidate list and did not meet the held-out Partial guard. Sparsity limits how many weights change, not how many queries change.
+
+## ESCI check
+
+The [listwise](esci-e5-8-protected.json) and [pairwise](esci-e5-8-pairwise.json) E5/8-bit runs both used an independent sampled **9,054-product** catalog. Only **13 of 192** fit queries supplied a judged Exact miss in ranks 501–2,000 plus a valid weaker comparator. Neither training mode under either objective made it past validation with a useful edit, so all four selection policies returned the unchanged checkpoint. That is a no-promotion result for this sample and mining rule, not evidence that ESCI retrieval cannot be improved.
+
+```sh
+PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --model bge --bits 6 --partial-guard .5 --objective pairwise --sparse-support 16 64 --out experiments/quantized_weight_edit/wands-bge-6-sparse.json
+PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --dataset esci --model e5 --bits 8 --partial-guard .5 --objective pairwise --out experiments/quantized_weight_edit/esci-e5-8-pairwise.json
+```

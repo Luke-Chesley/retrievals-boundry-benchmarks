@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from scipy.special import logsumexp
+from scipy.special import expit, logsumexp
 
 from benchmark import encode
 from semantic_relevance import sample
@@ -33,7 +33,7 @@ def score_ranks(raw, docs, levels, k):
 
 def pack(raw, docs, truth, fit, levels):
     order = score_ranks(raw[fit], docs, levels, 2000)
-    selected, positives, mask, examples, protected, boundary = [], [], [], [], [], []
+    selected, positives, mask, examples, protected, boundary, pair_weight = [], [], [], [], [], [], []
     for i, r in zip(fit, order):
         y = np.array([truth[i].get(j, -1) for j in r], dtype=np.int8)
         miss = r[500:][y[500:] == 3][:12]
@@ -51,14 +51,21 @@ def pack(raw, docs, truth, fit, levels):
         mask.append(np.arange(46) < n)
         keep = set(r[:500])
         protected.append(np.pad(np.array([k in keep and truth[i][k] == 2 for k in ids]), (0, 46 - n)))
+        pos = np.arange(46) < len(miss)
+        neg = np.pad(np.array([float(k in keep and truth[i][k] < 3) * (1. if truth[i][k] == 0 else .3)
+                               for k in ids]), (0, 46 - n))
+        pair = pos[:, None] * neg[None, :]
+        pair_weight.append(pair / max(float(pair.sum()), 1.0))
         boundary.append(docs[r[499]])
         examples.append(i)
     if not examples:
         raise RuntimeError("No training list supplies missed Exact and judged weaker items")
-    return np.array(examples), np.stack(selected), np.stack(positives), np.stack(mask), np.stack(protected), np.stack(boundary)
+    return (np.array(examples), np.stack(selected), np.stack(positives), np.stack(mask),
+            np.stack(protected), np.stack(boundary), np.stack(pair_weight))
 
 
-def train(raw, h, docs, target, valid, levels, anchor_levels, regularization, epochs, protected, boundary, partial_guard):
+def train(raw, h, docs, target, valid, levels, anchor_levels, regularization,
+          epochs, protected, boundary, partial_guard, pair_weight, objective, allowed=None):
     """Use an identity straight-through derivative for row rounding."""
     t = .025
     a = unit(round_rows(raw, anchor_levels))
@@ -79,7 +86,12 @@ def train(raw, h, docs, target, valid, levels, anchor_levels, regularization, ep
         q = rounded / norm
         scores = np.where(valid, np.einsum("nkd,nd->nk", docs, q) / t, -1e6)
         exp = np.exp(scores - logsumexp(scores, axis=1, keepdims=True))
-        grad = np.einsum("nk,nkd->nd", exp - y, docs) / (len(raw) * t)
+        if objective == "pairwise":
+            pg = pair_weight * expit(scores[:, None, :] - scores[:, :, None])
+            dlogit = .65 * (exp - anchor) + .35 * (pg.sum(axis=1) - pg.sum(axis=2))
+        else:
+            dlogit = exp - y
+        grad = np.einsum("nk,nkd->nd", dlogit, docs) / (len(raw) * t)
         if partial_guard:
             current_margin = scores - (np.sum(boundary * q, axis=1) / t)[:, None]
             shortfall = np.maximum(0., original_margin - current_margin - .05) * protected
@@ -87,6 +99,8 @@ def train(raw, h, docs, target, valid, levels, anchor_levels, regularization, ep
             grad -= (2 * partial_guard / (protected_count * t)) * penalty
         grad = (grad - q * (grad * q).sum(1, keepdims=True)) / norm
         direction = np.stack(((grad * h).sum(0), grad.sum(0))) + regularization * edit
+        if allowed is not None:
+            direction *= allowed
         m = .9 * m + .1 * direction
         v = .999 * v + .001 * direction**2
         edit -= .003 * (m / (1 - .9**step)) / (np.sqrt(v / (1 - .999**step)) + 1e-8)
@@ -166,7 +180,7 @@ def run(o):
                        key=lambda i: hashlib.sha256(("wands-qat:" + normalized_query(q[i])).encode()).digest())
         valid, fit = np.array(split[:32]), np.array(split[32:])
         test = np.array([i for i, s in enumerate(q) if held_out(s)])
-    idx, short, y, m, protect, cut = pack(raw, quant_docs, truth, fit, levels)
+    idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels)
     validation_base = measure(score_ranks(raw[valid], quant_docs, levels, 500), truth, valid).mean(0)
     test_queries = [q[i] for i in test]
     raw_test = forward_raw(ckpt, tokenizer, cfg, test_queries, o.threads)
@@ -180,18 +194,40 @@ def run(o):
         out["catalog_size"] = len(docs)
         out["metrics"][1] = "Substitute recall@500"
         out["graded_ndcg_gains"] = {"Exact": 3, "Substitute": 1, "Complement": 0, "Irrelevant": 0}
+    if o.sparse_support:
+        out["sparse_support_menu"] = o.sparse_support
+    if o.objective != "listwise":
+        out["objective"] = o.objective
+        out["fit_queries_with_cross_boundary_pairs"] = int(np.count_nonzero(np.any(pair, axis=(1, 2))))
     if o.partial_guard:
         out["partial_guard_strength"] = o.partial_guard
         out["fit_protected_partial_pairs"] = int(protect.sum())
     for name, mode in [("float_query_training", None), ("quantized_query_training", levels)]:
         variants = [{"l2": 0., "validation_deltas": [0., 0., 0., 0.], "delta": np.zeros((2, len(gamma)))}]
-        for r in (.05, .5):
-            history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard)
-            for steps, edit in history.items():
+        def append(trained, r, support=None):
+            for steps, edit in trained.items():
                 current = raw[valid] + h[valid] * edit[0] + edit[1]
                 v = measure(score_ranks(current, quant_docs, levels, 500), truth, valid).mean(0) - validation_base
-                variants.append({"l2": float(np.linalg.norm(edit)), "validation_deltas": v.tolist(), "delta": edit,
-                                 "regularization": r, "steps": steps})
+                variant = {"l2": float(np.linalg.norm(edit)), "validation_deltas": v.tolist(), "delta": edit,
+                           "regularization": r, "steps": steps}
+                if support is not None:
+                    variant["support"] = support
+                variants.append(variant)
+
+        for r in (.05, .5):
+            history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard, pair, o.objective)
+            if not o.sparse_support:
+                append(history, r)
+                continue
+            factors = np.stack((np.sqrt(np.mean(h[idx] ** 2, axis=0)), np.ones(len(gamma))))
+            importance = np.abs(history[120] * factors).ravel()
+            coordinates = np.argsort(-importance, kind="stable")
+            for count in o.sparse_support:
+                support = np.zeros(importance.shape, dtype=bool)
+                support[coordinates[:count]] = True
+                mt = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut,
+                           o.partial_guard, pair, o.objective, support.reshape(history[120].shape))
+                append(mt, r, count)
         eligible = [z for z in variants if z["validation_deltas"][1] >= -.0025 and z["validation_deltas"][2] >= -.0025]
         pick = max(eligible, key=lambda z: (z["validation_deltas"][0], -z["l2"]))
         delta = pick["delta"]
@@ -223,4 +259,6 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--partial-guard", type=float, default=0.)
+    p.add_argument("--objective", choices=["listwise", "pairwise"], default="listwise")
+    p.add_argument("--sparse-support", type=int, nargs="+", default=[])
     run(p.parse_args())
