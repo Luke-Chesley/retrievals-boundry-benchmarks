@@ -384,3 +384,15 @@ The number of useful possibilities drops sharply as the protection set grows. Th
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/guard_scaling_events.py --cache cache --model bge --bits 6 --out experiments/single_result_edit/guard-scaling-events-bge-6.json
 ```
+
+**Can one activation-scaled weight help with wider retail guards?** On the BGE/WANDS **502** case, a single scale weight achieved **502 → 500** while preserving **991** protected codes (479 WANDS + 512 retail). The one-bias search had no passing option under the 512 retail guards. The scale patch changed **2/1,500** held-out retail lists, versus **5/1,500** for the less-guarded one-bias patch. With 1,024 retail guards, the same case needed one scale plus one bias, preserving all **1,503** protected codes and again changing **2/1,500** held-out lists. For the **501 → 496** case, the wider affine patch did not improve the **3/1,500** external churn of the original single bias. [BGE scale and affine transfer](bge-affine-guard.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/bge_affine_guard.py --cache cache
+```
+
+**Physical replay at the largest guard.** I applied the two highest-priority favorable BGE proposals to the actual ONNX model, each as a separate one-float edit from the original checkpoint. Both reproduced their forecast and kept all **4,575** protected query codes unchanged. The stronger patch admitted **two judged Exact** results, with no Exact removed or Irrelevant added, within **four** target candidate replacements. It also left all **1,500** reserved ESCI test strings unchanged: **6,075** other queries in these combined checks. The second patch admitted one judged Exact via one candidate replacement, but changed **three** reserved lists. These were selected from mined near-boundary events in WANDS, not repairs guaranteed for a preselected mistake. The larger retail test remains essential before relying on either edit. [Physical wide-guard replays](guard-scaling-bge-physical.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/guard_scaling_events.py --cache cache --model bge --bits 6 --guards 4096 --physical 2 --audit 1500 --out experiments/single_result_edit/guard-scaling-bge-physical.json
+```

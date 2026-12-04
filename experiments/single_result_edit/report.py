@@ -68,6 +68,13 @@ def render(root):
             out.append(f"- BGE/WANDS 6-bit: rank **501 → {x['rank_after']}**, "
                        f"**{x['unchanged_other_code_rows']}** other benchmark and **{independent['bitwise_equal_score_rows']}** external finance rows unchanged; "
                        f"**{r['changed_external_top500_membership']}/{retail['n']}** independent retail lists changed. [Retail audit](bge-wands-external.json)")
+        large=load("guard-scaling-bge-physical.json")
+        if large:
+            x=large["physical"][0]
+            audit=x["reserved_audit"]
+            out.append(f"- Mined BGE one-weight patch: **{x['physical']['Exact_added']}** Exact admissions on one target query, "
+                       f"**{x['exact_unchanged_guard_codes']}** guards and **{audit['size'] - audit['code_rows_changed']}** reserved retail codes unchanged. "
+                       "[Wide-guard physical replay](guard-scaling-bge-physical.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",

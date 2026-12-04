@@ -12,6 +12,7 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - One bias plus one scale on the same channel: rank **503 → 499**, **979** protected score rows identical. [Affine replay](affine-plateau.json)
 - Separate BGE/FiQA 10-bit replay: rank **501 → 499**, **775** other codes identical; **1/480** external lists changed. [Crossover](crossover-bge-fiqa-10.json)
 - BGE/WANDS 6-bit: rank **501 → 496**, **479** other benchmark and **648** external finance rows unchanged; **3/2000** independent retail lists changed. [Retail audit](bge-wands-external.json)
+- Mined BGE one-weight patch: **2** Exact admissions on one target query, **4575** guards and **1500** reserved retail codes unchanged. [Wide-guard physical replay](guard-scaling-bge-physical.json)
 
 ## Physical E5 query-encoder edits
 
