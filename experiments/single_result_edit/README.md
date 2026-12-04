@@ -331,3 +331,15 @@ PYTHONPATH=. python experiments/single_result_edit/crossover_precision_control.p
 ```
 
 The smaller-width sweep also found **two BGE / WANDS 6-bit** repairs (501 → 496, 502 → 500) out of ten opportunities, each with all 479 other codes unchanged. [At 10 bits on WANDS](crossover-bge-wands-10.json), the same encoder had zero repairs out of nine. In FiQA, [BGE at 6 bits](crossover-bge-fiqa-6.json) had no eligible near-cutoff positive in the selection slice; E5 had [0/1 at 6 bits](crossover-e5-fiqa-6.json) and [0/2 at 10 bits](crossover-e5-fiqa-10.json). These nulls constrain the tested search, not every possible one-weight parameterization. [6-bit BGE / WANDS results](crossover-bge-wands-6.json).
+
+**Frozen 6-bit BGE patches, independent finance queries.** The 501 → 496 repair had one target-list admission (judged Exact) and did not remove a judged Exact or add a judged Irrelevant. It also preserved every score on **648 independently sourced FiQA test strings** scored against the same WANDS item index, in addition to the 479 other WANDS guard queries. The 502 → 500 edit admitted a judged Exact and removed a judged Irrelevant, but changed three of those 648 external candidate sets. The first case is a stronger observed locality result, not a universal guarantee. Both still modify almost all other item scores for the target query. [6-bit transfer](crossover-bge-wands-6-transfer.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/model_crossover.py --cache cache --model bge --dataset wands --bits 6 --external-fiqa --out experiments/single_result_edit/crossover-bge-wands-6-transfer.json
+```
+
+**Cost of changing precision, with no model edit.** Across the two encoders and two catalogs, replacing float32 scoring with 6-bit row codes changed about **21–34 of 500 candidates per query on average**. At 10 bits the average was **1.3–2.1**. On BGE/WANDS, 6-bit replay changed the candidate set for every one of the 277 held-out queries with judged Exact results; mean Exact recall@500 was **0.44 percentage points lower** than float32 (paired 95% bootstrap interval **−1.32 to +0.18** points). That is why a counterexample at lower precision is not a reason to change a serving system's quantizer. [BGE/WANDS](precision-quality-bge-wands.json) · [E5/WANDS](precision-quality-e5-wands.json) · [BGE/FiQA](precision-quality-bge-fiqa.json) · [E5/FiQA](precision-quality-e5-fiqa.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/precision_quality.py --cache cache --model bge --dataset wands --out experiments/single_result_edit/precision-quality-bge-wands.json
+```
