@@ -7,7 +7,7 @@ import numpy as np
 
 from quantized_plateau import codes, upper
 from quantized_index import scalar_quantize
-from run import physical_beta, rank, raw_vectors, unit
+from run import physical_beta, rank, raw_vectors, stable_top, unit
 from wands_transfer import data, held_out, normalized_query, wands_embeddings
 
 
@@ -37,6 +37,7 @@ def run(o):
                 selected.append((r+1,i,p));break
     before,i,item=sorted(selected)[ind]
     g=np.array([k for k in range(len(Q)) if k!=i])
+    old_top=set(stable_top(original[i],500))
     sign=float(np.sign(delta))
     out={"selected_original_rank":before,"recorded_delta":delta,
          "conservative_next_guard_code_threshold":upper(raw[g],j,sign),
@@ -52,7 +53,10 @@ def run(o):
         changed=codes(x)
         q8=unit(changed.astype(np.float32))
         score=q8@docs.T
-        out["trials"][str(mult)]={"method":typ,"quantized_target_rank":rank(score[i],item),
+        new_top=set(stable_top(score[i],500))
+        out["trials"][str(mult)]={"target_added_judgments":[R[i].get(int(k),"unjudged") for k in sorted(new_top-old_top)],
+               "target_evicted_judgments":[R[i].get(int(k),"unjudged") for k in sorted(old_top-new_top)],
+               "method":typ,"quantized_target_rank":rank(score[i],item),
                "other_codes_unchanged":int(np.sum(np.all(changed[g]==z[g],axis=1))),
                "other_score_rows_bitwise_unchanged":int(np.sum(np.all(score[g]==original[g],axis=1))),
                "target_query_other_scores_changed":int(np.sum(

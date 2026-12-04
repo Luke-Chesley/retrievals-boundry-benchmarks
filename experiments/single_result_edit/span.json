@@ -3,7 +3,7 @@
   "document_count": 42994,
   "embedding_dim": 384,
   "document_embedding_rank_relative_tol_1e-8": 384,
-  "min_singular_value": 0.0006642066096947397,
+  "min_singular_value": 0.0006642065709994552,
   "max_singular_value": 188.8713037874612,
   "example_noncollinear_query_abs_dot": 0.6720463805924051,
   "scope": "exact real-valued equality of all scores for at least two noncollinear protected queries; one global final LayerNorm bias vector only",
@@ -26,5 +26,25 @@
       "query_rank_excluding_target_query": 384,
       "norm_of_target_query_component_outside_other_query_span": 4.284618549998134e-15
     }
-  ]
+  ],
+  "quantized_full_index_rank": {
+    "6": {
+      "minimum_query_rank_after_dropping_one": 384,
+      "minimum_doc_rank_after_dropping_one": 384,
+      "sampled_query_removals": 16,
+      "sampled_doc_removals": 26
+    },
+    "8": {
+      "minimum_query_rank_after_dropping_one": 384,
+      "minimum_doc_rank_after_dropping_one": 384,
+      "sampled_query_removals": 16,
+      "sampled_doc_removals": 26
+    },
+    "10": {
+      "minimum_query_rank_after_dropping_one": 384,
+      "minimum_doc_rank_after_dropping_one": 384,
+      "sampled_query_removals": 16,
+      "sampled_doc_removals": 26
+    }
+  }
 }

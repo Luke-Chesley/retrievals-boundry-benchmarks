@@ -182,3 +182,46 @@ python experiments/single_result_edit/plateau_window.py --cache cache
 ```
 
 The exact same int8 edit, replayed against the same index on **500 independently sampled ESCI query strings** absent from the WANDS cohort, preserved **498/500** score rows bit-for-bit. It changed top-500 membership for **one** external query and top-ten order for **two**. So the finite-cohort success is genuine and also does not generalize perfectly. [500-query transfer](plateau-transfer.json), `python experiments/single_result_edit/plateau_transfer.py --cache cache`.
+
+### How wide is that exception?
+
+- In the same exhaustive-cosine simulation, signed **6-bit** rounding allowed one physical edit to move a different near miss **502 → 492**, with all other 479 score rows identical (**1 of 8** sampled near misses). At **8 bits**, the verified 503 → 499 case is **1 of 6**. At **10 bits**, none of the six eligible cases passed the conservative screen. Baseline judged Exact recall@500 remained within 0.05 points of float32 in each of these particular replays; this does not pick a production quantizer. [Precision sweep](precision-sweep.json).
+- Widening the closed-cohort guard to include **256 added queries** kept the same int8 patch feasible and physically preserved the **735** guarded code vectors. Requiring protection for **500 or 1,000** added queries eliminated that option, and no other eligible target had a passing one-float proposal. [Guard size replay](plateau-scale.json).
+- Trying **two** individually safe code-bin switches together found no additional closed-cohort repair in these six cases. This tests a limited conservative search, not a bound on all coordinated edits. [Two-coordinate audit](quantized-pairs.json).
+
+### Related model-editing ideas
+
+[AlphaEdit (ICLR 2025)](https://proceedings.iclr.cc/paper_files/paper/2025/hash/29c8c615b3187ee995029284702d3f43-Abstract-Conference.html) constrains edit locality using the null space of protected representations; the token-state guard above is analogous but tests a different, dense retrieval problem. [SERAC (ICML 2022)](https://arxiv.org/abs/2206.06520) uses an explicit memory and a scope decision instead of relying entirely on a shared parameter edit. The exact query–item overlay here is a simpler retrieval analogue, not an implementation or replication of either paper.
+
+```sh
+python experiments/single_result_edit/precision_sweep.py --cache cache
+python experiments/single_result_edit/plateau_scale.py --cache cache
+python experiments/single_result_edit/quantized_pairs.py --cache cache
+```
+
+The exception did not replicate under every quantizer or encoder. With **fixed per-channel int8 query scales** calibrated on 32 fit queries, none of seven eligible WANDS misses had a passing one-weight proposal. The **BGE / FiQA** row-wise int8 replay against 57,638 documents had two eligible misses (ranks 509 and 517), and neither passed the conservative screen with all other query codes protected. These are small diagnostic samples; they indicate dependence on exact score and quantization geometry, not that these encoders categorically cannot do it. [Static-scale WANDS](static-quantization.json), [BGE FiQA int8](bge-plateau.json).
+
+```sh
+python experiments/single_result_edit/static_quantization.py --cache cache
+python experiments/single_result_edit/bge_plateau.py --cache cache
+```
+
+### Searching for and composing local effects
+
+Across 768 signed directions, a conservative map of the first isolated int8 bin crossings found **719 events across 380 queries**. Of these events, 376 changed candidate membership, 11 admitted a judged Exact, and 24 removed a judged Irrelevant. These are retrospective event counts, not independent success rates or net gains; unjudged replacements are not necessarily good. Eight selected events were physically replayed. All matched their forecasts while preserving the other 479 query codes and rankings. In the 503 → 499 case specifically, the edit added **one Exact and one Irrelevant**, and evicted **two Substitutes**. So improving the nominated result did not cleanly improve the full candidate list. [Event map](quantized-event-map.json) · [Target swaps](plateau-window.json).
+
+Applying **five distinct bias edits together** reproduced all five individually edited target query codes and preserved all scores and rankings for the other **475 WANDS queries**. Four targets admitted a known Exact, and a fifth removed a known Irrelevant. One target also admitted an Irrelevant. On 500 new ESCI query strings scored against the unchanged WANDS index, **492** score rows remained bit-for-bit identical and **six** top-500 sets changed. Separately, scanning a single weight for a simultaneous repair of two preselected near misses found no edit satisfying both in the tested windows. [Five-edit replay](plateau-composition.json) · [Two targets, one weight](two-queries-one-weight.json).
+
+The fixed-score span check still applies after quantization: at 6, 8 and 10 bits the other vectors had numerical rank 384 after every sampled query or document removal. The plateau finds a query-local effect on a finite cohort; it is not an item-local score change within that query. For a guaranteed one-pair score change, use the explicit query–item override instead. [Quantized span audit](span.json).
+
+```sh
+python experiments/single_result_edit/quantized_event_map.py --cache cache
+python experiments/single_result_edit/plateau_composition.py --cache cache --external 500
+python experiments/single_result_edit/two_queries_one_weight.py --cache cache
+```
+
+With a requested budget of 20, the same search found **15** distinct edits that could be composed. A physical replay again reproduced every individually edited target code and preserved the other **465** WANDS score rows and rankings. Across the 15 targets the top 500 admitted **seven judged Exact** results and removed **12 judged Irrelevant** results, with **two judged Irrelevant** additions and no Exact removals. On the same 500 external strings, **17 score rows** and **12 top-500 sets** changed. This was a retrospective selection using WANDS judgments and whole-cohort guards, not an unbiased estimate of gain on new queries. [Larger composition](plateau-composition-20.json).
+
+```sh
+python experiments/single_result_edit/plateau_composition.py --cache cache --edits 20 --external 500 --out experiments/single_result_edit/plateau-composition-20.json
+```

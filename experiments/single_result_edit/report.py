@@ -11,6 +11,21 @@ def render(root):
     out=["# Single-result edit: evidence table","",
          "Generated from aggregate JSON. Membership and order are distinct from scores. "+
          "All population claims are limited to these public held-out slices.",""]
+    a=load("quantized-plateau.json")
+    if a:
+        out+=["## Verified int8 locality exception",""]
+        for t in a["trials"]:
+            v=t["methods"]["whole_cohort"]
+            if v.get("candidate_edits",0):
+                out.append(f"- Rank **{t['before']} → {v['target_new_rank']}** with one stored bias float; "
+                       f"**{v['guard_score_rows_bitwise_unchanged']}/{v['designated_guards']}** other query score rows bitwise unchanged. "
+                       f"{v['same_query_other_items_scores_changed']:,} other product scores for the target query changed. [Replay](quantized-plateau.json)")
+        x=load("plateau-transfer.json")
+        if x:
+            z=x["quantized_scoring"]
+            out.append(f"- Out of cohort, **{z['bitwise_equal_score_rows']}/{z['queries']}** score rows stayed identical. "
+                       f"[External query probe](plateau-transfer.json)")
+        out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",
           "|---|---:|---:|---:|"]

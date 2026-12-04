@@ -2,6 +2,11 @@
 
 Generated from aggregate JSON. Membership and order are distinct from scores. All population claims are limited to these public held-out slices.
 
+## Verified int8 locality exception
+
+- Rank **503 → 499** with one stored bias float; **479/479** other query score rows bitwise unchanged. 42,956 other product scores for the target query changed. [Replay](quantized-plateau.json)
+- Out of cohort, **498/500** score rows stayed identical. [External query probe](plateau-transfer.json)
+
 ## Physical E5 query-encoder edits
 
 | Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |

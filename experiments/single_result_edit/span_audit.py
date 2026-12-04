@@ -30,6 +30,10 @@ def main(o):
     x2=h.T@h
     q2=rawq.T@rawq
     seen=set()
+    def quantized(a,bits):
+        levels=2**(bits-1)-1
+        scale=np.maximum(np.abs(a).max(axis=1,keepdims=True),1e-12)/levels
+        return unit(np.clip(np.rint(a/scale),-levels,levels))
     out["excluded_target_audits"]=[]
     dimension=lambda gram: int(np.sum(np.linalg.eigvalsh(gram)>1e-12))
     for lo,hi in ((501,520),(555,590),(700,850)):
@@ -44,6 +48,17 @@ def main(o):
             "query_rank_excluding_target_query":dimension(q2-np.outer(rawq[i],rawq[i])),
             "norm_of_target_query_component_outside_other_query_span":float(np.linalg.norm(rawq[i]-q_other.T@coef))}
         out["excluded_target_audits"].append(row)
+    out["quantized_full_index_rank"]={}
+    for bits in (6,8,10):
+        qk=quantized(rawq,bits)
+        dk=quantized(h,bits)
+        qr=qk.T@qk
+        dr=dk.T@dk
+        out["quantized_full_index_rank"][str(bits)]={
+            "minimum_query_rank_after_dropping_one":min(dimension(qr-np.outer(v,v)) for v in qk[::31]),
+            "minimum_doc_rank_after_dropping_one":min(dimension(dr-np.outer(v,v)) for v in dk[::1703]),
+            "sampled_query_removals":len(qk[::31]),
+            "sampled_doc_removals":len(dk[::1703])}
     o.out.parent.mkdir(exist_ok=True,parents=True)
     p=o.out.with_suffix(".partial.json");p.write_text(json.dumps(out,indent=2)+"\n");p.replace(o.out)
 
