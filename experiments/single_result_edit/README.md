@@ -298,3 +298,15 @@ Selecting offsets that protected only the design queries was much less reliable:
 ```sh
 python experiments/single_result_edit/item_bias_census.py --cache cache
 ```
+
+**False-positive removal.** The corresponding negative item bias can drop a judged Irrelevant item from the candidate set. Across **16,157** judged Irrelevant query–item pairs already in the top 500, **2,586** had a buffered offset preserving every other membership set, and **229** also preserved every other full top-500 order. Only **22** of those 229 would replace the bad result with a judged Exact at the boundary, so demotion alone should not be treated as a clean gain. Three verified examples demoted the wrong item from rank **245**, **478**, or **499** to **501** and admitted an Exact without changing any of the other 479 ordered lists. All 479 other queries' scores for that product still changed. [Demotion census](item-demotion-census.json).
+
+```sh
+python experiments/single_result_edit/item_demotion_census.py --cache cache
+```
+
+I also screened **302** explicit two-item swaps: remove a chosen Irrelevant at rank 481–499 and admit a chosen Exact at rank 502–520. Neither item offset alone can make that specific swap, because one would evict the current rank-500 item and the other would admit the current rank-501 item. No two-offset point passed the conservative bounds for protecting every other ordered list in this slice. The exact query–item override remains preferable when you need this precise swap without global score changes. [Paired item offsets](paired-item-bias.json).
+
+```sh
+python experiments/single_result_edit/paired_item_bias.py --cache cache
+```
