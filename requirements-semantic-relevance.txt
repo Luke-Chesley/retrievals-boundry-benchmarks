@@ -1,0 +1,2 @@
+-r requirements-weight-edit.txt
+pyarrow==19.0.1

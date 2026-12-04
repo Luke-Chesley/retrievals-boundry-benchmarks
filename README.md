@@ -134,3 +134,16 @@ python ranker_adaptive.py --cache cache --fresh arguana
 python ranker_expansion.py --cache cache --datasets scifact nfcorpus arguana --models e5 --cross
 python ranker_expansion_report.py
 ```
+
+### Semantic relevance for product search
+
+See the [public ESCI pilot](results/semantic_relevance/PROGRESS.md).
+This tests graded product-intent matching rather than generic document
+retrieval. The original title/list data is downloaded as needed and not
+included in this repository.
+
+```bash
+pip install -r requirements-semantic-relevance.txt
+OPENBLAS_NUM_THREADS=2 python semantic_relevance.py --cache cache
+OPENBLAS_NUM_THREADS=2 python semantic_transfer.py --cache cache
+```

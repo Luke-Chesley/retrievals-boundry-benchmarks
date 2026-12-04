@@ -60,3 +60,14 @@ Recall@500 was 95.95% for both by construction. BM25-only ranking was
 worse than MiniLM-only (−8.12 points). This supports the fusion transferring
 to a different domain with a lexical first stage; it does not yet validate
 the learned fusion or the E5 edit there. See [the lexical-first control](arguana-lexical-first.json).
+
+## Cross-encoder versus the learned fusion on matched queries
+
+On the same 256 E5 queries per dataset, reranking the fusion shortlist
+with cross-encoder scores alone (40 pairs) moved nDCG@10 by **+1.81 points**
+on NFCorpus [+0.46, +3.09] and **−1.89 points** on SciFact [−5.21, +1.51]
+versus fixed two-way fusion. The lightweight learned fusion moved **+2.70**
+and **+3.89 points** on these identical cohorts. A label-perfect reorder
+of just the 40 had over 22 points of headroom on both, so the limited
+candidate shortlist does not explain all of the remaining ranker gap.
+See [the report](RESULTS.md) for 10/20/40, mixtures, and paired comparisons.
