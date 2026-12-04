@@ -1,0 +1,11 @@
+# Gate-only fusion of frozen semantic scores
+
+The prior semantic verifier sometimes passed fewer complements by passing more truly irrelevant items. This round explicitly prevents that in **validation** and keeps the frozen E5 **ordering** separate from admission.
+
+On the familiar 400-query ESCI verifier cohort, the validation selector kept **E5 alone**. None of the learned alternatives, the equal normalized blend or frozen MiniLM met the validation guard limiting irrelevant admission to at most 0.25 points above E5. On test, the most permissive lexical/relative probes retained more positives but passed roughly 88–90% of irrelevants, versus 83.88% for E5. They did not produce enough separation to justify the tradeoff. Some filtered fewer items from the original E5 top ten, but that included bad items; this is not better serving quality. The selected result is a negative finding, not evidence that all combinations fail.
+
+## Protocol
+
+Fit on 320 ESCI queries, select/calibrate on 150 others. Candidate admission scores: frozen E5 or MiniLM, equal fit-standardized blend, or L2 logistic readouts of frozen absolute scores, within-list differences, token overlap, and explicit conflict features. No test labels set any threshold or choose any candidate. Validation minimizes complement admission at separate 95% Exact/Substitute floors, subject to the irrelevant admission guard. Report changed gate rates, paired bootstrap intervals, descriptive test-matched floors, and label-aware counts of which original top-ten slots would be dropped before refill. The lists contain only judged items and candidate profile features use the known list membership; a production rerun would need the actual candidate lists and would distinguish filtered, replaced, and unfilled slots.
+
+Reproduce this familiar-cohort diagnostic with `python gate_fusion.py --cache cache --offset 250 --out results/gate_fusion/seen_cohort.json`. Next evaluate the identical candidate grid and frozen validation protocol with `--offset 650` on a disjoint cohort. [All variants](seen_cohort.json).
