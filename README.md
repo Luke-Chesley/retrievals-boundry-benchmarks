@@ -132,4 +132,5 @@ python prepare_fiqa_cache.py --dataset arguana --chunk 1024 --cache cache
 python ranker_expansion.py --cache cache --datasets arguana
 python ranker_adaptive.py --cache cache --fresh arguana
 python ranker_expansion.py --cache cache --datasets scifact nfcorpus arguana --models e5 --cross
+python ranker_expansion_report.py
 ```

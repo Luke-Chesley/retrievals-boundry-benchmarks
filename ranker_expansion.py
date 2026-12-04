@@ -12,7 +12,7 @@ from expanded_data import load
 from weight_edit import forward_raw, l2
 from weight_lab import materialize_recipe, top500
 
-MODELS=("bge","e5")
+MODELS=("bge","e5","bm25","minilm")
 NAMES=("nfcorpus","scifact","arguana","fiqa")
 CE_ID="cross-encoder/ms-marco-MiniLM-L6-v2"
 CE_REV="233902d25c440f23af6f7d6e94d2946bac0bee0a"
@@ -146,17 +146,23 @@ def one(name,models,o,config):
     report={"queries":len(keys),"corpus":len(ids),"identical_ids_excluded":int((self_ids>=0).sum()),
             "models":{}}
     for model in models:
-        dv=enc(model,docs,False)
-        raw=enc(model,texts,True)
-        ranks=ranks_for(raw,dv,self_ids)
+        if model in ("bm25","minilm"):
+            source=(lex if model=="bm25" else mini).copy()
+            rows=np.flatnonzero(self_ids>=0)
+            source[rows,self_ids[rows]]=-np.inf
+            ranks=top500(source)
+        else:
+            dv=enc(model,docs,False)
+            raw=enc(model,texts,True)
+            ranks=ranks_for(raw,dv,self_ids)
         head=heads(ranks,mini,lex)
         evaluate=lambda y,ix:metrics(y,label[ix],den[ix],recden[ix])
         a=np.arange(len(keys))
-        res={k:evaluate(v,a) for k,v in head.items()}
+        res={k:evaluate(v,a) for k,v in head.items() if model not in ("bm25","minilm") or k not in ("rrf3","retrieval")}
         row={"full":{k:stats(v,res["minilm"]) for k,v in res.items()}}
         learned_scores=None
         adaptive_report=o.out/"adaptive.json"
-        if adaptive_report.exists():
+        if adaptive_report.exists() and model in ("bge","e5"):
             from ranker_adaptive import features
             r=json.loads(adaptive_report.read_text())
             weights=r["recipe"][r["winner"]]
@@ -211,6 +217,7 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("results/ranker_expansion"))
     p.add_argument("--datasets",nargs="+",choices=NAMES,default=("nfcorpus","scifact","arguana"))
     p.add_argument("--models",nargs="+",choices=MODELS,default=MODELS)
+    p.add_argument("--tag",default="",help="Optional suffix for a partial or alternative report")
     p.add_argument("--cross",action="store_true")
     p.add_argument("--cross-max",type=int,default=256)
     p.add_argument("--skip-edit",action="store_true")
@@ -222,6 +229,6 @@ if __name__=="__main__":
     cfg=json.loads(Path("models.json").read_text())
     for name in a.datasets:
         r=one(name,a.models,a,cfg)
-        f=a.out/(name+("-cross" if a.cross else "")+".json")
+        f=a.out/(name+("-cross" if a.cross else "")+a.tag+".json")
         f.write_text(json.dumps(r,indent=2)+"\n")
         print(name,f,flush=True)
