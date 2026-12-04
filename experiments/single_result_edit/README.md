@@ -355,3 +355,9 @@ PYTHONPATH=. python experiments/single_result_edit/bge_wands_external.py --cache
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/approximate_index_replay.py --cache cache
 ```
+
+**Do more in-domain guards help?** I widened the one-bias search using ESCI training-query strings, then scored 1,500 different ESCI test strings (disjoint from the earlier 2,000-string probe). Adding 1,024 training guards preserved all **1,503** protected codes for the **501 → 496** target, but selected the exact same stored weight and still changed **3/1,500** held-out candidate sets. For the **502 → 500** target, the one-bias options disappeared at 512 guards; the 0- and 128-guard versions changed **5/1,500** held-out sets. A broader guard can reject a fragile patch without giving a more transferable patch for the same target. [Bias guard transfer](bge-guard-transfer.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/bge_guard_transfer.py --cache cache
+```

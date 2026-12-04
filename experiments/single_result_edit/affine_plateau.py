@@ -18,14 +18,14 @@ GAMMA = PARAM.replace(".bias", ".weight")
 DELTA_UNIT = 1e-3
 
 
-def fit(values, observed, maximum, derivative, i, channel, new, guards):
+def fit(values, observed, maximum, derivative, i, channel, new, guards, levels=127):
     """Maximize shared numerical slack before any modeled bin transition."""
     ids = np.r_[guards, i]
     z = observed[ids, channel].astype(float)
     z[-1] = new
     value = values[ids, channel]
     mx = maximum[ids]
-    step = mx / 127.
+    step = mx / float(levels)
     lo = np.maximum(-mx, (z - .5) * step)
     hi = np.minimum(mx, (z + .5) * step)
     h = derivative[ids, channel]

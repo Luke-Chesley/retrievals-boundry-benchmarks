@@ -1,0 +1,61 @@
+"""Small controls for the numerical machinery used by the local-edit track."""
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def isolated(code):
+    # The activation track also has a top-level run.py. Import the local-edit
+    # scripts in a child so pytest/unittest import order cannot select it.
+    template = 'import sys\nsys.path.insert(0, "experiments/single_result_edit")\n'
+    return subprocess.run([sys.executable, "-c", template + code], cwd=ROOT,
+                          text=True, capture_output=True, check=False)
+
+
+class LocalEditAbstractionTests(unittest.TestCase):
+    def check(self, code):
+        proc = isolated(code)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_two_weights_can_keep_guard_quantized_but_not_one_in_this_fixture(self):
+        self.check("""
+import numpy as np
+from affine_plateau import fit
+from gamma_plateau import interval
+a = np.array([[0., .031], [0., .031], [0., .031]])
+z = np.array([[0, 31]] * 3)
+gain = np.array([[1., 0.], [-1., 0.], [-1., 0.]])
+m = np.max(np.abs(a), axis=1)
+b, g, margin = fit(a, z, m, gain, 0, 0, 1, np.array([1, 2]), levels=31)
+v = np.rint((a[:, 0] + b + g * gain[:, 0]) / .001)
+assert v.tolist() == [1, 0, 0] and margin > 0
+assert fit(a, z, m, abs(gain), 0, 0, 1, np.array([1, 2]), levels=31) is None
+assert interval(a[:, 0], np.array([1, 0, 0]), m / 31, gain[:, 0], levels=31) is None
+""")
+
+    def test_rank_completion_needs_an_extra_dimension(self):
+        self.check("""
+import numpy as np
+from rank_completion import spectrum
+q = np.array([[1., 1.], [1., 0.], [0., 1.]])
+d = np.array([[1., -1.], [1., 0.], [0., 1.]])
+got = spectrum(q, d, 0, 0, q.T @ q, d.T @ d, [0., .001])
+assert got['0.0']['numerical_rank_relative_tol_1e-12'] == 2
+assert got['0.001']['numerical_rank_relative_tol_1e-12'] == 3
+""")
+
+    def test_item_bias_other_query_caps_handle_equal_minima(self):
+        self.check("""
+import numpy as np
+from item_bias_census import minima, other_minimum
+x = np.array([[1., 0.], [.25, 0.], [.5, 5.]])
+copy = x.copy()
+m = minima(x)
+assert other_minimum(m, 1, 0) == .5
+assert other_minimum(m, 0, 0) == .25
+assert other_minimum(m, 0, 1) == 0. and other_minimum(m, 1, 1) == 0.
+assert np.array_equal(x, copy)
+""")

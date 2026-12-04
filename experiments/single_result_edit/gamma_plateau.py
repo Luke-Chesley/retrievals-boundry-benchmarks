@@ -15,9 +15,9 @@ from semantic_relevance import normalized_query, sample
 from wands_transfer import data, held_out, wands_embeddings
 
 
-def interval(value, z, scale, slope, margin=3e-7, cap=.002):
+def interval(value, z, scale, slope, margin=3e-7, cap=.002, levels=127):
     """Intersect signed one-weight intervals; rows with zero slope stay fixed."""
-    maxval = scale * 127
+    maxval = scale * levels
     lo = np.maximum(-maxval, (z - .5) * scale) + margin - value
     hi = np.minimum(maxval, (z + .5) * scale) - margin - value
     nz = np.abs(slope) > 1e-14
