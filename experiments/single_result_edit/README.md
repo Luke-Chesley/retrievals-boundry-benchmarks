@@ -343,3 +343,9 @@ PYTHONPATH=. python experiments/single_result_edit/model_crossover.py --cache ca
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/precision_quality.py --cache cache --model bge --dataset wands --out experiments/single_result_edit/precision-quality-bge-wands.json
 ```
+
+**Frozen patches on independent retail strings.** Against the same WANDS item index, the better **501 → 496** edit changed top-500 membership on **3 of 2,000** disjoint ESCI strings; the **502 → 500** edit changed **8 of 2,000**. These are held-out candidate-stability checks, not ESCI judgments against WANDS products. The first patch had zero changes in the closed WANDS guard and the finance probe, but not in a larger, same-domain query sample. [2,000-query retail transfer](bge-wands-external.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/bge_wands_external.py --cache cache
+```
