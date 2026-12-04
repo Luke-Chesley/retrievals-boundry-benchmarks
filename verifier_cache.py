@@ -88,6 +88,30 @@ def run(pairs,model,tokpath,threads,cache=None,want_hidden=True):
     return logits,hidden
 
 
+def quantize_head(weight):
+    low=min(0.,float(np.min(weight))); high=max(0.,float(np.max(weight)))
+    scale=np.float32(max((high-low)/255,1e-12))
+    zero=int(np.clip(np.rint(-low/scale),0,255))
+    q=np.clip(np.rint(weight/scale+zero),0,255).astype(np.uint8)
+    return q,scale,zero
+
+
+def simulated_head(pairs,H,weight,bias):
+    """Apply the existing dynamic activation matmul using cached encoder vectors."""
+    w,ws,wz=quantize_head(weight)
+    out=np.empty(len(pairs),np.float32)
+    vint=w.astype(np.int32)-wz
+    for block in batches(pairs):
+        for at in range(0,len(block),BATCH):
+            ix=block[at:at+BATCH]
+            h=H[ix]
+            lo=min(0.,float(h.min())); hi=max(0.,float(h.max()))
+            scale=np.float32(max((hi-lo)/255,1e-12)); zero=int(np.clip(np.rint(-lo/scale),0,255))
+            x=np.clip(np.rint(h/scale+zero),0,255).astype(np.int32)-zero
+            out[ix]=(x@vint)*(scale*ws)+bias
+    return out
+
+
 def materialize(model,target,weight,bias):
     """Requantize the existing final affine layer; graph and encoder stay byte-identical."""
     import onnx
@@ -95,10 +119,7 @@ def materialize(model,target,weight,bias):
     names=("classifier.weight_quantized","classifier.weight_scale","classifier.weight_zero_point","classifier.bias")
     params={x.name:x for x in m.graph.initializer}
     old=[nm.to_array(params[k]) for k in names]
-    low=min(0.,float(np.min(weight))); high=max(0.,float(np.max(weight)))
-    scale=max((high-low)/255,1e-12)
-    zero=int(np.clip(np.rint(-low/scale),0,255))
-    q=np.clip(np.rint(weight/scale+zero),0,255).astype(np.uint8)
+    q,scale,zero=quantize_head(weight)
     values=[q.reshape(old[0].shape),np.full(old[1].shape,scale,np.float32),
             np.full(old[2].shape,zero,np.uint8),np.full(old[3].shape,bias,np.float32)]
     changed={}

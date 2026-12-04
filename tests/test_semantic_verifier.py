@@ -1,6 +1,7 @@
 import unittest
 import numpy as np
 from semantic_verifier import cutoff, unpack
+from verifier_cache import quantize_head, simulated_head
 
 
 class VerifierTests(unittest.TestCase):
@@ -17,6 +18,16 @@ class VerifierTests(unittest.TestCase):
         out=unpack(np.array([.5,.4,.1,.3]),labels)
         np.testing.assert_allclose(out[labels>=0],[.5,.4,.1,.3])
         self.assertTrue((out[labels<0]<-1e6).all())
+
+
+    def test_quantized_head_keeps_signed_weights(self):
+        w=np.array([-.3,.15,.4],dtype=np.float32)
+        q,scale,zero=quantize_head(w)
+        self.assertEqual(q.dtype,np.uint8)
+        np.testing.assert_allclose((q.astype(float)-zero)*scale,w,atol=scale)
+        hidden=np.array([[.2,.5,.7],[-.9,.3,.2]],dtype=np.float32)
+        z=simulated_head([("one","pair"),("other","pair")],hidden,w,.1)
+        np.testing.assert_allclose(z,hidden@w+.1,atol=.004)
 
 
 if __name__=="__main__":

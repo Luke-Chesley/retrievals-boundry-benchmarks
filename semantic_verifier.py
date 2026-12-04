@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 from benchmark import encode
 from semantic_relevance import gate, gate_paired, query_metrics, record, sample
-from verifier_cache import assets, materialize, run
+from verifier_cache import assets, materialize, run, simulated_head
 
 
 def cutoff(scores,y,exact=.95,substitute=.95):
@@ -92,7 +92,7 @@ def main(o):
     heads=variants(fit["H"],fit["labels"][fit["labels"]>=0],fit["query"])
     other=("ce",) if o.cross_only else ("cosine","ce")
     validation={k:V[k] for k in other}
-    validation.update({k:unpack(V["H"]@w+b,lab) for k,(w,b) in heads.items()})
+    validation.update({k:unpack(simulated_head(V["pairs"],V["H"],w,b),lab) for k,(w,b) in heads.items()})
     if not o.cross_only:
         old=json.loads(Path("results/semantic_relevance/gate-probe.json").read_text())
         winner=old["winner"]; oldrecipe=old["recipes"][winner]
@@ -106,6 +106,15 @@ def main(o):
     val={k:gate(s,lab,cutoff(s,lab)) for k,s in validation.items()}
     chosen=min(heads,key=lambda k:(val[k]["complement_pass"],val[k]["irrelevant_pass"]))
     weight,bias=heads[chosen]
+    teacher=StandardScaler().fit(fit["H"])
+    fit_y=fit["labels"][fit["labels"]>=0]
+    fit_w=1/np.bincount(fit["query"])[fit["query"]]
+    four=LogisticRegression(C=.1,max_iter=250)
+    four.fit(teacher.transform(fit["H"]),fit_y,sample_weight=fit_w/fit_w.mean())
+    four_score=lambda B:unpack(four.predict_proba(teacher.transform(B["H"]))[:,four.classes_>=2].sum(1),B["labels"])
+    for B in (V,T):
+        B["four_way_probe"]=four_score(B)
+    other+=("four_way_probe",)
     output=o.cache/"esci"/"verifier-head-selected.onnx"
     changed,decoded=materialize(model,output,weight,bias)
     # Calibrate and test the physically edited model, with the same original graph.
@@ -115,6 +124,8 @@ def main(o):
     for k,e in error.items():
         if e>.25:
             raise ValueError(f"Excess quantization error {k}: {e}")
+    max_replay_error={k:float(np.max(np.abs(x-simulated_head(P[k]["pairs"],P[k]["H"],weight,bias))))
+                      for k,x in (("val",v),("test",t))}
     pred={k:T[k] for k in other}
     pred["tuned_head"]=unpack(t,test)
     cv={k:cutoff(V[k],lab) for k in other}
@@ -125,7 +136,11 @@ def main(o):
             "query_counts":{k:len(B["titles"]) for k,B in P.items()},"titles":len(docs),
             "pair_counts":{k:{str(y):int((B["labels"]==y).sum()) for y in range(4)} for k,B in P.items()},
             "train_test_overlap_purged":overlap,"candidate_heads":val,"chosen":chosen,
+            "four_way_probe_recipe":{"class_order":four.classes_.tolist(),
+                "weight":(four.coef_/teacher.scale_[None,:]).tolist(),
+                "bias":(four.intercept_-(four.coef_/teacher.scale_[None,:])@teacher.mean_).tolist()},
             "checkpoint":{"changes":changed,"replay_error_vs_decoded_float":error,
+                          "replay_error_vs_dynamic_simulator":max_replay_error,
                           "weight":weight.tolist(),"bias":bias},
             "calibrated_validation_gate":{k:gate(s,lab,cv[k]) for k,s in
                 {**{k:V[k] for k in other},"tuned_head":unpack(v,lab)}.items()},

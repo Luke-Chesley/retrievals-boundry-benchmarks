@@ -22,3 +22,8 @@ sizes, and document versions. Each exact match has both a minimal
 attribute change and a same-topic non-answer. It is reported apart from
 the public judgments: it can catch a failure mode, but cannot estimate
 accuracy in a real support or documentation corpus.
+
+There is also a separate diagnostic with a linear four-way ESCI classifier
+on the same frozen joint features, summing the exact and substitute
+probabilities for the filter. It is tested with the same calibration and
+is not represented as an edit of the existing scalar head.
