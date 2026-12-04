@@ -280,3 +280,21 @@ The [numerical audit](rank-completion.json) for the three original WANDS targets
 ```sh
 python experiments/single_result_edit/rank_completion.py --cache cache
 ```
+
+### If only other rankings must stay unchanged: one item-index bias
+
+A single positive offset attached to an indexed item is not an existing E5 weight. It changes that item's score for every query, but can leave rankings unchanged whenever the offset is smaller than the item's nearest relevant rank boundary. I swept **4,620 judged Exact misses at ranks 501–2,000** and computed the smallest buffered offset to enter the target's top 500. For each offset I checked other-query membership and, separately, their complete ranked top 500.
+
+| Starting rank | Exact misses | Could preserve every other top-500 set | Could preserve every other complete top-500 order |
+|---|---:|---:|---:|
+| 501–520 | 179 | 153 | 12 |
+| 521–600 | 672 | 282 | 20 |
+| 601–2,000 | 3,769 | 234 | 38 |
+
+Three actual score-matrix replays at **501, 553, and 784** reached rank 500 with all **479** other ordered lists intact, but changed that product's score on **all 479** other queries. The 553 and 784 replays replaced judged Irrelevant items; the 501 replay replaced another Exact, so that case had no net gain in Exact count. Across the 70 order-preserving opportunities, the evictee was Exact in 14 and unjudged in 32.
+
+Selecting offsets that protected only the design queries was much less reliable: **108 of 129** design-eligible ordered-list edits lacked the same margin on the full cohort. In three prespecified minimum-offset held-out replays, two held all 352 lists exactly, and the third reordered two without changing either list's members. The use case is “scores may change, candidate behavior must be audited,” not guaranteed score locality. [Item-bias census](item-bias-census.json).
+
+```sh
+python experiments/single_result_edit/item_bias_census.py --cache cache
+```
