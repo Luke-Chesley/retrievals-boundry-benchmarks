@@ -1,0 +1,68 @@
+# Retrieval Boundary Bench
+
+Can a relevance model improve **which documents** reach a downstream ranker, not just their order? This benchmark retrieves 2,000 documents and holds the candidate budget at 500. It tests whether pairwise training focused on the cutoff yields better swaps than ordinary pairwise training.
+
+[Trained retriever results](results/ADAPTER_RESULTS.md) · [Fixed-pool swap results and plot](results/RESULTS.md) · [Run manifest](results/manifest.json)
+
+## Main result
+
+Missed-pair training alone did **not** improve full-corpus retrieval reliably. On NFCorpus it lowered normalized top-500 set gain by 8.69 percentage points for BGE and 15.58 points for E5, versus their frozen baselines. Ordinary pairwise training improved BGE by 2.89 points. On SciFact, the missed-pair deltas versus frozen baselines were small and uncertain, and there were far fewer usable train pairs.
+
+The same missed-pair adapters were more useful as conservative selectors: restricting them to at most 25 evictions at original ranks 251–500 increased NFCorpus set gain by 0.95 points for BGE and 0.53 for E5 without changing the original first-stage head. That is a small held-out result on these datasets, not a production effect. The practical follow-up is to compare mixed global-plus-boundary training and a stronger frozen downstream ranker before changing first-stage retrieval.
+
+## What runs
+
+- **First stage:** Okapi BM25, BGE-small-en-v1.5, E5-small-v2, and all-MiniLM-L6-v2. Dense scoring uses exact cosine over the corpus; the three encoders run on CPU with pinned ONNX model versions.
+- **Public data:** BEIR **NFCorpus** (graded judgments) and **SciFact** (binary judgments). Each dataset uses its own training labels and held-out test labels. NFCorpus adds its graded development judgments to the binary training judgments because the official training split has no grades above one. Development queries supersede same-text training queries, and any overlap with held-out test IDs or case/whitespace-normalized text is removed. Training is capped at 1,200 queries, retaining eligible graded queries before deterministic sampling of the remainder. Evaluation uses every test query with a positive judgment.
+- **Interventions:** On a fixed BM25 or BGE pool, compare the original ranks with three learned linear pairwise scorers using identical score/rank features from BM25, BGE, and E5. Report ordinary unrestricted pairwise training, cross-boundary pairwise with unit weights, and cross-boundary pairwise with graded utility weights. MiniLM is excluded from those features and is used as a frozen downstream ranking probe.
+- **Deployment policies:** Pair the best-scoring outside item with the weakest inside item and swap only when the outside score is strictly greater. Preserve the original top 10, restrict incoming candidates to original ranks 501–2,000, and cap swaps at 10, 25, or 50 (25 is the main comparison). A separate tail-only policy uses the same graded model but can evict only ranks 251–500. Compare also with full reranking of the same pool and a non-deployable label oracle.
+- **Measures:** Recall@500 and normalized SetGain@500 measure membership. First-stage nDCG@10 and @500 measure order; downstream nDCG@10 measures the top 500 after rescoring it with the same frozen MiniLM similarity function. Also report judged coverage, top-2,000 recall, and promotion/eviction counts.
+
+## The full retrieval test
+
+Separately start from frozen BGE and frozen E5 and retrieve 2,000 per training query before any learning. Mine cross-cutoff pairs: a judged better item at rank 501–2,000 and a lower-grade incumbent at 251–500. This focuses the adapter on challengers competing with the lower-ranked half of the original candidate set. Mine only training queries. Train a query-side linear residual **q' = q + (qP)W**, where P is a rank-24 uncentered SVD basis fitted from training-query embeddings and W starts at zero. The base encoder and document embeddings stay frozen; W learns to improve the query/document dot-product margins on the mined pairs, using ten passes of Adam with a fixed margin multiplier of 10. Document vectors can be reused unchanged. Raw dot products and cosine induce the same ranking over normalized documents for a fixed query.
+
+Compare global pair mining and boundary mining at identical pair counts, using the same optimizer and budget. Boundary-uniform and boundary-gain use the exact same pairs in the same order. Evaluate each trained adapter on untouched test queries by scoring the **full corpus again**, not by rescoring just the original 2,000. Also test a separate tail-only 25-swap policy on the original candidate pool as a bridge between the two experiments.
+
+## Training objective
+
+For a query with a higher-grade candidate p and lower-grade candidate n, define score difference s(p) − s(n). Minimize the weighted logistic pairwise loss, **w × softplus(s(n) − s(p))**, with L2 regularization. The boundary-aware arms draw p from ranks 501–2,000 and n from ranks 11–500 in the base retriever's output. In the graded arm, w = gain(p) − gain(n), where gain(y) = 2^y − 1. Per positive, up to twelve lower-grade items are sampled; train only on base retrieval outputs and training judgments. The same regularization, optimizer and features are used in all three arms.
+
+SetGain@500 is the sum of graded gains in the selected set, divided by the sum of the 500 highest gains available in the query's judgments. A swap within the set cannot change it. Recall uses all judged-relevant documents as its denominator, including those outside the top 2,000.
+
+## Reproduce
+
+Requires Python 3.10+ (reference run uses 3.12), curl, and internet access for the public model and dataset downloads. A CPU is sufficient. The first run downloads and embeds both corpora; subsequent runs reuse cached embeddings. The pinned public checkpoints and the 128-token truncation are part of this benchmark, not a claim to reproduce each model's published scores.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python benchmark.py --cache cache --threads 6
+gzip -n -f results/per_query.csv
+python report.py
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python retriever_adapter.py --cache cache --threads 6
+python adapter_report.py
+python verify_results.py
+```
+
+The evaluator also supports `--datasets fiqa` for a larger optional BEIR corpus; that corpus is not needed to reproduce the default run. Set `--out` to keep additional experiments apart from the reference results.
+
+## What this can and cannot establish
+
+- The **fixed-pool selector** cannot recover a document from outside the old top 2,000. The **trained query adapter** can, because it re-retrieves against the full corpus. Neither updates the encoder or benchmarks a production ANN index.
+- BEIR judgments are sparse. Unjudged is treated as zero for these conventional offline metrics and as a negative proxy during training; it is not proof of irrelevance. The benchmark reports how many promoted items lack a judgment.
+- The graded weights collapse to uniform on binary SciFact. The graded-vs-uniform comparison is informative on NFCorpus, not SciFact.
+- The fixed MiniLM downstream probe is an embedding scorer, not a strong cross-encoder or a replica of production ranking. Frozen public models' pretraining exposure is not established, so “held out” refers to the learned pairwise selector's label split.
+- Results are observational at the query level: no claim about clicks or production outcomes. Two small domains are not enough to establish a general improvement.
+
+## Sources and reuse
+
+[BEIR paper](https://arxiv.org/abs/2104.08663) and [archived datasets](https://github.com/beir-cellar/beir/wiki/Datasets-available) · [NFCorpus](https://www.cl.uni-heidelberg.de/statnlpgroup/nfcorpus/) · [SciFact](https://github.com/allenai/scifact) · model cards for [BGE](https://huggingface.co/BAAI/bge-small-en-v1.5), [E5](https://huggingface.co/intfloat/e5-small-v2), [E5 ONNX export](https://huggingface.co/Xenova/e5-small-v2), and [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
+
+The repo contains original benchmark code and derived evaluation metrics, not copies of corpora, judgments, or model weights. Upstream sources retain their own licenses and terms.
+
+### Related work
+
+[LambdaLoss](https://research.google/pubs/the-lambdaloss-framework-for-ranking-metric-optimization/) motivates metric-weighted pairwise ranking losses, and [STAR/ADORE](https://arxiv.org/abs/2104.08051) studies hard negatives for dense retrieval. This is a controlled test of cutoff-focused sampling and swaps with frozen retrievers, not an implementation of either method or a novelty claim.
