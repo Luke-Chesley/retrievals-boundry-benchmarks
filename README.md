@@ -10,6 +10,10 @@ Missed-pair training alone did **not** improve full-corpus retrieval reliably. O
 
 The same missed-pair adapters were more useful as conservative selectors: restricting them to at most 25 evictions at original ranks 251–500 increased NFCorpus set gain by 0.95 points for BGE and 0.53 for E5 without changing the original first-stage head. That is a small held-out result on these datasets, not a production effect. The practical follow-up is to compare mixed global-plus-boundary training and a stronger frozen downstream ranker before changing first-stage retrieval.
 
+### Follow-up: mix ordinary and missed pairs
+
+The [mixture sweep](results/mixed/RESULTS.md) tests 0%, 10%, 25%, 50%, and 100% explicitly missed pairs at the same training-pair budget, with three seeds. It reruns both full-corpus retrieval and the fixed-pool 25-swap policy and compares mixtures against each policy's own ordinary-pair control.
+
 ## What runs
 
 - **First stage:** Okapi BM25, BGE-small-en-v1.5, E5-small-v2, and all-MiniLM-L6-v2. Dense scoring uses exact cosine over the corpus; the three encoders run on CPU with pinned ONNX model versions.
