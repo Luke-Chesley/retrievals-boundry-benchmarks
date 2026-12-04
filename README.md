@@ -165,3 +165,7 @@ OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 ### Targeted attribute conflict checks
 
 [Lab notes and aggregate results](results/attribute_conflicts/PROGRESS.md) compare typed measurement/model conflicts and an accessory-relation rule on frozen E5 and MiniLM, with validation-only calibration and separate exact/substitute retention. The results include negative outcomes and false-block counts. Reproduce with `python attribute_conflicts.py --cache cache` using the verifier dependencies.
+
+### Admission fusion and natural retail transfer
+
+[Gate-only fusion](results/gate_fusion/PROGRESS.md) holds rank ordering fixed and requires separate exact and substitute retention without worsening validation irrelevant admission. [Wayfair WANDS](results/wands_transfer/PROGRESS.md) tests structured attributes as narrow vetoes, positive ranking evidence, and bounded candidate swaps over a full 42,994-product catalog. Wayfair Partial is reported separately and is not treated as Amazon ESCI Complement.

@@ -73,9 +73,42 @@ Label oracle rows are hindsight ceilings for reordering that shortlist, not depl
 
 | Retriever | Method | vs frozen MiniLM |
 |---|---|---:|
+| bge | retrieval | +3.95 [+2.34, +5.71] |
+| bge | bm25 | -6.98 [-9.11, -4.88] |
+| bge | rrf2 | +2.55 [+1.02, +4.07] |
+| bge | rrf3 | +6.35 [+4.93, +7.76] |
+| bge | learned_fusion | +5.34 [+3.86, +6.80] |
+| e5 | retrieval | -6.09 [-7.89, -4.14] |
+| e5 | bm25 | -6.84 [-8.95, -4.77] |
+| e5 | rrf2 | +2.31 [+0.85, +3.80] |
+| e5 | rrf3 | +6.13 [+4.78, +7.51] |
+| e5 | learned_fusion | +5.66 [+4.25, +7.12] |
 | bm25 | bm25 | -8.12 [-10.23, -6.01] |
 | bm25 | rrf2 | +1.63 [+0.08, +3.27] |
+| minilm | bm25 | -7.35 [-9.52, -5.29] |
+| minilm | rrf2 | +2.39 [+0.90, +3.97] |
 
+- bge learned fusion vs fixed two-way fusion: +2.79 [+2.02, +3.54].
+- e5 learned fusion vs fixed two-way fusion: +3.35 [+2.50, +4.19].
+- e5 earlier distillation vs frozen retriever: Recall@500 -0.28 [-0.71, +0.07]; two-way fusion nDCG@10 +0.12 [-0.08, +0.33].
+
+### Cross-encoder (e5, 256 hash-selected test queries)
+
+| Method | vs fixed two-way fusion | vs learned fusion |
+|---|---:|---:|
+| minilm | -1.42 [-4.71, +2.01] | n/a |
+| learned_fusion | +2.62 [+0.57, +4.66] | n/a |
+| ce10 | +1.68 [-1.79, +5.24] | -0.94 [-4.57, +2.87] |
+| ce_rrf10 | +2.45 [+0.50, +4.53] | -0.17 [-2.59, +2.27] |
+| label_oracle10 | +28.96 [+25.57, +32.32] | +26.34 [+22.62, +29.96] |
+| ce20 | +0.06 [-4.31, +4.47] | -2.56 [-6.76, +1.65] |
+| ce_rrf20 | +4.38 [+1.77, +7.26] | +1.76 [-1.06, +4.64] |
+| label_oracle20 | +38.33 [+34.22, +42.03] | +35.71 [+31.52, +39.46] |
+| ce40 | -1.48 [-6.25, +3.16] | -4.10 [-8.72, +0.49] |
+| ce_rrf40 | +4.38 [+1.58, +7.47] | +1.76 [-1.10, +4.94] |
+| label_oracle40 | +44.19 [+39.97, +48.14] | +41.57 [+37.19, +45.79] |
+
+Label oracle rows are hindsight ceilings for reordering that shortlist, not deployable results.
 
 ## Fit-only adaptive model
 
@@ -85,3 +118,4 @@ Validation pick: `context-0.3`.
 |---|---:|
 | nfcorpus | +2.40 [+1.41, +3.33] |
 | scifact | +3.85 [+2.21, +5.58] |
+| arguana | +3.35 [+2.50, +4.19] |

@@ -24,3 +24,13 @@ BM25 is the cheap coverage/ordering baseline. The ongoing companion uses the sam
 ## Reproduce
 
 `python wands_transfer.py --cache cache` for BM25; add `--models e5 --out results/wands_transfer/e5.json` for E5. [Machine-readable BM25 results](results.json). Use the semantic verifier dependencies. No raw titles, queries, or annotations are published here.
+
+## Positive evidence instead of rejection
+
+Promoting singleton metadata color matches **not already matched in the title** was the validation-selected option. It changed judged top-ten order for just **9 of 352** held-out queries. Change from title-only BM25: **+0.22 nDCG@10 points** overall (paired nominal interval −0.02 to +0.62) and **+3.40** on the 23 explicit single-color queries (−0.26 to +9.41). Both intervals include zero. Concatenating all available color terms gave +0.39 overall (−0.32 to +1.11) and changed top-ten order for 311 queries because appending fields alters corpus-wide lexical statistics and length normalization. Positive evidence is better controlled than a hard veto, not a confirmed improvement. [Aggregate variants and slices](positive-evidence.json); reproduce with `python wands_field_ranking.py --cache cache`.
+
+## Full catalog: 2,000 → 500 boundary test
+
+Retrieve 2,000 by title BM25 over all 42,994 products. Protect the original top 250; replace a contradictory tail item only with an explicit **core Color** confirmation from ranks 501–2,000 and when the lexical score loss is at most 25% of the query's top score. Compare caps 0/5/10/25/50; cap 25 was selected on validation by judged Exact recall@500 while allowing no more than 0.25 points of Partial recall loss. No candidate was treated as bad just because it lacked a judgment.
+
+The selected cap made **227 swaps on 20 of 352** test queries, all in the single-color slice (23 queries). Overall judged Exact recall@500 rose **0.11 points** (nominal query-bootstrap 95% interval 0.00 to 0.31), Partial recall fell **0.02** (−0.07 to +0.01), and judgment coverage fell **0.01**. In the 23-query single-color slice the Exact gain was **1.63** (0.00 to +4.72) and Partial fell **0.37** (−0.99 to +0.20). Allowing 50 swaps admitted more new items with no additional known Exact recall. This does not establish that new candidates would reach the served top ten, or that these are effects on all products rather than the judged pool. [Aggregate full-catalog results](boundary.json); reproduce with `python wands_boundary.py --cache cache`.
