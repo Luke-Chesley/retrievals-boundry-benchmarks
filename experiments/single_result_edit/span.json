@@ -1,0 +1,10 @@
+{
+  "query_count": 352,
+  "document_count": 42994,
+  "embedding_dim": 384,
+  "document_embedding_rank_relative_tol_1e-8": 384,
+  "min_singular_value": 0.0006642066096947397,
+  "max_singular_value": 188.8713037874612,
+  "example_noncollinear_query_abs_dot": 0.6720463805924051,
+  "scope": "exact real-valued equality of all scores for at least two noncollinear protected queries; one global final LayerNorm bias vector only"
+}

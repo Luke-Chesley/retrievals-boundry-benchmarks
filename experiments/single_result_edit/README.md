@@ -24,3 +24,30 @@ The single-weight patch can instead be routed to the **exact** target query; all
 The sparse linear solver found the **rank-555** repair infeasible for its fixed 4/8/16-coordinate supports, target margin, and exact top-500/top-ten guard constraints. This rules out those supports and constraints, not every possible parameter or optimizer. [One-float results](results.json), [rank-555 constrained attempts](protected.json).
 
 On the nearer rank-504 case, the first 16-coordinate approximate solver found a repair with fewer side effects than the one-weight edit: it still changed top-500 membership on **4 of 32 guard queries** and **71 of 352 held-out queries**, and changed top-ten order on 2 guard and 12 held-out queries. The float32 physical replay is the authority: a solver success is not certification that rankings stayed exact. [Near-case replay](protected-near.json).
+
+## Can we make the same near-boundary repair more local?
+
+Yes for **rank churn**, not for **unchanged scores**. On the same rank-504 miss:
+
+| Global physical edit | Rank after edit | Other queries with top-500 membership changes | Other queries with changed top-ten order |
+|---|---:|---:|---:|
+| One final bias scalar | 500 | 104 / 352 | 17 / 352 |
+| One guard-selected final scale scalar, modulated by channel activation | 500 | 66 / 352 | 7 / 352 |
+| One guard-selected final FFN projection weight, modulated by neuron activation | 500 | 53 / 352 | 8 / 352 |
+| Strict guard solver, 15 final bias scalars | 500 | 64 / 352 | 8 / 352 |
+
+The FFN route computes the exact token-level effect before final normalization, then validates it by changing one actual ONNX projection weight. The best unit was about **2.4×** more active on the target than on the guard queries by mean absolute activation. It still changed scores on **every** unseen query; its smallest-magnitude alternative caused more side effects. Final-scale edits selected using guard churn also repaired the rank-555 and rank-700 misses, but moved membership on 326 and 338 other queries. Minimum scale edits for these harder cases landed at rank 501 on physical replay; they are not counted as repairs.
+
+The strict sparse solution preserved top-500 membership and top-ten order on **all 32 guard queries** in the actual ONNX replay, not just the solver. The same constraints with **96** guard queries were infeasible for the preselected supports. We did not force equality of every score or ordering throughout the full top 500, and no tested global edit preserved all behavior on unseen queries. [Final scale](gamma.json), [single FFN weight](ffn.json), [strict guard on 32](protected-strict-near.json), [strict guard on 96](protected-strict-96.json).
+
+### Why exact global score locality fails for a final-bias edit
+
+In this index the 42,994 document embeddings span all **384** output dimensions. If every dot-product score for a protected query stays exactly the same, its normalized query vector must stay the same. Therefore the common final-bias change would have to be parallel to that query’s original pooled vector. Two noncollinear protected queries force the change to be zero. This argument is about exact real-valued scores with a fixed full index and **global final-bias** edits, not all parameter edits, a finite subset of documents, or tied rankings under floating-point arithmetic. [Span verification](span.json).
+
+```sh
+python experiments/single_result_edit/run.py --cache cache --kind gamma --out experiments/single_result_edit/gamma.json
+python experiments/single_result_edit/ffn_weight.py --cache cache
+python experiments/single_result_edit/protected.py --cache cache --strict --lo 501 --hi 520 --out experiments/single_result_edit/protected-strict-near.json
+python experiments/single_result_edit/protected.py --cache cache --strict --lo 501 --hi 520 --guard 96 --out experiments/single_result_edit/protected-strict-96.json
+python experiments/single_result_edit/span_audit.py --cache cache
+```

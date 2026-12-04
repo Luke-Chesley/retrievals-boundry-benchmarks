@@ -107,7 +107,7 @@ def main(o):
     if not target:
         raise ValueError("No target in the prespecified rank window")
     before,i,item=target
-    guard=np.asarray(perm[:o.guard])
+    guard=np.asarray([j for j in perm if j!=i][:o.guard])
     guard_ps=q[guard].astype(np.float64)@d.T.astype(np.float64)
     target_ps=q[i].astype(np.float64)@d.T.astype(np.float64)
     if o.strict:
