@@ -414,3 +414,10 @@ PYTHONPATH=. python experiments/single_result_edit/bge_patch_runtime.py --cache 
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/bge_full_retail.py --cache cache
 ```
+
+**Does the widest-guard repair follow wording changes?** Uppercasing or surrounding whitespace preserved the same token IDs, and both BGE repairs carried over. Each of seven token-changing variants (including adding a question mark or “find”) kept its baseline query code and gained no target admissions from either frozen patch. I then optimized a single bias jointly over the original plus the token-distinct forms, with the other WANDS queries and optionally 1,024 retail guards held fixed. The re-fitted edits still recovered the original requests; none fully repaired an additional form that had a miss. One joint patch did promote **one of two** nominated items when a question mark was added, but the other still missed. These are heuristic reformulations of public queries, not newly judged examples. [Frozen replay](mined-patch-reformulations.json) · [Joint search](reformulation-guard-search.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/mined_patch_reformulations.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/reformulation_guard_search.py --cache cache
+```
