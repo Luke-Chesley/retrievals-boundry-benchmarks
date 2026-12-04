@@ -1,0 +1,26 @@
+# Edit one wrong retrieval result with one weight
+
+**Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
+
+This track uses public Wayfair WANDS Exact judgments, frozen E5-small-v2 product vectors for all 42,994 items, and the actual ONNX query encoder. It considers one missed Exact item at a time, in three fixed original-rank bands (501–520, 555–590, 700–850). Each trial restarts from the same original weights. The target item is selected by rank and label before testing edits; this is not a random sample of every possible missed match. The changed parameter is one scalar in the last LayerNorm bias of the query path. No product embeddings are rebuilt.
+
+An additive final bias changes the pooled unnormalized query vector by the same offset. Since the query norm is constant across products for a given query, rank-changing crossings can be solved on raw dot products along each of the 384 possible single-coordinate edits. Candidate edits are audited as full ONNX forwards. Two selection policies use only non-test guard queries: smallest absolute edit versus least top-500 churn among feasible candidates, with top-ten order and magnitude breaking ties. One global edit changes the query checkpoint for all requests. The exact-query-routed comparison uses the *same* edited checkpoint only for the target and by construction serves the untouched checkpoint everywhere else; this is a targeted override, not evidence of transfer.
+
+A successful admission to a fixed-size candidate set must evict at least one item for that query. We distinguish: the target rank, other candidate changes on the target query, preservation of top-500 membership and top-ten order on other queries, and equality of their actual catalog scores. The 352 held-out WANDS queries are used only for the collateral audit, not for parameter selection; we do not publish original query/product text.
+
+The parallel sparse optimization uses 4/8/16 candidate coordinates, minimizes total absolute parameter change, and requires the target in the top 500, exact top-500 set preservation and top-ten order on a guard set of 32 queries. A cutting-plane solver adds exact worst-inside/best-outside constraints as needed, checks the whole catalog and then physically replays the proposed weights. Constraints that hold on guard queries are not treated as a guarantee on unseen queries.
+
+```sh
+python experiments/single_result_edit/run.py --cache cache
+python experiments/single_result_edit/protected.py --cache cache
+```
+
+## First outcome: the target moves; the global edit is not local
+
+Changing **one** final LayerNorm bias float brought all three selected missed Exact items into rank **500**, from **504, 555, and 700**. The nearest case needed a change of just **−0.00562** to one weight and evicted a single item for the target query. Nevertheless, the **global** edit changed top-500 membership on **104 of 352 other queries**, changed top-ten order on **17**, and changed almost every audited score above a `1e-7` tolerance. The farther cases needed larger edits and changed top-500 membership on **all 352** other queries. Mean candidate replacements per other query were **0.33, 8.47, and 22.68** for the three cases respectively. The effects are measurable even though the nearest score changes are tiny (mean absolute change about 0.00002).
+
+The single-weight patch can instead be routed to the **exact** target query; all 352 other queries are then **bitwise identical** by design, while the target query can still experience score and membership changes beyond the intended item. If literal one-score locality is the requirement, a separate exact-key `(query, item)` score override has that guarantee but is **not a model-weight edit**. At fixed 500 it still displaces an existing candidate on the target query. An approximate serving index would have to retrieve or explicitly inject that item before the override can take effect.
+
+The sparse linear solver found the **rank-555** repair infeasible for its fixed 4/8/16-coordinate supports, target margin, and exact top-500/top-ten guard constraints. This rules out those supports and constraints, not every possible parameter or optimizer. [One-float results](results.json), [rank-555 constrained attempts](protected.json).
+
+On the nearer rank-504 case, the first 16-coordinate approximate solver found a repair with fewer side effects than the one-weight edit: it still changed top-500 membership on **4 of 32 guard queries** and **71 of 352 held-out queries**, and changed top-ten order on 2 guard and 12 held-out queries. The float32 physical replay is the authority: a solver success is not certification that rankings stayed exact. [Near-case replay](protected-near.json).

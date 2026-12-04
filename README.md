@@ -173,3 +173,7 @@ OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 ### Activation tracing and causal ablations
 
 [Dedicated experimental track](experiments/activation_ablation/README.md): trace query–item pairs, swap a single contextual token, mask physical classifier/projection weights, bypass full blocks or attention/FFN sublayers, and measure full-catalog E5 candidate changes. Code, controls and aggregate results live together under that directory on `main`.
+
+### Local model edits
+
+[Single-result edit experiments](experiments/single_result_edit/README.md) test whether one physical E5 weight can correct one known missed Exact candidate, and separately audit how many other scores, top-ten orders, and top-500 sets move.
