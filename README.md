@@ -161,3 +161,7 @@ The document and cross-encoder caches can be resumed.
 pip install -r requirements-semantic-relevance.txt
 OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 ```
+
+### Targeted attribute conflict checks
+
+[Lab notes and aggregate results](results/attribute_conflicts/PROGRESS.md) compare typed measurement/model conflicts and an accessory-relation rule on frozen E5 and MiniLM, with validation-only calibration and separate exact/substitute retention. The results include negative outcomes and false-block counts. Reproduce with `python attribute_conflicts.py --cache cache` using the verifier dependencies.
