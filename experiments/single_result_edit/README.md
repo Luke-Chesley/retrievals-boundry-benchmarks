@@ -4,7 +4,7 @@
 
 **Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
 
-**Answer so far:** One weight often repairs the chosen rank error, but a shared encoder did not provide literal locality. A controlled item-index edit moves far fewer other scores. If exactly one query–item score is supposed to change, use a keyed overlay instead of rewriting the shared model. The fixed top-500 limit still implies a single displacement on the target query.
+**Answer so far:** In float32, the shared-weight repairs changed unrelated behavior. In int8, one existing weight repaired a selected miss with **all 479 other benchmark queries bit-for-bit unchanged**, but changed many other scores for the target query and did not preserve all new queries. If exactly one query–item score is supposed to change, use a keyed override instead of rewriting the shared model. The fixed top-500 limit still implies a displacement on the target query.
 
 This track uses public Wayfair WANDS Exact judgments, frozen E5-small-v2 product vectors for all 42,994 items, and the actual ONNX query encoder. It considers one missed Exact item at a time, in three fixed original-rank bands (501–520, 555–590, 700–850). Each trial restarts from the same original weights. The target item is selected by rank and label before testing edits; this is not a random sample of every possible missed match. The changed parameter is one scalar in the last LayerNorm bias of the query path. No product embeddings are rebuilt.
 
@@ -224,4 +224,10 @@ With a requested budget of 20, the same search found **15** distinct edits that 
 
 ```sh
 python experiments/single_result_edit/plateau_composition.py --cache cache --edits 20 --external 500 --out experiments/single_result_edit/plateau-composition-20.json
+```
+
+**Cross-catalog transfer:** Freeze both WANDS-selected patches and replay the E5 query encoder on all **648 FiQA test queries** against the full **57,638-document FiQA index**. The five-weight patch changed seven top-500 sets; the 15-weight patch changed 23. No query's judged binary recall@500 moved under either edit, though both changed rankings. This is a stronger test of non-interference than swapping query strings against the original catalog, and it did not preserve exact locality. [FiQA replay](composition-fiqa.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/composition_fiqa.py --cache cache
 ```

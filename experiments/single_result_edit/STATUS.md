@@ -1,11 +1,13 @@
 # Single-result edit: evidence table
 
-Generated from aggregate JSON. Membership and order are distinct from scores. All population claims are limited to these public held-out slices.
+Generated from aggregate JSON. Membership and order are distinct from scores. The closed-cohort screens and independent transfer probes are labeled separately.
 
 ## Verified int8 locality exception
 
 - Rank **503 → 499** with one stored bias float; **479/479** other query score rows bitwise unchanged. 42,956 other product scores for the target query changed. [Replay](quantized-plateau.json)
 - Out of cohort, **498/500** score rows stayed identical. [External query probe](plateau-transfer.json)
+- **15 weights** combined with **465/465** other benchmark query codes unchanged. Top-500 membership changed for **12/500** new strings. [Composition](plateau-composition-20.json)
+- WANDS edits on the independent FiQA catalog changed **23/648** top-500 lists; no judged recall@500 changes. [Cross-catalog replay](composition-fiqa.json)
 
 ## Physical E5 query-encoder edits
 

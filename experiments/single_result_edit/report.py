@@ -10,7 +10,7 @@ def render(root):
         return json.loads(f.read_text()) if f.exists() else None
     out=["# Single-result edit: evidence table","",
          "Generated from aggregate JSON. Membership and order are distinct from scores. "+
-         "All population claims are limited to these public held-out slices.",""]
+         "The closed-cohort screens and independent transfer probes are labeled separately.",""]
     a=load("quantized-plateau.json")
     if a:
         out+=["## Verified int8 locality exception",""]
@@ -25,6 +25,16 @@ def render(root):
             z=x["quantized_scoring"]
             out.append(f"- Out of cohort, **{z['bitwise_equal_score_rows']}/{z['queries']}** score rows stayed identical. "
                        f"[External query probe](plateau-transfer.json)")
+        c=load("plateau-composition-20.json")
+        if c:
+            x=c["external_churn_only"]
+            out.append(f"- **{c['distinct_edited_weights']} weights** combined with **{c['untouched_other_query_codes']}/{c['remaining_queries']}** other benchmark query codes unchanged. "
+                       f"Top-500 membership changed for **{x['queries_with_changed_top500_set']}/{x['queries']}** new strings. [Composition](plateau-composition-20.json)")
+        f=load("composition-fiqa.json")
+        if f:
+            t=f["results"]["15"]
+            out.append(f"- WANDS edits on the independent FiQA catalog changed **{t['queries_with_changed_top500_set']}/{f['test_queries']}** top-500 lists; "
+                       "no judged recall@500 changes. [Cross-catalog replay](composition-fiqa.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",
