@@ -77,3 +77,14 @@ probe does not rule out effects under another ranker.
 
 The full FiQA transfer check is still running. Its documents are encoded
 with the same pinned models and query recipes are already fixed.
+
+### Paired check against the previous edit
+
+I re-encoded the held-out queries with the actual ONNX checkpoints, including
+the projection and distillation family champions. The E5 distilled model's
+NFCorpus SetGain@500 advantage over the original bias edit was **+0.97 points**
+(−0.12 to +2.32), which is promising but not a clear win against that stronger
+control. Its MiniLM nDCG@10 moved +0.10 points (+0.02 to +0.19) against the
+original bias edit, but +0.08 (−0.13 to +0.38) against frozen. See the
+[full paired results](against-prior.json) for both datasets, models,
+and objectives.
