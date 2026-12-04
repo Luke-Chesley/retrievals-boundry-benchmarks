@@ -1,0 +1,1 @@
+{"dataset":"fiqa","documents":57638,"isolated_first_events":746,"model":"bge","near_miss_targets":2,"queries_with_guard":776,"queries_with_isolated_first_events":481,"target_search_queries":96,"trials":[{"conservative_one_bias_proposals":0,"rank_before":509},{"conservative_one_bias_proposals":0,"rank_before":517}]}

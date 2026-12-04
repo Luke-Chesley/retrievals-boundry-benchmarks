@@ -10,6 +10,7 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - WANDS edits on the independent FiQA catalog changed **23/648** top-500 lists; no judged recall@500 changes. [Cross-catalog replay](composition-fiqa.json)
 - One activation-modulated scale: rank **501 → 500**, **735** protected score rows identical and 7/494 unguarded codes changed. [Scale replay](gamma-plateau.json)
 - One bias plus one scale on the same channel: rank **503 → 499**, **979** protected score rows identical. [Affine replay](affine-plateau.json)
+- Separate BGE/FiQA 10-bit replay: rank **501 → 499**, **775** other codes identical; **1/480** external lists changed. [Crossover](crossover-bge-fiqa-10.json)
 
 ## Physical E5 query-encoder edits
 

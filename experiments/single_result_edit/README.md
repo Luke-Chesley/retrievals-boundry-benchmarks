@@ -310,3 +310,24 @@ I also screened **302** explicit two-item swaps: remove a chosen Irrelevant at r
 ```sh
 python experiments/single_result_edit/paired_item_bias.py --cache cache
 ```
+
+### Crossed encoders and catalogs: a second one-weight exception
+
+I crossed E5 and BGE with WANDS and FiQA, protecting all other query codes in each cohort. The target is a judged positive originally ranked 501–520 for each configuration. A different encoder or score width can put different positives near that cutoff, so the fractions are diagnostic, not head-to-head success estimates on a fixed set of errors.
+
+| Encoder and catalog | 8-bit physical repairs / eligible cases |
+|---|---:|
+| [E5 / WANDS](crossover-e5-wands.json) | 1 / 6 |
+| [BGE / WANDS](crossover-bge-wands.json) | 0 / 12 |
+| [E5 / FiQA](crossover-e5-fiqa.json) | 0 / 3 |
+| [BGE / FiQA](crossover-bge-fiqa.json) | 0 / 2 |
+
+On **BGE / FiQA at 10-bit row-wise precision**, changing one actual final bias by **−0.00001507** moved one judged relevant result **501 → 499** (one of two cases). All **775** other query code rows were identical against the full **57,638-document** FiQA catalog, but **57,566** other item scores within the target query changed. The same patch changed one top-500 set on **480 external WANDS strings** against the FiQA catalog. It did not repair that target under [float32, 6-, 8-, or 12-bit scoring](crossover-precision-control.json). This replicates the finite-cohort mechanism on another model and task without suggesting that a particular precision is preferable. [BGE 10-bit replay and transfer](crossover-bge-fiqa-10.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/model_crossover.py --cache cache --model bge --dataset wands --out experiments/single_result_edit/crossover-bge-wands.json
+PYTHONPATH=. python experiments/single_result_edit/model_crossover.py --cache cache --model bge --dataset fiqa --bits 10 --external-wands --out experiments/single_result_edit/crossover-bge-fiqa-10.json
+PYTHONPATH=. python experiments/single_result_edit/crossover_precision_control.py --cache cache
+```
+
+The smaller-width sweep also found **two BGE / WANDS 6-bit** repairs (501 → 496, 502 → 500) out of ten opportunities, each with all 479 other codes unchanged. [At 10 bits on WANDS](crossover-bge-wands-10.json), the same encoder had zero repairs out of nine. In FiQA, [BGE at 6 bits](crossover-bge-fiqa-6.json) had no eligible near-cutoff positive in the selection slice; E5 had [0/1 at 6 bits](crossover-e5-fiqa-6.json) and [0/2 at 10 bits](crossover-e5-fiqa-10.json). These nulls constrain the tested search, not every possible one-weight parameterization. [6-bit BGE / WANDS results](crossover-bge-wands-6.json).

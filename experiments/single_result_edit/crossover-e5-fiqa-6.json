@@ -1,0 +1,1 @@
+{"bits":6,"dataset":"fiqa","documents":57638,"model":"e5","near_miss_targets":1,"queries_with_guard":776,"target_search_queries":96,"trials":[{"conservative_one_bias_proposals":0,"rank_before":510}]}

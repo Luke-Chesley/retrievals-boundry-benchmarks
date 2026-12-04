@@ -50,6 +50,14 @@ def render(root):
                 if v:
                     out.append(f"- One bias plus one scale on the same channel: rank **{t['rank_before']} → {v['rank_after']}**, "
                                f"**{v['protected_score_rows_bitwise_identical']}** protected score rows identical. [Affine replay](affine-plateau.json)")
+        replication=load("crossover-bge-fiqa-10.json")
+        if replication:
+            for t in replication["trials"]:
+                if v := t.get("physical"):
+                    a=t["external_wands_query_strings"]
+                    out.append(f"- Separate BGE/FiQA 10-bit replay: rank **{t['rank_before']} → {v['rank_after']}**, "
+                               f"**{v['unchanged_other_code_rows']}** other codes identical; "
+                               f"**{a['queries_with_changed_top500_set']}/{a['queries']}** external lists changed. [Crossover](crossover-bge-fiqa-10.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",
