@@ -1,5 +1,7 @@
 # Edit one wrong retrieval result with one weight
 
+[Compact evidence table](STATUS.md) · [Reproduction commands below](#first-outcome-the-target-moves-the-global-edit-is-not-local).
+
 **Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
 
 **Answer so far:** One weight often repairs the chosen rank error, but a shared encoder did not provide literal locality. A controlled item-index edit moves far fewer other scores. If exactly one query–item score is supposed to change, use a keyed overlay instead of rewriting the shared model. The fixed top-500 limit still implies a single displacement on the target query.
@@ -40,7 +42,7 @@ Yes for **rank churn**, not for **unchanged scores**. On the same rank-504 miss:
 
 The FFN route computes the exact token-level effect before final normalization, then validates it by changing one actual ONNX projection weight. The best unit was about **2.4×** more active on the target than on the guard queries by mean absolute activation. It still changed scores on **every** unseen query; its smallest-magnitude alternative caused more side effects. Final-scale edits selected using guard churn also repaired the rank-555 and rank-700 misses, but moved membership on 326 and 338 other queries. Minimum scale edits for these harder cases landed at rank 501 on physical replay; they are not counted as repairs.
 
-The strict sparse solution preserved top-500 membership and top-ten order on **all 32 guard queries** in the actual ONNX replay, not just the solver. The same constraints with **96** guard queries were infeasible for the preselected supports. We did not force equality of every score or ordering throughout the full top 500, and no tested global edit preserved all behavior on unseen queries. [Final scale](gamma.json), [single FFN weight](ffn.json), [strict guard on 32](protected-strict-near.json), [strict guard on 96](protected-strict-96.json).
+The strict sparse solution preserved top-500 membership and top-ten order on **all 32 guard queries** in the actual ONNX replay, not just the solver. The same 4/8/16-support search with **96** guard queries was infeasible; the separately logged wider-support follow-up below found a repair. We did not force equality of every score or ordering throughout the full top 500, and no tested global edit preserved all behavior on unseen queries. [Final scale](gamma.json), [single FFN weight](ffn.json), [strict guard on 32](protected-strict-near.json), [strict guard on 96](protected-strict-96.json).
 
 ### Why exact global score locality fails for a final-bias edit
 
@@ -125,3 +127,28 @@ The original cross-encoder inversion is not unique. A fit-only census used one a
 The same one-bias mechanism could push a known Irrelevant result from **500 → 501**, **400 → 501**, and **10 → 11** in three prespecified bands. The corresponding globally applied edits changed top-500 membership on **47**, **352**, and **309** of the 352 other queries. The top-ten correction moved top-ten order on **87** other queries. This is the complementary test for a bad item being shown, rather than a good item being missed. It is not evidence that simply suppressing an item improves fill or business outcomes. [Physical removals](demotion.json), `python experiments/single_result_edit/demotion.py --cache cache`.
 
 Ranking churn is not the same as a measured relevance loss. On the near rank-504 repair, the final-bias edit added one and dropped **two** known Exact items on other query lists; the selected FFN edit added two and dropped **one**. The great majority of moves were unjudged. Across the larger rank-700 one-bias repair, **29** test queries lost a net known Exact candidate even though macro-average judged Exact recall changed by only **+0.12 points**. Averages can mask local harm, and unjudged changes are not interpreted as irrelevant. [Label-aware churn audit](judgment-audit.json), `python experiments/single_result_edit/judgment_audit.py --cache cache`.
+
+### More protected queries, with a wider support
+
+Allowing 32/64/128 *candidate* coordinates made the strict **96-query** guard case feasible. The 64-coordinate search changed just **22 actual floats**, moved the target from 504 to 500, and **preserved both set and top-ten order on all 96 guards** in physical replay. It changed top-500 membership on **52/352** other unseen queries. The larger allowed support found a sparser feasible solution than the 32-coordinate search because it had more directions to choose from. A strict rank guard is possible on a known set, but exact score invariance and generalization are different goals. [96-query wider support](protected-large-96.json).
+
+```sh
+python experiments/single_result_edit/protected.py --cache cache --strict --lo 501 --hi 520 --guard 96 --supports 32 64 128 --out experiments/single_result_edit/protected-large-96.json
+python experiments/single_result_edit/report.py
+```
+
+### Closed-cohort ranks versus strict rank order
+
+An exploratory optimization treated **all 479 other WANDS queries as constraints**, leaving no unseen evaluation queries. The initial solution with unrestricted candidate support changed 96 biases and fixed 504 → 500. Physical replay preserved top-ten order on all 479 queries but changed membership on **one**; the mathematical solution alone was not accepted as certification. Separately, requiring **full top-500 order**, rather than membership plus top-ten order, was infeasible even on 32 guard queries for the tried 64/128/384 supports and target-margin constraints. [Initial closed-cohort replay](protected-whole-cohort.json), [full-order guard results](protected-full-order.json). These are different notions of “untouched.”
+
+The closed-cohort float discrepancy was itself re-tested: feed the observed violating boundary comparison back into the optimization, then rerun the physical graph. The initial solution was one membership failure short; the tightened solution still changed **two** of the 479 sets and top-ten order on **one**. The next tightened problem was infeasible. No closed-cohort patch tested here satisfies all the rank constraints. This is an important difference between a numerical solution in the linearized scoring space and an actually certified serving outcome. [Float-correction replay](float-guard.json).
+
+```sh
+python experiments/single_result_edit/protected.py --cache cache --strict --lo 501 --hi 520 --guard 96 --supports 32 64 128 --out experiments/single_result_edit/protected-large-96.json
+python experiments/single_result_edit/protected.py --cache cache --strict --closed-cohort --lo 501 --hi 520 --guard 479 --supports 128 256 384 --out experiments/single_result_edit/protected-whole-cohort.json
+python experiments/single_result_edit/protected.py --cache cache --strict --full-order --lo 501 --hi 520 --guard 32 --supports 64 128 384 --out experiments/single_result_edit/protected-full-order.json
+python experiments/single_result_edit/float_guard.py --cache cache
+python experiments/single_result_edit/report.py
+```
+
+When the two stricter patches were applied to **256 external ESCI queries** against the same WANDS index, neither preserved candidate membership: the 96-guard solution changed **60/256** sets; the almost-perfect 479-query closed-cohort solution changed **41/256**. This is a rank-stability probe on new strings, not cross-catalog relevance evaluation. None were used in the constraint solve. [Out-of-cohort rank drift](guard-transfer.json), `python experiments/single_result_edit/guard_transfer.py --cache cache`.

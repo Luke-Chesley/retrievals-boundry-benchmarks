@@ -11,7 +11,7 @@ from run import K, stable_top, PARAM, drift, make_target, physical_beta, rank, r
 from wands_transfer import data, held_out, normalized_query, wands_embeddings
 
 
-def solve(s,doc,item,base,rankings,idx,guard,cap,spare=.00006,loops=45,strict=False):
+def solve(s,doc,item,base,rankings,idx,guard,cap,spare=.00006,loops=45,strict=False,whole_order=False,extra=None):
     """Use exact separation oracles instead of enumerating all pair constraints."""
     n=len(idx)
     F=doc[:,idx]
@@ -35,6 +35,8 @@ def solve(s,doc,item,base,rankings,idx,guard,cap,spare=.00006,loops=45,strict=Fa
         return True
     def required(gap):
         return min(.00002,max(0.,gap*.5)) if strict else 0.
+    for i,a,b,slack in (extra or []):
+        add(a,b,float(s[i,a]-s[i,b])-slack,(i,int(a),int(b)))
     # Keep the protected top ten in the original order too, not just the membership.
     for i in range(len(guard)):
         for a,b in zip(rankings[i,:9],rankings[i,1:10]):
@@ -64,6 +66,13 @@ def solve(s,doc,item,base,rankings,idx,guard,cap,spare=.00006,loops=45,strict=Fa
                 low10=rankings[i,9]
                 high10=int(np.argmax(np.where(masks10[i],sc,-np.inf)))
                 gaps.append((low10,high10))
+            if whole_order:
+                same=rankings[i]
+                margins=s[i,same[:-1]]-s[i,same[1:]]
+                need=np.minimum(.00002,np.maximum(0.,margins*.5)) if strict else np.zeros_like(margins)
+                violations=sc[same[1:]]-sc[same[:-1]]+need
+                largest=np.argsort(-violations,kind="stable")[:4]
+                gaps.extend((int(same[j]),int(same[j+1])) for j in largest if violations[j]>1e-8)
             for a,b in gaps:
                 gap=float(s[i,a]-s[i,b])
                 if sc[b]+required(gap)>sc[a]+1e-8:
@@ -107,7 +116,9 @@ def main(o):
     if not target:
         raise ValueError("No target in the prespecified rank window")
     before,i,item=target
-    guard=np.asarray([j for j in perm if j!=i][:o.guard])
+    guard=np.asarray([j for j in (range(len(Q)) if o.closed_cohort else perm) if j!=i][:o.guard])
+    if o.closed_cohort:
+        test=np.array([],dtype=int)
     guard_ps=q[guard].astype(np.float64)@d.T.astype(np.float64)
     target_ps=q[i].astype(np.float64)@d.T.astype(np.float64)
     if o.strict:
@@ -125,15 +136,15 @@ def main(o):
     near=np.argsort(-guard_ps,axis=1,kind="stable")[:,K-1:K+1]
     risk=np.mean(abs(d[near[:,0]]-d[near[:,1]]),axis=0)
     priority=np.argsort(-np.abs(d[item]-d[tail])/(.02+risk),kind="stable")
-    result={"strict":o.strict,"target_rank_before":before,"guard_queries":len(guard),"test_queries":len(test),
+    result={"strict":o.strict,"full_top500_order_guard":o.full_order,"closed_cohort":o.closed_cohort,"target_rank_before":before,"guard_queries":len(guard),"test_queries":len(test),
             "documents":len(D),"mutated_initializer":PARAM,"supports":{}}
-    for size in (4,8,16):
+    for size in o.supports:
         idx=priority[:size]
-        x,info=solve(guard_ps,d.astype(np.float64),item,target_ps,rankg,idx,guard,o.max_edit,strict=o.strict)
+        x,info=solve(guard_ps,d.astype(np.float64),item,target_ps,rankg,idx,guard,o.max_edit,strict=o.strict,whole_order=o.full_order)
         if x is not None:
             m=onnx.load(str(ckpt)); changes=actual_changed(m,idx,x)
             onnx.checker.check_model(m)
-            audit=np.array([i,*guard,*test])
+            audit=np.array([i,*guard,*test],dtype=int)
             got=raw_vectors(m.SerializeToString(),tk,cfg,Q,o.threads)[audit]
             check=q[audit].copy()
             for j,a in changes:
@@ -145,13 +156,14 @@ def main(o):
             new_rank=rank(new[i],item)
             info.update({"changed_parameters":len(changes),"indices_and_deltas":changes,"target_new_rank":new_rank,
                          "guard_exact_verification":drift(z,new,old,n,guard),
-                         "test_unseen":drift(z,new,old,n,test),
+                         "test_unseen":drift(z,new,old,n,test) if len(test) else None,
                          "target_admitted":bool(new_rank<=K),
                          "target_top500_evictions":K-len(np.intersect1d(n[i],old[i]))})
         if x is not None:
             guard_actual=info["guard_exact_verification"]
             info["verified_preserved_guard"]=(guard_actual["queries_with_changed_top500_set"]==0 and
-                                      guard_actual["queries_with_changed_top10_order"]==0)
+                                      guard_actual["queries_with_changed_top10_order"]==0 and
+                                      (not o.full_order or guard_actual["queries_with_changed_top500_order"]==0))
         result["supports"][str(size)]=info
         print("support",size,info.get("state"),info.get("target_new_rank"),flush=True)
     o.out.parent.mkdir(exist_ok=True,parents=True)
@@ -163,6 +175,9 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/protected.json"))
     p.add_argument("--strict",action="store_true")
+    p.add_argument("--full-order",action="store_true")
+    p.add_argument("--closed-cohort",action="store_true")
+    p.add_argument("--supports",nargs="+",type=int,default=(4,8,16))
     p.add_argument("--lo",type=int,default=555)
     p.add_argument("--hi",type=int,default=590)
     p.add_argument("--guard",type=int,default=32)

@@ -126,3 +126,7 @@ python experiments/activation_ablation/align_early_exit.py --cache cache
 ```
 
 Dropping the **whole final E5 block** from both encoders after reindexing mitigated but did not remove the loss. The joint edit moves judged Exact recall by **−5.84 points**, compared with **−12.58** for query-only and **−16.65** for item-only. Partial recall drops **12.80 points**, and judgment coverage also falls. This separates genuine loss of ranking signal from query/index mismatch; it is not sufficient to edit both towers consistently. [Matched full reindex](e5-reindex-block.json), `python experiments/activation_ablation/encoder_reindex.py --cache cache --kind block --out experiments/activation_ablation/e5-reindex-block.json`.
+
+### Fixed query-side ablations in three outside domains
+
+With the original indexes intact, bypassing E5’s whole final block reduced first-stage nDCG@10 by **5.76 points** on NFCorpus, **15.42** on SciFact, and **22.66** on ArguAna. The corresponding Recall@500 drops were 2.49, 4.10, and 7.61 points. Removing just the final FFN was much less disruptive and inconsistent in direction: Recall@500 changed **+0.27 / −0.33 / +0.21** points, respectively. No edits were selected on these test labels. This replay does not indicate that removing the FFN is a portable retrieval improvement. [Transfer tables](e5-query-transfer.json), `python experiments/activation_ablation/encoder_domain_transfer.py --cache cache`.

@@ -1,0 +1,59 @@
+"""Render the most important exact locality checks from published aggregates."""
+from pathlib import Path
+import argparse
+import json
+
+
+def render(root):
+    def load(name):
+        f=root/name
+        return json.loads(f.read_text()) if f.exists() else None
+    out=["# Single-result edit: evidence table","",
+         "Generated from aggregate JSON. Membership and order are distinct from scores. "+
+         "All population claims are limited to these public held-out slices.",""]
+    out+=["## Physical E5 query-encoder edits","",
+          "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",
+          "|---|---:|---:|---:|"]
+    for label,name in (("Final bias","results.json"),("Final scale","gamma.json")):
+        a=load(name)
+        if not a:continue
+        for t in a["target_trials"]:
+            if not t.get("policies"):continue
+            b=t["policies"]["guard_selected"];v=b["global_same_weight_other_queries"]
+            out.append(f"| [{label}]({name}) | {t['original_rank']} → {b['target_rank_after_edit']} | "+
+                       f"{v['queries_with_changed_top500_set']}/{v['queries']} | {v['queries_with_changed_top10_order']}/{v['queries']} |")
+    for label,name in (("One FFN weight","ffn.json"),("One FFN weight, wider search","ffn-expanded.json"),
+                       ("One FFN weight, deeper miss","ffn-mid.json")):
+        a=load(name)
+        if not a or not a.get("variants"):continue
+        b=a["variants"]["guard_selected"];v=b["heldout"]
+        out.append(f"| [{label}]({name}) | {a['target_before']} → {b['target_new_rank']} | "+
+                   f"{v['queries_with_changed_top500_set']}/{v['queries']} | {v['queries_with_changed_top10_order']}/{v['queries']} |")
+    out+=["","## Exact membership feasibility for a single final-bias direction",""]
+    for f in ("membership-certificate.json","membership-certificate-mid.json"):
+        a=load(f)
+        if a:
+            out.append(f"- At original rank {a['target_rank']}, **{a['blocked_by_membership_witness']}/"+
+             f"{a['target_feasible_signed_directions']}** target-feasible directions were blocked by a "+
+             f"strict membership witness on the {a['heldout_queries']} audited queries. [Certificate]({f})")
+    out+=["","## Score locality",""]
+    x=load("span.json")
+    if x:
+        for v in x.get("excluded_target_audits",[]):
+            out.append(f"- Rank {v['initial_rank']}: the non-target item and query spans still have ranks "+
+                       f"{v['document_rank_excluding_target_item']} and {v['query_rank_excluding_target_query']}. "+
+                       "[Exact one-sided dot-product score isolation is impossible in this geometry.](README.md)")
+    a=load("robust-item.json")
+    if a:
+        for k,v in a["variants"].items():
+            h=v["other_queries"]
+            out.append(f"- [{k.replace('_',' ')}](robust-item.json): three target ranks "+
+                       f"{v['target_ranks']}; {h['queries_with_changed_top500_set']}/{h['queries']} other memberships changed.")
+    return "\n".join(out)+"\n"
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root",type=Path,default=Path("experiments/single_result_edit"))
+    a=p.parse_args()
+    (a.root/"STATUS.md").write_text(render(a.root))
