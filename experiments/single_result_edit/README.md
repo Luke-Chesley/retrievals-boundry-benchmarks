@@ -361,3 +361,9 @@ PYTHONPATH=. python experiments/single_result_edit/approximate_index_replay.py -
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/bge_guard_transfer.py --cache cache
 ```
+
+**Exact pair injection through the same approximate index.** An explicitly known query–item pair can bypass a missing IVF cell. On the two-probe operating point, the second target's item cell was never searched, so the global weight edit did not recover it; injecting the known pair added one Exact with no judged Exact loss or Irrelevant addition. For the first target at two probes, the item was already present. The override did nothing, whereas the weight edit removed two Exact candidates, added one Exact and one Irrelevant, and replaced three candidates total. At eight or more probes both methods admitted the first target with a single swap. This is a serving control for a **known** labeled error, not a missing-positive discovery method. [ANN injection comparison](ann-pair-override.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/ann_pair_override.py --cache cache
+```

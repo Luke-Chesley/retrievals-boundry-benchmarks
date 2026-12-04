@@ -59,3 +59,17 @@ assert other_minimum(m, 0, 0) == .25
 assert other_minimum(m, 0, 1) == 0. and other_minimum(m, 1, 1) == 0.
 assert np.array_equal(x, copy)
 """)
+
+    def test_pair_injection_displaces_only_one_candidate_or_is_noop(self):
+        self.check("""
+import numpy as np
+from ann_pair_override import inject
+ids = np.arange(501)
+scores = np.linspace(1., 0., len(ids), dtype=np.float32)
+top = ids[:500]
+assert np.array_equal(inject(ids, scores, top, 0, scores[0]), top)
+patched = inject(ids, scores, top, 500, scores[500])
+assert set(patched) - set(top) == {500}
+assert set(top) - set(patched) == {499}
+assert inject(ids[:0], scores[:0], top[:0], 500, 0.).tolist() == [500]
+""")
