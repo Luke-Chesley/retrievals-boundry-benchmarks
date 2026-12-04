@@ -367,3 +367,20 @@ PYTHONPATH=. python experiments/single_result_edit/bge_guard_transfer.py --cache
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/ann_pair_override.py --cache cache
 ```
+
+### How guard size changes the search space
+
+I screened the first bin crossing in each signed bias direction, always protecting all other WANDS queries, and added up to 4,096 disjoint ESCI training strings. These are retrospective event counts, not rates of repair for preselected errors. A “favorable” event adds a judged Exact or removes a judged Irrelevant with no known Exact loss or net Irrelevant increase.
+
+| Added retail guards | BGE/6-bit isolated WANDS events | BGE favorable | E5/8-bit isolated WANDS events | E5 favorable |
+|---:|---:|---:|---:|---:|
+| 0 | 761 | 45 | 719 | 16 |
+| 512 | 331 | 21 | 344 | 10 |
+| 1,024 | 221 | 17 | 222 | 7 |
+| 4,096 | 63 | 6 | 53 | 2 |
+
+The number of useful possibilities drops sharply as the protection set grows. The remaining events are proposals from the bin geometry, not guaranteed physical replays. [BGE sweep](guard-scaling-events-bge-6.json) · [E5 sweep](guard-scaling-events-e5-8.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/guard_scaling_events.py --cache cache --model bge --bits 6 --out experiments/single_result_edit/guard-scaling-events-bge-6.json
+```
