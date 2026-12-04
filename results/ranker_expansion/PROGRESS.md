@@ -44,3 +44,19 @@ For the cross-encoder cost comparison, also replay the first 10 and first
 selection. Compare learned fusion on the identical hash cohorts as a
 paired control. The lower-budget rows represent cheaper policies; the
 experiment computes the largest budget once to share scores.
+
+## Inputs
+
+- [BEIR ArguAna dataset](https://huggingface.co/datasets/BeIR/arguana); published BEIR ZIP MD5 is `8ad3e3c2a5867cdced806d6503f29b99`.
+- [MS MARCO MiniLM L6 v2 cross-encoder](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2), pinned revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`, publisher's AVX2 quantized ONNX file. Query and document are jointly encoded, up to 192 tokens per pair. No supervision from the evaluation datasets is added to this cross-encoder.
+
+## First full ArguAna result: lexical candidate control
+
+Using BM25 to select the same 500 candidates for both rankers, replacing
+MiniLM-only ranking with fixed two-way fusion increased nDCG@10 from
+0.4926 to 0.5090, **+1.63 points** (paired nominal 95% CI +0.08 to +3.27).
+All 1,406 queries and the entire 8,674-document corpus are included.
+Recall@500 was 95.95% for both by construction. BM25-only ranking was
+worse than MiniLM-only (−8.12 points). This supports the fusion transferring
+to a different domain with a lexical first stage; it does not yet validate
+the learned fusion or the E5 edit there. See [the lexical-first control](arguana-lexical-first.json).

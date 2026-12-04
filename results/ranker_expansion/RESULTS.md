@@ -25,6 +25,16 @@ ArguAna is new to this series; NFCorpus and SciFact are reused. No selection use
 
 Label oracle rows are hindsight ceilings for reordering that shortlist, not deployable results.
 
+## arguana
+
+1406 test queries, 8674 documents. Candidate count: 500.
+
+| Retriever | Method | vs frozen MiniLM |
+|---|---|---:|
+| bm25 | bm25 | -8.12 [-10.23, -6.01] |
+| bm25 | rrf2 | +1.63 [+0.08, +3.27] |
+
+
 ## Fit-only adaptive model
 
 Validation pick: `context-0.3`.
