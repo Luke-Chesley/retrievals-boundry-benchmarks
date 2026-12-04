@@ -18,9 +18,17 @@ if __name__=="__main__":
     folder=a.cache/"models"/("e5-"+m["revision"][:8])
     tok=folder/"tokenizer.json"
     old=folder/"model.onnx"
-    winner=json.loads(a.pilot.read_text())["winner"]
-    edited=old if winner=="frozen" else a.cache/"esci"/f"e5-{winner}.onnx"
-    r={"winner":winner,"metrics":{}}
+    pilot=json.loads(a.pilot.read_text())
+    winner=pilot["winner"]
+    if winner=="frozen":
+        # If nothing beats the guardrail, still test the best validation
+        # non-frozen family champion as a diagnostic, not a recommendation.
+        eligible=[k for k,x in pilot["test"].items() if "changed" in x]
+        recipe=min(eligible,key=lambda k:pilot["validation"][k]["gate"]["complement_pass"])
+    else:
+        recipe=winner
+    edited=a.cache/"esci"/f"e5-{recipe}.onnx"
+    r={"winner":winner,"stress_recipe":recipe,"metrics":{}}
     for ds in DATA:
         B=bundle(a.cache,"e5",cfg,ds,a.threads,fit_test=False)
         ix=B["test"]

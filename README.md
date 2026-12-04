@@ -145,5 +145,6 @@ included in this repository.
 ```bash
 pip install -r requirements-semantic-relevance.txt
 OPENBLAS_NUM_THREADS=2 python semantic_relevance.py --cache cache
+OPENBLAS_NUM_THREADS=2 python semantic_gate_probe.py --cache cache
 OPENBLAS_NUM_THREADS=2 python semantic_transfer.py --cache cache
 ```
