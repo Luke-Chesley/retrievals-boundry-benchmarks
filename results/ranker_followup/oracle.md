@@ -32,12 +32,12 @@ All columns below are changes to downstream nDCG@10. The unrestricted swap
 condition permits deleting original retrieval ranks 1–500 but still uses
 only entrants from 501–2,000 and a maximum of 25 swaps.
 
-| Data | Retriever | Exact unrestricted swap ceiling | Label-oracle rerank original 500 | Extra label-oracle headroom from top 2,000 | BM25 + MiniLM fusion on original 500 |
-|---|---|---:|---:|---:|---:|
-| nfcorpus | bge | +20.20 [+18.02, +22.42] | +44.60 [+41.27, +47.84] | +18.09 [+15.37, +21.06] | +1.76 [+0.41, +3.20] |
-| nfcorpus | e5 | +20.14 [+18.00, +22.30] | +43.23 [+39.92, +46.56] | +19.75 [+16.93, +22.72] | +1.45 [+0.10, +2.87] |
-| scifact | bge | +22.87 [+19.51, +26.54] | +35.46 [+30.96, +39.99] | +2.00 [+0.67, +3.67] | +5.46 [+2.65, +8.23] |
-| scifact | e5 | +23.20 [+19.88, +26.89] | +34.09 [+29.88, +38.55] | +2.33 [+0.67, +4.33] | +5.78 [+2.93, +8.56] |
+| Data | Retriever | Exact unrestricted swap ceiling | Label-oracle rerank original 500 | Extra label-oracle headroom from top 2,000 | BM25 only on original 500 | BM25 + MiniLM fusion on original 500 |
+|---|---|---:|---:|---:|---:|---:|
+| nfcorpus | bge | +20.20 [+18.02, +22.42] | +44.60 [+41.27, +47.84] | +18.09 [+15.37, +21.06] | +1.00 [-1.01, +3.27] | +1.76 [+0.41, +3.20] |
+| nfcorpus | e5 | +20.14 [+18.00, +22.30] | +43.23 [+39.92, +46.56] | +19.75 [+16.93, +22.72] | +0.03 [-1.97, +2.10] | +1.45 [+0.10, +2.87] |
+| scifact | bge | +22.87 [+19.51, +26.54] | +35.46 [+30.96, +39.99] | +2.00 [+0.67, +3.67] | +4.19 [+0.04, +8.37] | +5.46 [+2.65, +8.23] |
+| scifact | e5 | +23.20 [+19.88, +26.89] | +34.09 [+29.88, +38.55] | +2.33 [+0.67, +4.33] | +3.87 [-0.27, +8.00] | +5.78 [+2.93, +8.56] |
 
 The unrestricted oracle is not a proposed retrieval policy: it can use test
 labels to delete high-scoring MiniLM results and expose already-retrieved
