@@ -66,3 +66,20 @@ python experiments/single_result_edit/ffn_selector_control.py --cache cache --ra
 ### A coordinate is not a semantic identity
 
 I rotated both E5 embedding tables by the same three seeded orthogonal matrices. This preserves the exact dot scorer algebraically; the measured float32 score differences were at most `1.8e-6`, and the target stayed at rank 504 before any intervention. The same one-coordinate search on **normalized embedding factors** then chose axis **312** in the original basis and **276, 9, or 381** in the rotated bases. Each symbolic edit admitted the target at 500. Those rotated axes are directions in an equivalent score representation, **not** original ONNX weights. This is another reason to report how a coordinate was picked rather than give it a concept name. [Basis control](basis-dependence.json) · [code](basis_dependence.py).
+
+## A structurally local option: one input token-embedding weight
+
+The final layer is not the only place to look. An input embedding lookup cannot read a token's row on a query that does not tokenize to that ID. I chose a judged miss first, took only its content tokens (excluding prompt/special tokens), and prioritized rows by the fewest occurrences in the other WANDS queries plus 1,024 ESCI train guards. For each shortlisted row I perturbed each of its 384 coordinates by `±0.0125` in a search-only graph to estimate the target-vs-rank-500 margin derivative. I then tried the most promising coordinates under a fixed step cap, checked the actual full-catalog top 500, and chose the lowest guard token exposure followed by the smallest viable parameter change. Finally I wrote one actual float in `embeddings.word_embeddings.weight` and replayed without the search instrumentation.
+
+| Case selected before any proposed weight | Actual row, coordinate | Stored change | Target | Other query raw embedding rows identical |
+|---|---:|---:|---:|---|
+| Closest Exact miss in 501–520 | 7497, 222 | −0.0040841 | 504 → 500 | 1,500 / 1,503 guards; 1,499 / 1,500 independent retail strings |
+| Closest Exact miss in 555–590 | 4024, 172 | +0.0905939 | 555 → 500 | 1,502 / 1,503 guards; 1,500 / 1,500 independent retail strings |
+| Lowest guard token exposure, then nearest Exact miss in 501–520 | 16729, 382 | −0.0076520 | 509 → 500 | 1,503 / 1,503 guards; 1,499 / 1,500 independent retail strings |
+
+All audited guard queries without the edited token had identical raw embeddings. The final case prioritized lexical rarity **before** testing whether a weight could repair the target; the held-out retail cohort still had one changed candidate list. These are float32 retrieval results with a **frozen** item index. Other queries that contain the token can move; the edited scalar is not specific to one query's meaning. [Original rank-first tests](token-embedding-edit.json) · [Rarity-first test](token-embedding-rare-target.json) · [Search and physical replays](token_embedding_edit.py).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --target-rule rare --near-only --tokens 2 --out experiments/single_result_edit/token-embedding-rare-target.json
+```

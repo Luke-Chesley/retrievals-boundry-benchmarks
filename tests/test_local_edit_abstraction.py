@@ -83,3 +83,28 @@ assert record == export(), "Rebuild selection-records.json when changing the ref
 best = [r for r in record["retrieval"] if r["artifact"] == "guard-scaling-bge-physical.json"]
 assert any(r["weights"][0][0] == 25 and r["target_rule"] == "retrospective judged-event mining" for r in best)
 """)
+
+    def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
+        self.check("""
+import numpy as np
+import onnx
+import onnxruntime as ort
+from onnx import helper, TensorProto, numpy_helper
+from token_embedding_edit import instrument, WORD
+w = np.arange(8, dtype=np.float32).reshape(4, 2)
+graph = helper.make_graph([helper.make_node("Gather", [WORD, "input_ids"], ["words"])], "embed",
+    [helper.make_tensor_value_info("input_ids", TensorProto.INT64, ["batch", "sequence"])],
+    [helper.make_tensor_value_info("words", TensorProto.FLOAT, ["batch", "sequence", 2])],
+    [numpy_helper.from_array(w, WORD)])
+model = helper.make_model(graph, ir_version=9, opset_imports=[helper.make_opsetid("", 17)])
+tok = np.array([[0, 2], [0, 1]], dtype=np.int64)
+delta = np.zeros((2, 2, 2), dtype=np.float32)
+delta[0, 1, 0] = .125
+trace = ort.InferenceSession(instrument(model, 2).SerializeToString(), providers=["CPUExecutionProvider"])
+pred = trace.run(None, {"input_ids": tok, "edit_word_delta": delta})[0]
+w[2, 0] += .125
+model.graph.initializer[0].CopyFrom(numpy_helper.from_array(w, WORD))
+actual = ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"]).run(None, {"input_ids": tok})[0]
+assert np.array_equal(pred, actual)
+assert np.array_equal(actual[1], w[tok[1]])
+""")

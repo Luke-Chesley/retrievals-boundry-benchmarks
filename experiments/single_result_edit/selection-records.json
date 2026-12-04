@@ -3258,6 +3258,66 @@
       ]
     },
     {
+      "after": 500,
+      "artifact": "token-embedding-edit.json",
+      "before": 504,
+      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 1,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 3,
+      "target_rule": "preselected baseline miss",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            7497,
+            222
+          ],
+          -0.004084115382283926
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-edit.json",
+      "before": 555,
+      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 1,
+      "target_rule": "preselected baseline miss",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            4024,
+            172
+          ],
+          0.09059394896030426
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-rare-target.json",
+      "before": 509,
+      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 1,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 0,
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            16729,
+            382
+          ],
+          -0.007651984691619873
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,

@@ -1,0 +1,230 @@
+"""Try one existing word-embedding scalar for a preselected retrieval miss."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from run import K, make_target, rank, raw_vectors, stable_top, top500, unit
+from semantic_relevance import normalized_query, sample
+from wands_transfer import data, held_out, wands_embeddings
+
+WORD = "embeddings.word_embeddings.weight"
+
+
+def instrument(model, width):
+    import onnx
+    from onnx import TensorProto, helper
+
+    out = onnx.ModelProto()
+    out.CopyFrom(model)
+    out.graph.input.append(helper.make_tensor_value_info("edit_word_delta", TensorProto.FLOAT, ["batch", "sequence", width]))
+    added = False
+    for pos, node in enumerate(out.graph.node):
+        if node.op_type == "Gather" and node.input[0] == WORD:
+            original = node.output[0]
+            node.output[0] = original + "_unmodified"
+            plus = helper.make_node("Add", [node.output[0], "edit_word_delta"], [original], name="InjectWordWeightDelta")
+            out.graph.node.insert(pos + 1, plus)
+            added = True
+            break
+    if not added:
+        raise ValueError("Word embedding lookup not found")
+    onnx.checker.check_model(out)
+    return out
+
+
+def run(o):
+    import onnx
+    import onnxruntime as ort
+    from onnx.numpy_helper import from_array, to_array
+    from tokenizers import Tokenizer
+
+    q, docs, _, rel, _, _ = data(o.cache)
+    _, d = wands_embeddings(o.cache, q, docs, o.threads)
+    cfg = json.loads(Path("models.json").read_text())["e5"]
+    f = o.cache / "models" / ("e5-" + cfg["revision"][:8])
+    ckpt = f / "model.onnx"
+    src = onnx.load(str(ckpt))
+    [word_param] = [p for p in src.graph.initializer if p.name == WORD]
+    table = to_array(word_param).copy()
+    width = table.shape[1]
+    tk = Tokenizer.from_file(str(f / "tokenizer.json"))
+    tk.enable_truncation(max_length=64)
+    tk.enable_padding(pad_id=tk.token_to_id("[PAD]"), pad_token="[PAD]")
+    prefix = cfg["query_prefix"]
+    prefix_ids = set(tk.encode(prefix).ids)
+    fit, _, _ = sample(o.cache, o.guard + 50, 32, o.audit + 50, test_offset=4000)
+    seen = {normalized_query(s) for s in q}
+
+    def unique(rows, cap):
+        result = []
+        for s in rows:
+            key = normalized_query(s)
+            if key not in seen:
+                seen.add(key)
+                result.append(s)
+                if len(result) == cap:
+                    break
+        if len(result) != cap:
+            raise ValueError("Insufficient distinct query strings")
+        return result
+
+    external = unique(fit["fit"]["titles"], o.guard)
+    independent = unique(fit["test"]["titles"], o.audit)
+    guard_strings = q + external
+    support_ids = [set(tk.encode(prefix + s).ids) for s in guard_strings]
+    baseline = raw_vectors(str(ckpt), tk, cfg, guard_strings, o.threads)
+    base_scores = unit(baseline[:len(q)]) @ d.T
+    design = sorted((i for i, s in enumerate(q) if not held_out(s)),
+                    key=lambda i: hashlib.sha256(("single-beta-guard:" + normalized_query(q[i])).encode()).digest())
+    picked = []
+    frequency = Counter(j for ids in support_ids for j in ids)
+    bands = [(501, 520)] if o.near_only else [(501, 520), (555, 590)]
+    for lo, hi in bands:
+        used_queries = {i for _, i, _ in picked}
+        if o.target_rule == "rank":
+            selected = make_target(unit(baseline[:len(q)]), d, design[32:], rel, lo, hi, used_queries)
+        else:
+            eligible = []
+            for qi in design[32:]:
+                words = support_ids[qi] - prefix_ids
+                if qi in used_queries or not words:
+                    continue
+                order = stable_top(base_scores[qi], hi)
+                for initial in range(lo, hi + 1):
+                    candidate = int(order[initial - 1])
+                    if rel[qi].get(candidate) == 3:
+                        # This preselection uses token presence and baseline rank,
+                        # not whether any proposed parameter edit works.
+                        eligible.append((min(frequency[j] - 1 for j in words), initial, qi, candidate))
+                        break
+            selected = min(eligible)[1:] if eligible else None
+        if selected:
+            picked.append(selected)
+
+    opt = ort.SessionOptions()
+    opt.intra_op_num_threads = o.threads
+    opt.inter_op_num_threads = 1
+    search = ort.InferenceSession(instrument(src, width).SerializeToString(), sess_options=opt, providers=["CPUExecutionProvider"])
+    req = {a.name for a in search.get_inputs()}
+    out = {"tensor": WORD, "guard_pool_with_target": len(guard_strings), "reserved_external_strings": len(independent),
+           "method": "Preselect target by baseline rank. Shortlist tokens by fewest guard occurrences, then weight entries by finite-difference improvement per unit change.",
+           "document_index": len(d), "targets": []}
+    if o.target_rule != "rank":
+        out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
+    for before, i, item in picked:
+        enc = tk.encode(prefix + q[i])
+        ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
+        counts = {j: sum(j in terms for k, terms in enumerate(support_ids) if k != i)
+                  for j in set(ids) - prefix_ids}
+        choices = sorted(counts, key=lambda t: (counts[t], t))[:o.tokens]
+
+        def forward(token, edits):
+            rows = []
+            for s in range(0, len(edits), 48):
+                group = edits[s:s + 48]
+                inp = np.repeat(ids[None, :], len(group), axis=0)
+                m = np.repeat(mask[None, :], len(group), axis=0)
+                delta = np.zeros((len(group), len(ids), width), np.float32)
+                used = np.flatnonzero(ids == token)
+                for k, (j, v) in enumerate(group):
+                    delta[k, used, j] = v
+                inputs = {"input_ids": inp, "attention_mask": m, "token_type_ids": np.zeros_like(inp),
+                          "edit_word_delta": delta}
+                result = search.run(None, {k: v for k, v in inputs.items() if k in req})[0]
+                rows.append((result * m[:, :, None]).sum(1) / m.sum(1, keepdims=True))
+            return np.concatenate(rows).astype(np.float32)
+
+        tail = int(stable_top(base_scores[i], K)[-1])
+        do = d[item] - d[tail]
+        original = forward(-1, [(0, 0.)])[0]
+        if np.max(np.abs(original - baseline[i])) > 2e-5:
+            raise ValueError("Instrumented no-op does not preserve target")
+        margin = float(do @ original)
+        feasible = []
+        reported = {"rank_before": before, "content_token_count": len(counts), "examined_token_guard_support": [counts[j] for j in choices],
+                    "attempted_weights_per_token": width, "physical": []}
+        for token in choices:
+            radius = .0125
+            perturb = [(j, v) for v in (-radius, radius) for j in range(width)]
+            pooled = forward(token, perturb)
+            der = ((pooled[width:] - pooled[:width]) @ do) / (2 * radius)
+            guess = np.divide(-margin, der, out=np.full_like(der, np.inf), where=np.abs(der) > 1e-8)
+            for j in np.argsort(np.abs(guess), kind="stable")[:o.shortlist]:
+                if not np.isfinite(guess[j]):
+                    continue
+                sign = np.sign(guess[j])
+                dv = min(o.cap, max(abs(guess[j]) * 1.35, 1e-6))
+
+                def r(mag):
+                    z = forward(token, [(j, sign * mag)])
+                    return rank(unit(z)[0] @ d.T, item)
+
+                while dv < o.cap and r(dv) > K:
+                    dv = min(o.cap, dv * 1.6)
+                if r(dv) > K:
+                    continue
+                lo, hi = 0., dv
+                for _ in range(12):
+                    mid = (lo + hi) * .5
+                    if r(mid) <= K:
+                        hi = mid
+                    else:
+                        lo = mid
+                chosen = sign * min(o.cap, hi + 1e-5)
+                feasible.append((counts[token], abs(chosen), int(token), int(j), float(chosen)))
+        reported["symbolically_feasible"] = len(feasible)
+        for support, _, token, j, delta in sorted(feasible)[:3]:
+            m = onnx.ModelProto()
+            m.CopyFrom(src)
+            init = next(p for p in m.graph.initializer if p.name == WORD)
+            patched = table.copy()
+            patched[token, j] += np.float32(delta)
+            actual = float(patched[token, j] - table[token, j])
+            if not actual:
+                continue
+            init.CopyFrom(from_array(patched, WORD))
+            proto = m.SerializeToString()
+            physical = raw_vectors(proto, tk, cfg, guard_strings, o.threads)
+            if rank(unit(physical[i][None])[0] @ d.T, item) > K:
+                continue
+            unrelated = np.arange(len(guard_strings)) != i
+            equal = np.all(physical == baseline, axis=1)
+            untriggered = np.array([token not in v for v in support_ids])
+            test0 = raw_vectors(str(ckpt), tk, cfg, independent, o.threads)
+            test1 = raw_vectors(proto, tk, cfg, independent, o.threads)
+            test_delta = np.flatnonzero(np.any(test0 != test1, axis=1))
+            if len(test_delta):
+                original_rank = top500(unit(test0[test_delta]) @ d.T)
+                patched_rank = top500(unit(test1[test_delta]) @ d.T)
+                swaps = sum(set(x) != set(y) for x, y in zip(original_rank, patched_rank))
+            else:
+                swaps = 0
+            reported["physical"].append({"token_row_and_coordinate": [token, j], "stored_delta": actual,
+                                          "rank_after": rank(unit(physical[i][None])[0] @ d.T, item),
+                                          "other_guard_rows": len(guard_strings) - 1, "other_guard_rows_bitwise_identical": int(equal[unrelated].sum()),
+                                          "other_guards_with_token": support,
+                                          "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
+                                          "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
+            break
+        print(json.dumps(reported), flush=True)
+        out["targets"].append(reported)
+    o.out.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--cache", type=Path, default=Path("cache"))
+    p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-edit.json"))
+    p.add_argument("--guard", type=int, default=1024)
+    p.add_argument("--audit", type=int, default=1500)
+    p.add_argument("--tokens", type=int, default=3)
+    p.add_argument("--target-rule", choices=["rank", "rare"], default="rank")
+    p.add_argument("--near-only", action="store_true")
+    p.add_argument("--shortlist", type=int, default=8)
+    p.add_argument("--cap", type=float, default=.25)
+    p.add_argument("--threads", type=int, default=2)
+    run(p.parse_args())
