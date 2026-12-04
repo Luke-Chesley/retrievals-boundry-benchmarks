@@ -122,6 +122,7 @@ def run(o):
                 if after > 500:
                     continue
                 info["physical"] = {"rank_after": after, "protected_score_rows_bitwise_identical": len(guards),
+                                    "parameter_coordinate": j, "scale_delta": g,
                                     "beta_delta": b, "gamma_delta": g, "analytical_slack": margin,
                                     "changed_target_code_channels": int(np.count_nonzero(post[i] != observed[i])),
                                     "target_moves": score_counts(stable_top(s[i], 500), stable_top(score, 500), rel[i]),

@@ -80,7 +80,7 @@ def run(o):
         new=top500(c1.astype(np.float32)@doc.T)
         keep=np.arange(len(z))!=i
         real=score_counts(frozen[i],new[i],R[i])
-        out["physical"].append({"forecast":c,"real":real,"stored_delta":actual,
+        out["physical"].append({"forecast":c,"real":real,"tensor":"encoder.layer.11.output.LayerNorm.bias","coordinate":j,"stored_delta":actual,
                  "other_query_code_vectors_unchanged":int(np.sum(np.all(c1[keep]==code[keep],axis=1))),
                  "other_query_candidate_lists_unchanged":int(np.sum(np.all(new[keep]==frozen[keep],axis=1)))})
         print(out["physical"][-1],flush=True)

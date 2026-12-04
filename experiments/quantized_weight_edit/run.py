@@ -245,6 +245,15 @@ def run(o):
                   "test_metrics": physical.mean(0).tolist(), "test_deltas": differences.mean(0).tolist(),
                   "paired_bootstrap_interval": np.quantile(boot, [.025, .975], axis=0).tolist(),
                   "test_top500_sets_changed": sum(set(a) != set(b) for a, b in zip(base_ranks, r))}
+        if o.sparse_support:
+            stored = []
+            for label, v, update in (("scale", gamma, delta[0]), ("bias", beta, delta[1])):
+                physical_delta = (v + update).astype(v.dtype) - v
+                stored.extend({"tensor": "encoder.layer.11.output.LayerNorm." + ("weight" if label == "scale" else "bias"),
+                               "coordinate": int(j), "stored_delta": float(physical_delta[j])}
+                              for j in np.flatnonzero(physical_delta))
+            assert len(stored) == count
+            result["stored_edits"] = stored
         out["float_and_quant_fit"][name] = result
         print(name, json.dumps(result), flush=True)
     o.out.write_text(json.dumps(out, sort_keys=True, separators=(",", ":")) + "\n")

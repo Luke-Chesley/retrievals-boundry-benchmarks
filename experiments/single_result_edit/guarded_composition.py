@@ -72,6 +72,7 @@ def run(o):
         candidates.sort(key=lambda t: (-t[3]["Exact_added"], -(t[3]["Irrelevant_removed"] - t[3]["Irrelevant_added"]), t[3]["total_added"], abs(t[2])))
         patch = onnx.load(str(ckpt))
         used, cols, individual = set(), set(), {}
+        stored = []
         final = original
         for i, j, delta, _ in candidates:
             if i in used or j in cols:
@@ -95,12 +96,13 @@ def run(o):
             patch, final = trial, trial_codes
             used.add(i)
             cols.add(j)
+            stored.append([j, float(actual)])
             individual[i] = physical
             if len(used) >= o.edits:
                 break
         after = unit(final[independent].astype(np.float32)) @ doc.T
         unchanged = [j for j in range(guarded) if j not in used]
-        level = {"guard_count_external": n, "accepted_weights": len(cols), "eligible_events": len(candidates),
+        level = {"guard_count_external": n, "accepted_weights": len(cols), "eligible_events": len(candidates), "stored_edits": stored,
                  "bitwise_unchanged_protected_codes": int(np.all(final[unchanged] == original[unchanged], axis=1).sum()),
                  "judgment_moves": {k: sum(c[k] for c in individual.values()) for k in
                                     ("Exact_added", "Exact_removed", "Irrelevant_added", "Irrelevant_removed", "total_added")},

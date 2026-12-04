@@ -95,6 +95,7 @@ def main(o):
         for b in test:
             t=graph_run(m,tok,b,o.threads)[0];observed.append(float(t[0]-t[1]))
         output["physical_selected"]={"weights_changed":n,"test_margin":observed,
+                  "tensor":p.name, "channels_and_integer_steps":[[int(j), int(v)] for j,v in zip(support,w) if v],
                   "test_contexts_fixed":int((np.asarray(observed)>0).sum()),
                   "marketplace_scope":"Quantization context test on public judged pairs only."}
         old,_=cached_run(T,path,tok,o.threads,o.cache)

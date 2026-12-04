@@ -30,6 +30,16 @@ def export():
                          "candidates_shortlisted": a["proposals"], "selection_guards": a["query_guard"],
                          "heldout_queries": a["heldout_queries"], "tensor": r["initializer"],
                          "weights": [[[r["ffn_unit"], r["output_channel"]], r["changed_float"]]]})
+    selector_path = ROOT / "ffn-selector-control.json"
+    if selector_path.exists():
+        a = load("ffn-selector-control.json")
+        for t in a["targets"]:
+            for method, c in t["selectors"].items():
+                if r := c.get("selected"):
+                    retr.append({"artifact": "ffn-selector-control.json", "method": method, "target_rule": "preselected baseline miss",
+                                 "before": t["before"], "after": r["target_after"], "shortlist_budget": a["candidates_per_selector"],
+                                 "model_feasible_candidates": c["feasible_nonlinear_candidates"], "selection_guards": a["guard_queries"],
+                                 "tensor": r["tensor"], "weights": [[r["coordinate"], r["stored_delta"]]]})
     for artifact in ("protected-strict-near.json", "protected-large-96.json", "protected-whole-cohort.json"):
         a = load(artifact)
         for k, r in a["supports"].items():
@@ -67,7 +77,7 @@ def export():
                     elif "parameter_coordinate" in x:
                         rw["weights"] = [["scale", x["parameter_coordinate"], x["scale_delta"]]]
                         if method == "scale_bias":
-                            rw["weights"].append(["bias", x["parameter_coordinate"], x["bias_delta"]])
+                            rw["weights"].append(["bias", x["parameter_coordinate"], x.get("bias_delta", x.get("beta_delta"))])
                     else:
                         rw["note"] = "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate."
                         rw["stored_deltas"] = {"scale": x["gamma_delta"], "bias": x["beta_delta"]}
@@ -110,6 +120,23 @@ def export():
     rerank.append({"artifact": "cross-pooler-scan.json", "method": "one pooler byte chosen by modeled pairwise improvement",
                    "target_rule": "preselected inversion", "shortlist": a["tested_quantized_candidates"],
                    "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
+    events = load("quantized-event-map.json")
+    for x in events["physical"]:
+        if "coordinate" in x:
+            retr.append({"artifact": "quantized-event-map.json", "method": "first isolated signed bin crossing, physically re-encoded",
+                         "target_rule": "retrospective judged-event mining", "selection_guards": events["queries"] - 1,
+                         "judged_moves": x["real"], "tensor": x["tensor"], "weights": [[x["coordinate"], x["stored_delta"]]]})
+    sparse_path = ROOT.parent / "quantized_weight_edit" / "wands-bge-6-sparse.json"
+    if sparse_path.exists():
+        a = json.loads(sparse_path.read_text())
+        for mode, t in a["float_and_quant_fit"].items():
+            if t.get("stored_edits"):
+                retr.append({"artifact": "../quantized_weight_edit/wands-bge-6-sparse.json",
+                             "method": "fit full update, rank by activation-scaled magnitude, retrain fixed support", "training": mode,
+                             "target_rule": "fit-only cross-boundary pairs over multiple queries",
+                             "support_budget": t["chosen"]["support"], "fit_queries": a["fit_queries_with_training_lists"],
+                             "validation_queries": a["validation_queries"], "heldout_queries": a["test_queries"],
+                             "weights": t["stored_edits"]})
     a = load("demotion.json")
     for band, t in a["methods"].items():
         if "parameter_index" in t:

@@ -73,3 +73,13 @@ assert set(patched) - set(top) == {500}
 assert set(top) - set(patched) == {499}
 assert inject(ids[:0], scores[:0], top[:0], 500, 0.).tolist() == [500]
 """)
+
+    def test_checked_in_selection_index_matches_result_artifacts(self):
+        self.check("""
+import json
+from selection_records import ROOT, export
+record = json.loads((ROOT / "selection-records.json").read_text())
+assert record == export(), "Rebuild selection-records.json when changing the referenced result artifacts"
+best = [r for r in record["retrieval"] if r["artifact"] == "guard-scaling-bge-physical.json"]
+assert any(r["weights"][0][0] == 25 and r["target_rule"] == "retrospective judged-event mining" for r in best)
+""")

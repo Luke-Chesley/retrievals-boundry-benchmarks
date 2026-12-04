@@ -38,3 +38,19 @@ For contrast, in the **preselected E5 rank-504 error**, the guard-selected float
 ## What to log for each new small edit
 
 Record the checkpoint and scorer precision; whether the failure was preselected or mined; the exact mutable tensor, zero-based coordinates and stored deltas; the candidate family and bounds; the proposal count and selection/tie-break criterion; which queries were allowed to pick the edit; and what physical replay did to the target and untouched audit sets. If there is no passing candidate, report the searched family and budget. Do not convert an exploratory search or a toy activation effect into a claim about how the model represents relevance in general.
+
+**Related 16/64-weight training control.** The [sparse retail training run](../quantized_weight_edit/README.md#how-the-sparse-support-was-selected) does not choose a target-specific intervention. It ranks the full fit-only update by `|Δbias|` or `|Δscale| × RMS(fit activation)`, retrains only those proposed 16 or 64 coordinates, and selects a policy on validation. Its exact stored deltas are indexed separately so a 64-coordinate training support is not mistaken for 64 independent one-weight repairs.
+
+## Does the selector itself matter?
+
+I held the FFN proposal budget at **16** and reran five candidate selectors on the same two preselected misses. Every selector used the same nonlinear solver, the same guard-swap sort, and a real ONNX replay for its chosen candidate. The random control drew from coordinates whose local estimated step fit the cap; it did not sample arbitrary inactive weights.
+
+| Proposal rule | Rank-504 target after physical edit | Other test lists changed | Rank-555 target after physical edit | Other test lists changed |
+|---|---:|---:|---:|---:|
+| Target margin sensitivity only | 500 | 99 / 352 | 500 | 352 / 352 |
+| Margin sensitivity with guard activation penalty | 500 | 53 / 352 | No nonlinear candidate | — |
+| Activation contrast × target/cutoff document contrast, without LayerNorm derivative | 500 | 53 / 352 | No nonlinear candidate | — |
+| Output-channel contrast only, stable input-order ties | 500 | 118 / 352 | No nonlinear candidate | — |
+| Random among locally plausible coordinates | 501 | 91 / 352 | 500 | 351 / 352 |
+
+On the near miss, the guard-aware and activation-contrast rules independently chose the same physical **804 → 312** edit. On the deeper miss, the guard-favoring shortlist found no repair, and the two working controls changed almost every held-out list. This is a small selector comparison, not proof one method dominates; it shows why we separate finding a powerful weight from finding a selective one. [Equal-budget results](ffn-selector-control.json) · [Reproduce](ffn_selector_control.py).
