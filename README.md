@@ -74,3 +74,25 @@ The repo contains original benchmark code and derived evaluation metrics, not co
 ### Related work
 
 [LambdaLoss](https://research.google/pubs/the-lambdaloss-framework-for-ranking-metric-optimization/) motivates metric-weighted pairwise ranking losses, and [STAR/ADORE](https://arxiv.org/abs/2104.08051) studies hard negatives for dense retrieval. This is a controlled test of cutoff-focused sampling and swaps with frozen retrievers, not an implementation of either method or a novelty claim.
+
+### Direct weight lab
+
+See the [experiment log](results/weight_lab/PROGRESS.md) and
+[results](results/weight_lab/RESULTS.md). These sweeps edit the existing query
+encoder weights and keep the underlying document vectors unchanged.
+
+```bash
+pip install -r requirements-weight-edit.txt
+OPENBLAS_NUM_THREADS=2 python weight_lab.py --cache cache
+OPENBLAS_NUM_THREADS=2 python weight_lab.py --cache cache --projection --out results/weight_lab/projection
+OPENBLAS_NUM_THREADS=2 python weight_lab.py --cache cache --distill --out results/weight_lab/distill
+OPENBLAS_NUM_THREADS=2 python weight_lab.py --cache cache --transfer --out results/weight_lab/projection
+python weight_lab_report.py
+```
+
+To recreate one checkpoint from its published recipe without rerunning the sweep:
+
+```bash
+python weight_lab.py --cache cache --out results/weight_lab/projection \
+  --model bge --selection set --materialize /tmp/bge-edited.onnx
+```

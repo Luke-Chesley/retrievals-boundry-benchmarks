@@ -22,3 +22,20 @@ NFCorpus and SciFact test are reused for comparability, so treat their results a
 exploratory across rounds. Reserve FiQA test as an untouched transfer check in
 this iteration. Do not use it to select settings. Materialize selected recipes
 as real ONNX checkpoints and verify their ranking metrics by re-encoding.
+
+## Round 2: structured FFN edits
+
+Fit a rank-2 or rank-8 edit to existing rows of the last FFN projection,
+rather than just rescaling those rows. The fit objectives differ: boundary
+crossings, head or downstream-relevant near misses, and a mixture. The
+frozen MiniLM probe identifies which missed candidates could actually enter
+its final top 10. The matrix product is folded into the original ONNX tensor.
+Both rounds keep evaluation at exactly 500 candidates.
+
+## Round 3: write judged-list distillation into LayerNorm
+
+Optimize the existing LayerNorm scale and bias directly against judged
+fit-only shortlists. Preserve part of the original encoder's distribution
+as an anchor. Compare near-cutoff, hard head, and MiniLM-aware shortlists.
+This round uses gradients, unlike the earlier weight-coding-style rounds;
+it is a small direct fine-tune, not a new adapter.
