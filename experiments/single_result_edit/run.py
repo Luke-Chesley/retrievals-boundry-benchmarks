@@ -43,7 +43,7 @@ def raw_vectors(graph,tk,config,queries,threads):
         mask=np.array([r.attention_mask for r in token],np.int64)
         inp={"input_ids":ids,"attention_mask":mask,"token_type_ids":np.zeros_like(ids)}
         a=core.run(None,{i.name:inp[i.name] for i in core.get_inputs()})[0]
-        found.append(((a*mask[:,:,None]).sum(1)/mask.sum(1,keepdims=True)).astype(np.float32))
+        found.append((a[:,0] if config["pooling"]=="cls" else (a*mask[:,:,None]).sum(1)/mask.sum(1,keepdims=True)).astype(np.float32))
     return np.concatenate(found)
 
 

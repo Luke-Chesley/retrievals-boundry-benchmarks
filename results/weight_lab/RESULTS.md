@@ -38,6 +38,15 @@ intervals are nominal and do not adjust for repeated experiments.
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
 
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `dehub_bias_0.16` | +0.28 [-0.28, +0.83] | +0.28 [-0.28, +0.83] | -0.42 [-0.88, +0.04] | -0.00 [-0.04, +0.05] |
+| `affine_head_l1_48_2` | +0.42 [-0.05, +0.91] | +0.42 [-0.05, +0.91] | -0.25 [-0.75, +0.24] | +0.03 [-0.00, +0.11] |
+| `prior` | -0.89 [-1.86, +0.04] | -0.89 [-1.86, +0.04] | -1.03 [-1.56, -0.49] | -0.06 [-0.18, +0.03] |
+| `prior_half` | -0.06 [-0.68, +0.50] | -0.06 [-0.68, +0.50] | -0.48 [-0.84, -0.13] | -0.03 [-0.09, +0.00] |
+
 ### E5
 
 113 recipes including controls.
@@ -103,6 +112,16 @@ and checked by running the held-out queries through ONNX Runtime.
 
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
+
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `dehub_bias_0.16` | +0.28 [-0.28, +0.83] | +0.28 [-0.28, +0.83] | -0.42 [-0.88, +0.04] | -0.00 [-0.04, +0.05] |
+| `affine_head_l1_48_2` | +0.42 [-0.05, +0.91] | +0.42 [-0.05, +0.91] | -0.25 [-0.75, +0.24] | +0.03 [-0.00, +0.11] |
+| `prior` | -0.89 [-1.86, +0.04] | -0.89 [-1.86, +0.04] | -1.03 [-1.56, -0.49] | -0.06 [-0.18, +0.03] |
+| `prior_half` | -0.06 [-0.68, +0.50] | -0.06 [-0.68, +0.50] | -0.48 [-0.84, -0.13] | -0.03 [-0.09, +0.00] |
+| `projection_served_rank8_l30_1.5` | +0.06 [+0.00, +0.15] | +0.06 [+0.00, +0.15] | +0.05 [-0.17, +0.28] | +0.02 [+0.00, +0.05] |
 
 ### E5
 
@@ -173,6 +192,16 @@ and checked by running the held-out queries through ONNX Runtime.
 
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
+
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `blend:prior_half+distill_boundary_mix0.55_reg0.02_0.75` | -0.98 [-1.87, -0.19] | -0.98 [-1.87, -0.19] | -0.54 [-1.12, +0.03] | -0.00 [-0.08, +0.06] |
+| `affine_head_l1_48_2` | +0.42 [-0.05, +0.91] | +0.42 [-0.05, +0.91] | -0.25 [-0.75, +0.24] | +0.03 [-0.00, +0.11] |
+| `prior` | -0.89 [-1.86, +0.04] | -0.89 [-1.86, +0.04] | -1.03 [-1.56, -0.49] | -0.06 [-0.18, +0.03] |
+| `prior_half` | -0.06 [-0.68, +0.50] | -0.06 [-0.68, +0.50] | -0.48 [-0.84, -0.13] | -0.03 [-0.09, +0.00] |
+| `distill_boundary_mix0.55_reg0.02_0.75` | -2.05 [-3.16, -0.98] | -2.05 [-3.16, -0.98] | -1.85 [-2.69, -0.96] | -0.01 [-0.28, +0.23] |
 
 ### E5
 

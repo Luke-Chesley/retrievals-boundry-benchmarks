@@ -88,3 +88,7 @@ control. Its MiniLM nDCG@10 moved +0.10 points (+0.02 to +0.19) against the
 original bias edit, but +0.08 (−0.13 to +0.38) against frozen. See the
 [full paired results](against-prior.json) for both datasets, models,
 and objectives.
+
+### FiQA transfer, verified BGE checkpoint
+
+All three BGE recipe families were replayed on **648 test queries** against all **57,638** documents, without using FiQA labels to choose the recipes. The original affine edit had essentially unchanged downstream ranking (+0.04 nDCG@10 points, nominal interval −0.004 to +0.11). The low-rank projection gained +0.06 recall@500 points and +0.02 downstream nDCG points, too small to change the recommendation. The prior direct edit lost **0.89 recall points**, while the pure boundary distillation lost **2.05 points** (−3.16 to −0.98) and its protected blend lost **0.98** (−1.87 to −0.19). Neither of the latter improved downstream nDCG reliably. These are untouched cross-domain diagnostics, not a new choice of weights. [Affine/dehub](bge-fiqa.json), [projection](projection/bge-fiqa.json), [distillation](distill/bge-fiqa.json). E5 is not included in this checkpoint; its full index is still being built.

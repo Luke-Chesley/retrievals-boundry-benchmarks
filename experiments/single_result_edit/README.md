@@ -63,3 +63,17 @@ python experiments/single_result_edit/item_edit.py --cache cache
 python experiments/single_result_edit/item_edit.py --cache cache --lo 555 --hi 590 --out experiments/single_result_edit/item-edit-mid.json
 python experiments/single_result_edit/item_edit.py --cache cache --lo 700 --hi 850 --out experiments/single_result_edit/item-edit-hard.json
 ```
+
+## Replication, interference, and a margin above rank 500
+
+- **More E5 targets.** A fixed census of 12 selected Exact misses across the three rank bands found a one-bias repair for **11/12**, under a per-float change cap of 0.8. For the four shallow misses, the best guard-selected edits changed top-500 membership on **104 to 341** of 352 other queries. For the seven repaired targets in the deeper two bands, membership changed on **347 to 352** other queries. One rank-710 miss had no one-weight solution under the cap. This is a scoped census by rank band, not a population estimate. [Twelve-case replay](beta-census.json).
+- **Buffer.** The nearest E5 miss can be moved above the cutoff with one physical weight, but the tradeoff worsens. Moving 504 → **490** changes membership on **215/352** other queries; moving 504 → **450** changes it on **342/352**. The rank-500 version sits exactly at the post-edit cutoff; it has no positive margin over the score in slot 500. [Rank buffer sweep](buffered.json).
+- **More exposure for an index edit.** In a preselected stress case where the target product is near three other calibration queries’ cutoffs, the rank-722 miss moved to 500. A global score bump for just that item changed one held-out top-500 **set**; the one-feature item edit changed none but changed two top-500 **orders**. The exact-pair override changed neither. [Shared-item stress](item-edit-stress.json).
+- **Different retriever and domain.** BGE-small on the full 57,638-document FiQA corpus repaired three known-Relevant training misses from **511, 565, and 737** to 500 using one physical float per target. The nearest edit changed membership for **597/648** official test queries, the other two for **648/648**. This repeats the global locality problem on finance search, not just shopping search. [BGE/FiQA single repairs](bge-fiqa.json).
+
+```sh
+python experiments/single_result_edit/run.py --cache cache --targets-per-band 4 --candidates 24 --out experiments/single_result_edit/beta-census.json
+python experiments/single_result_edit/buffered.py --cache cache
+python experiments/single_result_edit/item_edit.py --cache cache --stress --lo 501 --hi 850 --out experiments/single_result_edit/item-edit-stress.json
+python experiments/single_result_edit/bge_transfer.py --cache cache
+```

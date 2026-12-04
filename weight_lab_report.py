@@ -45,10 +45,12 @@ def render(root):
             p=folder/f"{m}-fiqa.json"
             if p.exists():
                 x=json.loads(p.read_text())
-                out+=["**FiQA transfer (no FiQA labels used for selection)**","",
+                n=x.get("test_queries")
+                q=f", {n} queries" if isinstance(n,int) else ""
+                out+=[f"**FiQA transfer (no FiQA labels used for selection{q})**","",
                       "| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |",
                       "|---|---:|---:|---:|---:|"]
-                for k,val in x.items():
+                for k,val in x.get("results",x).items():
                     out+=["| "+" | ".join([f"`{k}`"]+[entry(val[z]) for z in
                            ("set_gain500","recall500","ndcg10","downstream_ndcg10")])+" |"]
                 out+=[""]

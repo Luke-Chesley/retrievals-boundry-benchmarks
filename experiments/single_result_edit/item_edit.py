@@ -44,6 +44,27 @@ def assemble(base,old,item,scores,test,guard,i):
     return out
 
 
+def neighboring_target(base,rel,pool,cohort,lo,hi):
+    # Build a guard-only test of shared-item exposure. Select the candidate
+    # that is most often near another calibration query's 500 boundary.
+    signed=-base[cohort]
+    edge=np.partition(signed,(449,549),axis=1)[:,[449,549]]
+    options=[]
+    for i in pool:
+        seq=np.argsort(-base[i],kind="stable")
+        for r in range(lo,hi+1):
+            p=int(seq[r-1])
+            if rel[i].get(p)!=3:
+                continue
+            val=-base[cohort,p]
+            hits=int(np.sum((val>=edge[:,0])&(val<=edge[:,1])&(cohort!=i)))
+            options.append((-hits,r,i,p))
+    if not options:
+        return None,None
+    n,r,q,d=min(options)
+    return (r,q,d),-n
+
+
 def run(o):
     Q,D,_,rels,_,_=data(o.cache)
     q,d=wands_embeddings(o.cache,Q,D,o.threads)
@@ -52,7 +73,11 @@ def run(o):
     fit=[i for i,x in enumerate(Q) if not held_out(x)]
     order=sorted(fit,key=lambda i:hashlib.sha256(("single-beta-guard:"+normalized_query(Q[i])).encode()).digest())
     guard=np.array(order[:32])
-    target=make_target(q,d,order[32:],rels,o.lo,o.hi,set())
+    if o.stress:
+        target,adverse=neighboring_target(base,rels,order[32:],np.asarray(order),o.lo,o.hi)
+    else:
+        target=make_target(q,d,order[32:],rels,o.lo,o.hi,set())
+        adverse=None
     if not target:
         raise ValueError("No target in this rank band")
     r,i,item=target
@@ -69,7 +94,7 @@ def run(o):
             new_in=base[guard,item]+change[guard]>=base[guard,old[guard,-1]]
             moves=int(np.count_nonzero(old_in!=new_in))
             proposals.append((moves,float(np.max(abs(change[guard]))),abs(w),j,w,change))
-    out={"original_rank":r,"proposed_coordinates":len(proposals),"docs":len(D),"variants":{}}
+    out={"guard_stress_nearby_cutoffs":adverse,"original_rank":r,"proposed_coordinates":len(proposals),"docs":len(D),"variants":{}}
     if proposals:
         z=min(proposals,key=lambda z:(z[0],z[1],z[2]))
         report=assemble(base,old,item,base[:,item]+z[5],hold,guard,i)
@@ -106,6 +131,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/item-edit.json"))
+    p.add_argument("--stress",action="store_true")
     p.add_argument("--lo",type=int,default=501)
     p.add_argument("--hi",type=int,default=520)
     p.add_argument("--threads",type=int,default=2)
