@@ -96,3 +96,25 @@ To recreate one checkpoint from its published recipe without rerunning the sweep
 python weight_lab.py --cache cache --out results/weight_lab/projection \
   --model bge --selection set --materialize /tmp/bge-edited.onnx
 ```
+
+### Ranker-aware follow-up
+
+See the [follow-up report](results/ranker_followup/PROGRESS.md).
+The oracle uses held-out relevance labels by design and is not deployable.
+Both learner arms select direct E5 edits on fit/validation only.
+
+```bash
+pip install -r requirements-weight-edit.txt
+export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
+python ranker_oracle.py --cache cache
+python ranker_signal.py --cache cache
+python ranker_protect.py --cache cache
+python ranker_blend.py --cache cache
+python ranker_fusion_audit.py --cache cache  # requires the direct weight lab ONNX outputs
+```
+
+The visibility diagnostic compares the earlier bias and distillation
+checkpoints after those experiments have regenerated their local ONNX
+files: `python ranker_diagnose.py --cache cache`. The optional
+`python prepare_fiqa_cache.py --cache cache` command prepares the same
+full FiQA document indexes in resumable chunks.
