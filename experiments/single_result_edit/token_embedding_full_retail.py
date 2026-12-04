@@ -1,0 +1,64 @@
+"""Count and replay every retail test query that reads an edited E5 token row."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from bge_full_retail import unique_test
+from run import raw_vectors, top500, unit
+from token_embedding_edit import WORD
+from wands_transfer import data, wands_embeddings
+
+
+def run(o):
+    import onnx
+    from tokenizers import Tokenizer
+
+    q, products, _, _, _, _ = data(o.cache)
+    _, d = wands_embeddings(o.cache, q, products, o.threads)
+    audit, total, duplicates = unique_test(o.cache, q)
+    cfg = json.loads(Path("models.json").read_text())["e5"]
+    f = o.cache / "models" / ("e5-" + cfg["revision"][:8])
+    ckpt = f / "model.onnx"
+    tk = Tokenizer.from_file(str(f / "tokenizer.json"))
+    tk.enable_truncation(max_length=64)
+    tk.enable_padding(pad_id=tk.token_to_id("[PAD]"), pad_token="[PAD]")
+    token_lists = []
+    for start in range(0, len(audit), 256):
+        token_lists.extend(set(t.ids) for t in tk.encode_batch([cfg["query_prefix"] + q for q in audit[start:start + 256]]))
+    out = {"catalog": "fixed WANDS", "external_queries": len(audit), "official_test_size": total,
+           "excluded_overlaps": duplicates, "cases": [],
+           "scope": "Only token-bearing queries require re-encoding: other input token IDs cannot read the edited row."}
+    for name in ("token-embedding-edit.json", "token-embedding-rare-target.json"):
+        findings = json.loads(Path(__file__).with_name(name).read_text())
+        for t in findings["targets"]:
+            for x in t["physical"]:
+                row, col = x["token_row_and_coordinate"]
+                text = [s for s, tokens in zip(audit, token_lists) if row in tokens]
+                scores_changed = membership_changed = 0
+                if text:
+                    patched = onnx.load(str(ckpt))
+                    w = next(a for a in patched.graph.initializer if a.name == WORD)
+                    table = onnx.numpy_helper.to_array(w).copy()
+                    table[row, col] += np.float32(x["stored_delta"])
+                    w.CopyFrom(onnx.numpy_helper.from_array(table, WORD))
+                    r0 = unit(raw_vectors(str(ckpt), tk, cfg, text, o.threads)) @ d.T
+                    r1 = unit(raw_vectors(patched.SerializeToString(), tk, cfg, text, o.threads)) @ d.T
+                    s0, s1 = top500(r0), top500(r1)
+                    scores_changed = int(np.any(r0 != r1, axis=1).sum())
+                    membership_changed = sum(set(a) != set(b) for a, b in zip(s0, s1))
+                r = {"recipe": name, "target_rank_before": t["rank_before"], "target_rank_after": x["rank_after"],
+                     "token_row_and_coordinate": [row, col], "queries_reading_row": len(text),
+                     "rows_with_changed_scores": scores_changed, "top500_memberships_changed": membership_changed}
+                print(json.dumps(r), flush=True)
+                out["cases"].append(r)
+    o.out.write_text(json.dumps(out, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--cache", type=Path, default=Path("cache"))
+    p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-full-retail.json"))
+    p.add_argument("--threads", type=int, default=2)
+    run(p.parse_args())

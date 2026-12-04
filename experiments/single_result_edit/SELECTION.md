@@ -83,3 +83,12 @@ All audited guard queries without the edited token had identical raw embeddings.
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --target-rule rare --near-only --tokens 2 --out experiments/single_result_edit/token-embedding-rare-target.json
 ```
+
+**The token filter applies only if the item index stays frozen.** With the rank-555 edit, re-encoding the 87 product titles that read the edited row changed at least one score for every other benchmark query, changed four additional top-500 sets, and moved the target back to **527**. The matched test re-encoded the same titles with the original weights as its control. In the shallower case, even the matched unedited product re-encoding changed the exact cutoff enough that the query-only repair landed at 501 rather than 500. These are reasons to verify the serving index, not just the checkpoint. [Query-only versus reindexed control](token-embedding-reindex.json).
+
+**Full retail exposure, measured by tokenizer.** Over all **8,952** disjoint ESCI-small test strings, the shallow row was read by two queries (one changed its top-500 set), the deeper row was read by two (both changed their sets), and the rarity-first row was read by three (two changed their sets). I re-encoded every query that read the relevant row. The others cannot access that modified weight under the pinned tokenizer and fixed item index. Thus the deeper repair was a much more selective float32 intervention than a shared final projection weight, but not universal zero collateral. [Full token-exposure audit](token-embedding-full-retail.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_reindex.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_full_retail.py --cache cache
+```
