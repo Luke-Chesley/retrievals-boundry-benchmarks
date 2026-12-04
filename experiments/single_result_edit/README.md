@@ -245,3 +245,11 @@ python experiments/single_result_edit/affine_plateau.py --cache cache
 ```sh
 python experiments/single_result_edit/plateau_runtime.py --cache cache
 ```
+
+### Can one scale weight do the cleaner repair?
+
+Yes for the **501 → 500** case. Restricting the same interval search to one LayerNorm scale float (no bias) kept the **479 other WANDS codes and 256 added guard codes** identical. Just one candidate was replaced on the target query, admitting the nominated Exact, with no judged Irrelevant added. The single-scale repair changed **7 of 494** remaining external code rows. It did not pass the 500-extra-query guard. No other tested miss had a passing single-scale proposal, including the **503 → 499** case helped by a beta+gamma pair under the stronger guard. [Single-scale replay](gamma-plateau.json).
+
+```sh
+python experiments/single_result_edit/gamma_plateau.py --cache cache
+```

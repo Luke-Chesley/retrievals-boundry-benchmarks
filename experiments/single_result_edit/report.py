@@ -35,6 +35,21 @@ def render(root):
             t=f["results"]["15"]
             out.append(f"- WANDS edits on the independent FiQA catalog changed **{t['queries_with_changed_top500_set']}/{f['test_queries']}** top-500 lists; "
                        "no judged recall@500 changes. [Cross-catalog replay](composition-fiqa.json)")
+        gamma=load("gamma-plateau.json")
+        if gamma:
+            for t in gamma["targets"]:
+                v=t["levels"].get("256", {}).get("physical")
+                if v:
+                    out.append(f"- One activation-modulated scale: rank **{t['rank_before']} → {v['rank_after']}**, "
+                               f"**{v['protected_score_rows_bitwise_identical']}** protected score rows identical and "
+                               f"{v['unconstrained_external_codes_changed']}/{v['unconstrained_external_queries']} unguarded codes changed. [Scale replay](gamma-plateau.json)")
+        affine=load("affine-plateau.json")
+        if affine:
+            for t in affine["targets"]:
+                v=t["levels"].get("500", {}).get("physical")
+                if v:
+                    out.append(f"- One bias plus one scale on the same channel: rank **{t['rank_before']} → {v['rank_after']}**, "
+                               f"**{v['protected_score_rows_bitwise_identical']}** protected score rows identical. [Affine replay](affine-plateau.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",

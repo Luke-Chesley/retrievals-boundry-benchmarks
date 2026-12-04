@@ -8,6 +8,8 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - Out of cohort, **498/500** score rows stayed identical. [External query probe](plateau-transfer.json)
 - **15 weights** combined with **465/465** other benchmark query codes unchanged. Top-500 membership changed for **12/500** new strings. [Composition](plateau-composition-20.json)
 - WANDS edits on the independent FiQA catalog changed **23/648** top-500 lists; no judged recall@500 changes. [Cross-catalog replay](composition-fiqa.json)
+- One activation-modulated scale: rank **501 → 500**, **735** protected score rows identical and 7/494 unguarded codes changed. [Scale replay](gamma-plateau.json)
+- One bias plus one scale on the same channel: rank **503 → 499**, **979** protected score rows identical. [Affine replay](affine-plateau.json)
 
 ## Physical E5 query-encoder edits
 
