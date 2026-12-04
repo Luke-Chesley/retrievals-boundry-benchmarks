@@ -411,8 +411,12 @@ def transfer(opts,cfg,base,results):
     plain=forward_raw(folder/"model.onnx",tok,cfg[base],B["texts"],opts.threads)
     baseline=evaluate(plain,B,which)
     out={}
-    for k in dict.fromkeys(list(results["winners"].values())+["prior","prior_half"]):
-        path=opts.cache/results["results"][k]["checkpoint_file"]
+    diagnostics=[k for k in results["results"] if k.startswith(("projection_","distill_"))]
+    for k in dict.fromkeys(list(results["winners"].values())+["prior","prior_half"]+diagnostics):
+        row=results["results"][k]
+        path=opts.cache/row.get("checkpoint_file",f"lab-{base}-{opts.out.name}-family.onnx")
+        if not path.exists():
+            materialize_recipe(opts.cache,cfg,base,results,k,path)
         raw=forward_raw(path,tok,cfg[base],B["texts"],opts.threads)
         out[k]=record(evaluate(raw,B,which),baseline)
     return dict(test_queries=len(which),results=out)

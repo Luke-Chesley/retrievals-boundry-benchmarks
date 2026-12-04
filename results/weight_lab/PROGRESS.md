@@ -39,3 +39,41 @@ fit-only shortlists. Preserve part of the original encoder's distribution
 as an anchor. Compare near-cutoff, hard head, and MiniLM-aware shortlists.
 This round uses gradients, unlike the earlier weight-coding-style rounds;
 it is a small direct fine-tune, not a new adapter.
+
+## Reading the outcome
+
+The selection rules use equal dataset weight. The set-quality selector
+requires loss no greater than 0.5 points for first-stage nDCG@10 and 0.1
+points for downstream nDCG@10 on validation. The downstream selector
+allows at most 0.25 points loss in SetGain@500 and 0.5 in first-stage
+nDCG@10. Scores equal to the frozen baseline are always available.
+Family champions are diagnostics, not deployment picks. FiQA will check
+the validation picks, earlier bias, and structured/distillation family
+champions without choosing any settings on FiQA.
+
+Diagnostics where labels are incomplete should not be read as proof that
+unjudged candidates are irrelevant. A near-zero effect on the MiniLM
+probe does not rule out effects under another ranker.
+
+## NFCorpus and SciFact checkpoint results
+
+- **E5:** Anchored distillation against near-cutoff judged shortlists was the
+  validation-selected candidate-set edit. On NFCorpus, SetGain@500 rose
+  **2.60 points** from frozen (nominal paired 95% CI +0.96 to +4.26),
+  versus +1.63 for the original bias edit. First-stage nDCG@10 moved
+  −0.37 points versus frozen, versus −0.87 for the original bias.
+  On SciFact, SetGain@500 moved +1.00 points but was inconclusive.
+- **BGE:** The validation-selected blend improved NFCorpus SetGain@500
+  **1.09 points** over frozen (+0.28 to +2.05), not larger than the
+  earlier bias edit. Distillation alone had +1.66 points on NFCorpus
+  but missed the first-stage guardrail on validation.
+- **Better first stage is not better final ranking:** The selected E5
+  affine-plus-residual blend improved SciFact first-stage nDCG@10
+  +1.29 points (+0.10 to +2.45), but its MiniLM result was −0.07.
+  No validation-selected method demonstrated a clear MiniLM gain.
+- **Negative results:** Scaling or ablating individual FFN neurons generally
+  did not help candidate-set quality. Rank-constrained FFN matrix edits were
+  weaker than the best affine/dense-bias edits and were not selected.
+
+The full FiQA transfer check is still running. Its documents are encoded
+with the same pinned models and query recipes are already fixed.
