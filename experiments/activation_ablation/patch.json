@@ -1,0 +1,125 @@
+{
+  "intact": {
+    "shopping": {
+      "queries": 32,
+      "swap_right_into_wrong_logit_delta": 0.0,
+      "swap_wrong_into_right_logit_delta": 0.0,
+      "right_minus_wrong_mean": 3.614854574203491,
+      "right_above_wrong": 1.0
+    },
+    "support": {
+      "queries": 32,
+      "swap_right_into_wrong_logit_delta": 0.0,
+      "swap_wrong_into_right_logit_delta": 0.0,
+      "right_minus_wrong_mean": 2.9400904178619385,
+      "right_above_wrong": 1.0
+    }
+  },
+  "layers": {
+    "0": {
+      "self_patch_max_error": 0.0,
+      "same_query": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.044470492750406265,
+          "swap_wrong_into_right_logit_delta": -0.027094781398773193,
+          "right_minus_wrong_mean": 3.5432891845703125,
+          "right_above_wrong": 1.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.015315856784582138,
+          "swap_wrong_into_right_logit_delta": 0.0033390969038009644,
+          "right_minus_wrong_mean": 2.9281136989593506,
+          "right_above_wrong": 1.0
+        }
+      },
+      "unrelated_donor": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.04920525848865509,
+          "swap_wrong_into_right_logit_delta": 0.0036393851041793823,
+          "right_minus_wrong_mean": 3.569288730621338,
+          "right_above_wrong": 1.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": -0.04268769174814224,
+          "swap_wrong_into_right_logit_delta": -0.03273455798625946,
+          "right_minus_wrong_mean": 2.9500436782836914,
+          "right_above_wrong": 1.0
+        }
+      }
+    },
+    "2": {
+      "self_patch_max_error": 0.0,
+      "same_query": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.026827886700630188,
+          "swap_wrong_into_right_logit_delta": 0.003309577703475952,
+          "right_minus_wrong_mean": 3.591336250305176,
+          "right_above_wrong": 1.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.0025664884597063065,
+          "swap_wrong_into_right_logit_delta": 0.003738686442375183,
+          "right_minus_wrong_mean": 2.941262722015381,
+          "right_above_wrong": 1.0
+        }
+      },
+      "unrelated_donor": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 0.02110721543431282,
+          "swap_wrong_into_right_logit_delta": 0.014753684401512146,
+          "right_minus_wrong_mean": 3.6085009574890137,
+          "right_above_wrong": 1.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": -0.01412186212837696,
+          "swap_wrong_into_right_logit_delta": -0.0019335895776748657,
+          "right_minus_wrong_mean": 2.9522786140441895,
+          "right_above_wrong": 1.0
+        }
+      }
+    },
+    "5": {
+      "self_patch_max_error": 0.0,
+      "same_query": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 3.614854574203491,
+          "swap_wrong_into_right_logit_delta": -3.614854574203491,
+          "right_minus_wrong_mean": -3.614854574203491,
+          "right_above_wrong": 0.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 2.9400904178619385,
+          "swap_wrong_into_right_logit_delta": -2.9400904178619385,
+          "right_minus_wrong_mean": -2.9400904178619385,
+          "right_above_wrong": 0.0
+        }
+      },
+      "unrelated_donor": {
+        "shopping": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 3.613969326019287,
+          "swap_wrong_into_right_logit_delta": -3.6097402572631836,
+          "right_minus_wrong_mean": -3.6088550090789795,
+          "right_above_wrong": 0.0
+        },
+        "support": {
+          "queries": 32,
+          "swap_right_into_wrong_logit_delta": 2.942997932434082,
+          "swap_wrong_into_right_logit_delta": -2.9389772415161133,
+          "right_minus_wrong_mean": -2.941884756088257,
+          "right_above_wrong": 0.0
+        }
+      }
+    }
+  }
+}
