@@ -13,6 +13,7 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - Separate BGE/FiQA 10-bit replay: rank **501 → 499**, **775** other codes identical; **1/480** external lists changed. [Crossover](crossover-bge-fiqa-10.json)
 - BGE/WANDS 6-bit: rank **501 → 496**, **479** other benchmark and **648** external finance rows unchanged; **3/2000** independent retail lists changed. [Retail audit](bge-wands-external.json)
 - Mined BGE one-weight patch: **2** Exact admissions on one target query, **4575** guards and **1500** reserved retail codes unchanged. [Wide-guard physical replay](guard-scaling-bge-physical.json)
+- The wider ESCI test, which includes those 1,500 strings, found **3/8952** changed candidate sets. [Full audit](bge-full-retail.json)
 
 ## Physical E5 query-encoder edits
 

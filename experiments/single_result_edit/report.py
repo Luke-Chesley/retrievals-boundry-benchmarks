@@ -75,6 +75,11 @@ def render(root):
             out.append(f"- Mined BGE one-weight patch: **{x['physical']['Exact_added']}** Exact admissions on one target query, "
                        f"**{x['exact_unchanged_guard_codes']}** guards and **{audit['size'] - audit['code_rows_changed']}** reserved retail codes unchanged. "
                        "[Wide-guard physical replay](guard-scaling-bge-physical.json)")
+            full=load("bge-full-retail.json")
+            if full:
+                row=next(t for t in full["results"] if t["parameter_coordinate"] == x["coordinate"])
+                out.append(f"- The wider ESCI test, which includes those 1,500 strings, found "
+                           f"**{row['changed_top500_sets']}/{full['queries']}** changed candidate sets. [Full audit](bge-full-retail.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",

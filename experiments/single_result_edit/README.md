@@ -408,3 +408,9 @@ PYTHONPATH=. python experiments/single_result_edit/mined_patch_detail.py --cache
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/bge_patch_runtime.py --cache cache
 ```
+
+**Full independent retail test split.** I widened the audit from 1,500 reserved strings to **all 8,952 disjoint unique US ESCI-small test strings**, removing four strings that overlapped WANDS or training. The channel-25 edit changed **three** top-500 lists (**nine** candidate replacements in total); the channel-366 edit changed **seven**. The earlier 1,500-query probe is a subset of this larger audit, not extra independent evidence. These are candidate-stability checks on a fixed WANDS index, not labeled relevance estimates on the ESCI catalog. [Full retail audit](bge-full-retail.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/bge_full_retail.py --cache cache
+```
