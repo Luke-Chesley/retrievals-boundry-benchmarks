@@ -1,0 +1,12 @@
+{
+  "target_rank": 555,
+  "heldout_queries": 352,
+  "dimensions": 384,
+  "max_coefficient_change": 0.8,
+  "tested_signed_directions": 768,
+  "target_feasible_signed_directions": 140,
+  "blocked_by_membership_witness": 140,
+  "unexcluded_coordinates": [],
+  "smallest_gap_between_guard_failure_and_target_entry": 0.1590550150955166,
+  "statement": "A witness is a fixed originally inside-outside pair that has already reversed before the target can first enter. Each comparison is affine in the signed bias; it cannot reverse back at larger steps on the same direction. Exact arithmetic on stored vectors, with strict margins; not a theorem about arbitrary weight edits."
+}

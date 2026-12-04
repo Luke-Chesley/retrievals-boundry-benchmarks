@@ -6,5 +6,25 @@
   "min_singular_value": 0.0006642066096947397,
   "max_singular_value": 188.8713037874612,
   "example_noncollinear_query_abs_dot": 0.6720463805924051,
-  "scope": "exact real-valued equality of all scores for at least two noncollinear protected queries; one global final LayerNorm bias vector only"
+  "scope": "exact real-valued equality of all scores for at least two noncollinear protected queries; one global final LayerNorm bias vector only",
+  "excluded_target_audits": [
+    {
+      "initial_rank": 504,
+      "document_rank_excluding_target_item": 384,
+      "query_rank_excluding_target_query": 384,
+      "norm_of_target_query_component_outside_other_query_span": 8.465869409460045e-15
+    },
+    {
+      "initial_rank": 555,
+      "document_rank_excluding_target_item": 384,
+      "query_rank_excluding_target_query": 384,
+      "norm_of_target_query_component_outside_other_query_span": 9.198701317338861e-15
+    },
+    {
+      "initial_rank": 700,
+      "document_rank_excluding_target_item": 384,
+      "query_rank_excluding_target_query": 384,
+      "norm_of_target_query_component_outside_other_query_span": 4.284618549998134e-15
+    }
+  ]
 }

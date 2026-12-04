@@ -19,7 +19,12 @@ def feasible(a,base,item,sign,cap):
     if not len(v):
         return [(0.,cap)] if rank(base,item)<=K else []
     tt,at=np.unique(t[v],return_index=True)
-    dn=np.add.reduceat(np.where(slope[v]>0,-1,1),at)
+    swaps=np.where(slope[v]>0,-1,1)
+    at_zero=t[v]==0
+    # The initial rank already includes only earlier IDs in exact ties.
+    swaps[at_zero]=np.where((slope[v[at_zero]]>0)&(v[at_zero]<item),-1,
+                    np.where((slope[v[at_zero]]<0)&(v[at_zero]>item),1,0))
+    dn=np.add.reduceat(swaps,at)
     counts=rank(base,item)+np.r_[0,np.cumsum(dn)]
     cuts=np.r_[0.,tt,cap]
     return [(float(cuts[j]),float(cuts[j+1])) for j in np.flatnonzero(counts<=K)
