@@ -148,3 +148,16 @@ OPENBLAS_NUM_THREADS=2 python semantic_relevance.py --cache cache
 OPENBLAS_NUM_THREADS=2 python semantic_gate_probe.py --cache cache
 OPENBLAS_NUM_THREADS=2 python semantic_transfer.py --cache cache
 ```
+
+### Joint query–product verifier
+
+See the [semantic verifier report](results/semantic_verifier/PROGRESS.md).
+This reuses the public ESCI data and trains only the existing quantized
+classifier of the pinned MiniLM cross-encoder. The same held-out queries,
+product candidates and class retention floors apply to each arm.
+The document and cross-encoder caches can be resumed.
+
+```bash
+pip install -r requirements-semantic-relevance.txt
+OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
+```

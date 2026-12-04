@@ -28,7 +28,7 @@ def key_order(q):
     return hashlib.sha256(("esci-semrel-v1:"+q).encode()).digest()
 
 
-def sample(cache,fit_n,val_n,test_n):
+def sample(cache,fit_n,val_n,test_n,test_offset=0):
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -54,7 +54,7 @@ def sample(cache,fit_n,val_n,test_n):
     overlap=set(rows["train"]) & set(rows["test"])
     tr=sorted(set(rows["train"])-overlap,key=key_order)
     te=sorted(rows["test"],key=key_order)
-    parts={"fit":tr[:fit_n],"val":tr[fit_n:fit_n+val_n],"test":te[:test_n]}
+    parts={"fit":tr[:fit_n],"val":tr[fit_n:fit_n+val_n],"test":te[test_offset:test_offset+test_n]}
     wanted={d for part,qs in parts.items() for q in qs
             for d in rows["test" if part=="test" else "train"][q]}
     pt=pq.read_table(folder/"products.parquet",columns=["product_id","product_title","product_locale"],
