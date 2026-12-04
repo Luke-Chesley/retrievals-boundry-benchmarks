@@ -34,7 +34,7 @@ def variants(H,y,query):
     for w in (1.,3.,8.):
         weighted=inv*np.where(y==1,w,1.)
         for reg in (.025,.1,.4):
-            fit=LogisticRegression(C=reg,max_iter=250)
+            fit=LogisticRegression(C=reg,max_iter=800)
             fit.fit(X,y>=2,sample_weight=weighted/weighted.mean())
             coef=(fit.coef_[0]/scaler.scale_).astype(np.float32)
             bias=float(fit.intercept_[0]-np.dot(coef,scaler.mean_))
@@ -106,10 +106,30 @@ def main(o):
     val={k:gate(s,lab,cutoff(s,lab)) for k,s in validation.items()}
     chosen=min(heads,key=lambda k:(val[k]["complement_pass"],val[k]["irrelevant_pass"]))
     weight,bias=heads[chosen]
+    # Distinct protected-ranking diagnostic: interpolate original and trained
+    # heads at fixed strengths and choose only under a validation ranking guard.
+    import onnx
+    params={x.name:onnx.numpy_helper.to_array(x) for x in onnx.load(str(model)).graph.initializer
+            if x.name.startswith("classifier.")}
+    w0=(params["classifier.weight_quantized"].reshape(-1).astype(np.float32)
+        -float(params["classifier.weight_zero_point"][0]))*params["classifier.weight_scale"][0]
+    b0=float(params["classifier.bias"][0])
+    scale=float((fit["H"]@w0).std()/max((fit["H"]@weight).std(),1e-8))
+    safe={}
+    safe_val={"ce":dict(gate=val["ce"],ndcg10=float(query_metrics(V["ce"],lab)["ndcg10"].mean()))}
+    for a in (.05,.15,.30,.50):
+        w=((1-a)*w0+a*scale*weight).astype(np.float32)
+        intercept=(1-a)*b0+a*scale*bias
+        sc=unpack(simulated_head(V["pairs"],V["H"],w,intercept),lab)
+        safe[a]=(w,intercept,sc)
+        safe_val[a]=dict(gate=gate(sc,lab,cutoff(sc,lab)),
+                         ndcg10=float(query_metrics(sc,lab)["ndcg10"].mean()))
+    eligible=[k for k,x in safe_val.items() if x["ndcg10"]>=safe_val["ce"]["ndcg10"]-.005]
+    protected=min(eligible,key=lambda k:(safe_val[k]["gate"]["complement_pass"],-safe_val[k]["ndcg10"]))
     teacher=StandardScaler().fit(fit["H"])
     fit_y=fit["labels"][fit["labels"]>=0]
     fit_w=1/np.bincount(fit["query"])[fit["query"]]
-    four=LogisticRegression(C=.1,max_iter=250)
+    four=LogisticRegression(C=.1,max_iter=800)
     four.fit(teacher.transform(fit["H"]),fit_y,sample_weight=fit_w/fit_w.mean())
     four_score=lambda B:unpack(four.predict_proba(teacher.transform(B["H"]))[:,four.classes_>=2].sum(1),B["labels"])
     for B in (V,T):
@@ -130,6 +150,21 @@ def main(o):
     pred["tuned_head"]=unpack(t,test)
     cv={k:cutoff(V[k],lab) for k in other}
     cv["tuned_head"]=cutoff(unpack(v,lab),lab)
+    if protected!="ce":
+        w,intercept,sc=safe[protected]
+        pred["rank_safe_mix"]=unpack(simulated_head(T["pairs"],T["H"],w,intercept),test)
+        cv["rank_safe_mix"]=cutoff(sc,lab)
+        # Check this approximate evaluation on a physically edited checkpoint.
+        path=o.cache/"esci"/"verifier-head-protected.onnx"
+        changed_safe,_=materialize(model,path,w,intercept)
+        probe=[T["pairs"][j] for j in range(96)]
+        z,h=run(probe,model,tok,o.threads)
+        actual,_=run(probe,path,tok,o.threads,want_hidden=False)
+        sim=simulated_head(probe,h,w,intercept)
+        safe_replay={"changed":changed_safe,"max_abs":float(np.max(abs(actual-sim))),"pairs":len(probe),
+                     "weight":w.tolist(),"bias":intercept}
+    else:
+        safe_replay=None
     ref="ce" if o.cross_only else "cosine"
     baseline=query_metrics(pred[ref],test)
     result={"source":"ESCI US small version","test_offset":250,"encoder_id":"MS MARCO MiniLM-L6-v2",
@@ -144,6 +179,7 @@ def main(o):
                           "weight":weight.tolist(),"bias":bias},
             "calibrated_validation_gate":{k:gate(s,lab,cv[k]) for k,s in
                 {**{k:V[k] for k in other},"tuned_head":unpack(v,lab)}.items()},
+            "protected_blend":{"validation":safe_val,"winner":protected,"replay":safe_replay},
             "frozen_thresholds":cv,"matched_retention_diagnostic":matched_report(pred,test),
             "slices":slices(T,docs,pred,cv),
             "test":{k:{"gate":gate(s,test,cv[k]),"ranking":record(query_metrics(s,test),baseline),

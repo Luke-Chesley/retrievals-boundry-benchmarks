@@ -118,6 +118,9 @@ def materialize(model,target,weight,bias):
     m=onnx.load(str(model)); nm=onnx.numpy_helper
     names=("classifier.weight_quantized","classifier.weight_scale","classifier.weight_zero_point","classifier.bias")
     params={x.name:x for x in m.graph.initializer}
+    keep=lambda: ([n.SerializeToString() for n in m.graph.node],
+                  [n.SerializeToString() for n in m.graph.initializer if n.name not in names])
+    fixed=keep()
     old=[nm.to_array(params[k]) for k in names]
     q,scale,zero=quantize_head(weight)
     values=[q.reshape(old[0].shape),np.full(old[1].shape,scale,np.float32),
@@ -128,6 +131,7 @@ def materialize(model,target,weight,bias):
             raise ValueError(k)
         changed[k]=int((x!=new).sum())
         params[k].CopyFrom(nm.from_array(new,k))
+    assert keep()==fixed
     onnx.checker.check_model(m)
     tmp=target.with_suffix(".partial.onnx")
     onnx.save(m,str(tmp))

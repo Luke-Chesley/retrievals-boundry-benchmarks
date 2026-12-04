@@ -1,0 +1,26 @@
+{
+  "pretrained": {
+    "shopping": {
+      "queries": 32,
+      "correct_above_wrong_variant": 1.0,
+      "correct_above_related_nonmatch": 1.0
+    },
+    "support": {
+      "queries": 32,
+      "correct_above_wrong_variant": 1.0,
+      "correct_above_related_nonmatch": 1.0
+    }
+  },
+  "tuned": {
+    "shopping": {
+      "queries": 32,
+      "correct_above_wrong_variant": 0.8125,
+      "correct_above_related_nonmatch": 0.9375
+    },
+    "support": {
+      "queries": 32,
+      "correct_above_wrong_variant": 0.71875,
+      "correct_above_related_nonmatch": 1.0
+    }
+  }
+}
