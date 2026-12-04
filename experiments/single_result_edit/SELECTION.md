@@ -60,3 +60,5 @@ On the near miss, the guard-aware and activation-contrast rules independently ch
 ```sh
 python experiments/single_result_edit/ffn_selector_control.py --cache cache --rank-margin-guard-only --out experiments/single_result_edit/ffn-margin-guard-control.json
 ```
+
+[Wider shortlist, same selector](ffn-margin-guard-control-48.json): with 48 instead of 16 proposals, the rank-504 case picked the same weight and still changed 38 held-out lists. The rank-555 case chose a different projection entry, changing 411 guard slots versus 547 at budget 16, but still moved the candidate set on every held-out query. More proposals improved the design criterion without solving transfer.

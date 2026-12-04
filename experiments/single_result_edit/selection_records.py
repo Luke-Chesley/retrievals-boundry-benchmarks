@@ -30,7 +30,7 @@ def export():
                          "candidates_shortlisted": a["proposals"], "selection_guards": a["query_guard"],
                          "heldout_queries": a["heldout_queries"], "tensor": r["initializer"],
                          "weights": [[[r["ffn_unit"], r["output_channel"]], r["changed_float"]]]})
-    for selector_name in ("ffn-selector-control.json", "ffn-margin-guard-control.json"):
+    for selector_name in ("ffn-selector-control.json", "ffn-margin-guard-control.json", "ffn-margin-guard-control-48.json"):
         if not (ROOT / selector_name).exists():
             continue
         a = load(selector_name)

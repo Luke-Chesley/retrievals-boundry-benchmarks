@@ -1323,6 +1323,46 @@
     },
     {
       "after": 500,
+      "artifact": "ffn-margin-guard-control-48.json",
+      "before": 504,
+      "method": "actual_guard_cutoff_margin_derivative",
+      "model_feasible_candidates": 37,
+      "selection_guards": 32,
+      "shortlist_budget": 48,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1331,
+            312
+          ],
+          -0.26120051741600037
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn-margin-guard-control-48.json",
+      "before": 555,
+      "method": "actual_guard_cutoff_margin_derivative",
+      "model_feasible_candidates": 20,
+      "selection_guards": 32,
+      "shortlist_budget": 48,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            802,
+            375
+          ],
+          -0.7404316663742065
+        ]
+      ]
+    },
+    {
+      "after": 500,
       "artifact": "protected-strict-near.json",
       "before": 504,
       "heldout_queries": 352,
