@@ -13,7 +13,7 @@ def render(root):
          "The closed-cohort screens and independent transfer probes are labeled separately.",""]
     a=load("quantized-plateau.json")
     if a:
-        out+=["## Verified int8 locality exception",""]
+        out+=["## Verified quantized locality exceptions",""]
         for t in a["trials"]:
             v=t["methods"]["whole_cohort"]
             if v.get("candidate_edits",0):
@@ -58,6 +58,16 @@ def render(root):
                     out.append(f"- Separate BGE/FiQA 10-bit replay: rank **{t['rank_before']} → {v['rank_after']}**, "
                                f"**{v['unchanged_other_code_rows']}** other codes identical; "
                                f"**{a['queries_with_changed_top500_set']}/{a['queries']}** external lists changed. [Crossover](crossover-bge-fiqa-10.json)")
+        t=load("crossover-bge-wands-6-transfer.json")
+        retail=load("bge-wands-external.json")
+        if t and retail:
+            trial=next(x for x in t["trials"] if x["rank_before"]==501 and "physical" in x)
+            x=trial["physical"]
+            independent=trial["external_fiqa_query_strings"]
+            r=next(v for v in retail["results"] if v["wands_target_before"]==501)
+            out.append(f"- BGE/WANDS 6-bit: rank **501 → {x['rank_after']}**, "
+                       f"**{x['unchanged_other_code_rows']}** other benchmark and **{independent['bitwise_equal_score_rows']}** external finance rows unchanged; "
+                       f"**{r['changed_external_top500_membership']}/{retail['n']}** independent retail lists changed. [Retail audit](bge-wands-external.json)")
         out.append("")
     out+=["## Physical E5 query-encoder edits","",
           "| Edit | Target rank before → after | Other queries with changed top-500 set | Other queries with changed top-ten order |",

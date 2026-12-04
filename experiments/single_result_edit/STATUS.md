@@ -2,7 +2,7 @@
 
 Generated from aggregate JSON. Membership and order are distinct from scores. The closed-cohort screens and independent transfer probes are labeled separately.
 
-## Verified int8 locality exception
+## Verified quantized locality exceptions
 
 - Rank **503 → 499** with one stored bias float; **479/479** other query score rows bitwise unchanged. 42,956 other product scores for the target query changed. [Replay](quantized-plateau.json)
 - Out of cohort, **498/500** score rows stayed identical. [External query probe](plateau-transfer.json)
@@ -11,6 +11,7 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - One activation-modulated scale: rank **501 → 500**, **735** protected score rows identical and 7/494 unguarded codes changed. [Scale replay](gamma-plateau.json)
 - One bias plus one scale on the same channel: rank **503 → 499**, **979** protected score rows identical. [Affine replay](affine-plateau.json)
 - Separate BGE/FiQA 10-bit replay: rank **501 → 499**, **775** other codes identical; **1/480** external lists changed. [Crossover](crossover-bge-fiqa-10.json)
+- BGE/WANDS 6-bit: rank **501 → 496**, **479** other benchmark and **648** external finance rows unchanged; **3/2000** independent retail lists changed. [Retail audit](bge-wands-external.json)
 
 ## Physical E5 query-encoder edits
 

@@ -1,6 +1,6 @@
 # Edit one wrong retrieval result with one weight
 
-[Compact evidence table](STATUS.md) · [One-weight int8 locality result](#one-weight-exception-in-a-discrete-scorer).
+[Compact evidence table](STATUS.md) · [First one-weight result](#one-weight-exception-in-a-discrete-scorer) · [Cross-encoder replication](#crossed-encoders-and-catalogs-a-second-one-weight-exception).
 
 **Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
 
@@ -348,4 +348,10 @@ PYTHONPATH=. python experiments/single_result_edit/precision_quality.py --cache 
 
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/bge_wands_external.py --cache cache
+```
+
+**Approximate retrieval changes whether a boundary repair matters.** I froze a 128-cell IVF index over the BGE 6-bit WANDS document vectors and replayed both patched query encoders. For **501 → 496**, probing eight or more cells reproduced the candidate admission; with two or four cells that item was already in the approximate top 500 before editing. The **502 → 500** target was never newly admitted on the five tested operating points: two probes missed its cell altogether, and four through 32 already admitted it. No target changed which cells it probed. Average overlap with the exhaustive top 500 was **84.5%** at eight probes and **96.1%** at 32. An exact full-catalog correction is not automatically an incremental gain in approximate retrieval. [IVF replay](approximate-index-replay.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/approximate_index_replay.py --cache cache
 ```
