@@ -8,28 +8,33 @@ import numpy as np
 from benchmark import BM25
 from semantic_relevance import record
 from wands_boundary import boundary_swap, metrics, POOL, SERVE
-from wands_transfer import attribute_colors, colors, data, held_out
+from wands_transfer import attribute_colors, colors, data, held_out, wands_embeddings
 
 
 def run(o):
     Q,D,M,rel,_,_=data(o.cache)
     core=[attribute_colors(m)[0] for m in M]
-    scorer=BM25(D)
     # Chosen solely by the already logged validation run; the held-out
     # diagnostic reuses its admissions, outgoing positions, and query cohort.
-    cap=25
+    cap=25 if o.model=="bm25" else 50
     test=[i for i,q in enumerate(Q) if held_out(q) and len(colors(q))==1]
     assert test
     d={k:[] for k in ("frozen","metadata","nearest_slice","random_slice")}
     outcomes={k:{z:Counter() for z in ("add","drop")} for k in list(d)[1:]}
     affected=Counter()
     r=np.random.default_rng(809)
-    for i,s in zip(test,scorer([Q[i] for i in test])):
+    q=[Q[i] for i in test]
+    if o.model=="bm25":
+        score_matrix=BM25(D)(q)
+    else:
+        qv,dv=wands_embeddings(o.cache,q,D,o.threads)
+        score_matrix=qv@dv.T
+    for i,s in zip(test,score_matrix):
         color=colors(Q[i])
         rank=np.argsort(-s,kind="stable")[:POOL]
         base=rank[:SERVE]
         positive=np.array([x==color for x in core]); negative=np.array([len(x)==1 and x!=color for x in core])
-        v,n=boundary_swap(rank,s,positive,negative,cap,SERVE)
+        v,n=boundary_swap(rank,s,positive,negative,cap,SERVE,relative_span=o.model=="e5")
         at=np.flatnonzero(v!=base)
         added=rank[SERVE:]
         d["frozen"].append(metrics(base,rel[i]))
@@ -39,7 +44,8 @@ def run(o):
             near[at]=added[:len(at)]
             controls["nearest_slice"]=near
             # Independent fixed seed and same safety eligibility as the actual swaps.
-            lower_cut=s[base[at]].max()-.25*s[rank[0]]
+            span=s[rank[0]]-s[rank[-1]] if o.model=="e5" else s[rank[0]]
+            lower_cut=s[base[at]].max()-.25*span
             viable=added[s[added]>=lower_cut]
             if len(viable)<len(at):
                 raise ValueError("Matched score-loss control is infeasible")
@@ -60,7 +66,7 @@ def run(o):
     names=("exact_recall500","partial_recall500","judgment_coverage","irrelevant_count","unjudged_count")
     cov=lambda a:dict(zip(names,np.asarray(a).T))
     baseline=cov(d["frozen"])
-    result={"queries":len(test),"variants":{k:record(cov(v),baseline) for k,v in d.items()},
+    result={"model":o.model,"queries":len(test),"variants":{k:record(cov(v),baseline) for k,v in d.items()},
             "pair_counts":outcomes,"exact_changed_queries":{k:{m:affected[k,m]
             for m in ("exact_gain","exact_loss")} for k in outcomes}}
     o.out.parent.mkdir(parents=True,exist_ok=True)
@@ -69,6 +75,8 @@ def run(o):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model",choices=("bm25","e5"),default="bm25")
+    p.add_argument("--threads",type=int,default=2)
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("results/wands_transfer/boundary-control.json"))
     run(p.parse_args())

@@ -94,6 +94,21 @@ def ndcg(scores,labels):
     return (gain(got)@discount)/np.maximum(1,gain(ideal)@discount)
 
 
+def wands_embeddings(cache,q,D,threads):
+    cfg=json.loads(Path("models.json").read_text())["e5"]
+    opt=(64,threads,64,"wands-color-v1")
+    # Length-ordered durable chunks. Restore original order for judgment lookup.
+    order=np.array(sorted(range(len(D)),key=lambda i:(len(D[i]),i)))
+    blocks=[]
+    for offset in range(0,len(D),2048):
+        js=order[offset:offset+2048]
+        blocks.append(encode(cache,"e5",cfg,[D[i] for i in js],False,*opt))
+    dv=np.empty_like(np.concatenate(blocks,axis=0))
+    dv[order]=np.concatenate(blocks,axis=0)
+    qv=encode(cache,"e5",cfg,q,True,*opt)
+    return qv,dv
+
+
 def run(o):
     Q,D,M,rel,raw_judgments,conflicting_pairs=data(o.cache)
     active=[i for i,rs in enumerate(rel) if rs]
@@ -121,17 +136,7 @@ def run(o):
     if "bm25" in o.models:
         scores["bm25"]=np.stack([v[idx[i]] for i,v in enumerate(BM25(D)(q))])
     if "e5" in o.models:
-        cfg=json.loads(Path("models.json").read_text())["e5"]
-        opt=(64,o.threads,64,"wands-color-v1")
-        # Length-ordered durable chunks. Restore original order for judgment lookup.
-        order=np.array(sorted(range(len(D)),key=lambda i:(len(D[i]),i)))
-        blocks=[]
-        for offset in range(0,len(D),2048):
-            js=order[offset:offset+2048]
-            blocks.append(encode(o.cache,"e5",cfg,[D[i] for i in js],False,*opt))
-        dv=np.empty_like(np.concatenate(blocks,axis=0))
-        dv[order]=np.concatenate(blocks,axis=0)
-        qv=encode(o.cache,"e5",cfg,q,True,*opt)
+        qv,dv=wands_embeddings(o.cache,q,D,o.threads)
         scores["e5"]=np.stack([dv[ids]@v for ids,v in zip(idx,qv)])
     valid=labels>=0
     main={"revision":REV,"queries":{"validation":int((~vt).sum()),"test":int(vt.sum())},
