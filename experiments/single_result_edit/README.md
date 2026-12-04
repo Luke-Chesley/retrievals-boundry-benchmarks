@@ -396,3 +396,15 @@ PYTHONPATH=. python experiments/single_result_edit/bge_affine_guard.py --cache c
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/guard_scaling_events.py --cache cache --model bge --bits 6 --guards 4096 --physical 2 --audit 1500 --out experiments/single_result_edit/guard-scaling-bge-physical.json
 ```
+
+**What the widest-guard weight changed.** The better patch was `encoder.layer.11.output.LayerNorm.bias[25]`, increased by about **0.00007945**. The target's 25th embedding code stepped from **7 to 8** (zero-based channel index); the two judged Exact items moved **510 → 500** and **511 → 497**. The other two admissions and all four evictions on that query were **unjudged**, not known negatives. The second patch stepped channel 366 from −1 to 0, admitted an Exact **501 → 496**, and displaced one Partial. [Physical bin and rank details](mined-patch-detail.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/mined_patch_detail.py --cache cache
+```
+
+**Runtime stability.** For this BGE channel-25 patch, changing the query batch size from 64 to 16, changing from two inference threads to one, reversing the query order, or disabling ONNX graph optimizations all produced the same WANDS code rows as the reference runtime. Each replay kept the other 479 WANDS queries unchanged and reproduced the target's four swaps. This holds for the tested CPU configuration, not every runtime or hardware backend. [Runtime control](bge-patch-runtime.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/bge_patch_runtime.py --cache cache
+```

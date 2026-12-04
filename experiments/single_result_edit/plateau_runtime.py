@@ -5,13 +5,14 @@ from pathlib import Path
 
 import numpy as np
 
+from precision_sweep import code
 from quantized_index import scalar_quantize
 from quantized_plateau import codes
 from run import physical_beta, top500, unit
 from wands_transfer import data, wands_embeddings
 
 
-def encode(graph, tokenizer, config, queries, threads, batch, optimize):
+def encode(graph, tokenizer, config, queries, threads, batch, optimize, levels=127):
     import onnxruntime as ort
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = threads
@@ -28,7 +29,8 @@ def encode(graph, tokenizer, config, queries, threads, batch, optimize):
         x = sess.run(None, {k: v for k, v in inputs.items() if k in names})[0]
         v = x[:, 0] if config["pooling"] == "cls" else (x * attn[:, :, None]).sum(1) / attn.sum(1, keepdims=True)
         out.append(v.astype(np.float32))
-    return codes(np.concatenate(out))
+    pooled = np.concatenate(out)
+    return codes(pooled) if levels == 127 else code(pooled, levels)
 
 
 def run(o):
