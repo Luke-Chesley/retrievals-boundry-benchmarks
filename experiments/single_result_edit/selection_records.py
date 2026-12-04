@@ -30,13 +30,14 @@ def export():
                          "candidates_shortlisted": a["proposals"], "selection_guards": a["query_guard"],
                          "heldout_queries": a["heldout_queries"], "tensor": r["initializer"],
                          "weights": [[[r["ffn_unit"], r["output_channel"]], r["changed_float"]]]})
-    selector_path = ROOT / "ffn-selector-control.json"
-    if selector_path.exists():
-        a = load("ffn-selector-control.json")
+    for selector_name in ("ffn-selector-control.json", "ffn-margin-guard-control.json"):
+        if not (ROOT / selector_name).exists():
+            continue
+        a = load(selector_name)
         for t in a["targets"]:
             for method, c in t["selectors"].items():
                 if r := c.get("selected"):
-                    retr.append({"artifact": "ffn-selector-control.json", "method": method, "target_rule": "preselected baseline miss",
+                    retr.append({"artifact": selector_name, "method": method, "target_rule": "preselected baseline miss",
                                  "before": t["before"], "after": r["target_after"], "shortlist_budget": a["candidates_per_selector"],
                                  "model_feasible_candidates": c["feasible_nonlinear_candidates"], "selection_guards": a["guard_queries"],
                                  "tensor": r["tensor"], "weights": [[r["coordinate"], r["stored_delta"]]]})
@@ -148,7 +149,8 @@ def export():
     batch = load("robust-batches.json")["physical_selected"]
     rerank.append({"artifact": "robust-batches.json", "method": "fit-context integer program over ranked supports",
                    "target_rule": "preselected inversion", "captured_weights_changed": batch["weights_changed"],
-                   "audited_unseen_contexts": len(batch["test_margin"])})
+                   "audited_unseen_contexts": len(batch["test_margin"]),
+                   "tensor": batch.get("tensor"), "weights_in_stored_byte_steps": batch.get("channels_and_integer_steps", [])})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

@@ -54,3 +54,9 @@ I held the FFN proposal budget at **16** and reran five candidate selectors on t
 | Random among locally plausible coordinates | 501 | 91 / 352 | 500 | 351 / 352 |
 
 On the near miss, the guard-aware and activation-contrast rules independently chose the same physical **804 → 312** edit. On the deeper miss, the guard-favoring shortlist found no repair, and the two working controls changed almost every held-out list. This is a small selector comparison, not proof one method dominates; it shows why we separate finding a powerful weight from finding a selective one. [Equal-budget results](ffn-selector-control.json) · [Reproduce](ffn_selector_control.py).
+
+**Refinement: differentiate the actual guard cutoff.** The original guard-aware proposal rule used average activation as a proxy for disturbance. The direct alternative estimates the effect of each candidate weight on each guard's **rank-500 minus rank-501** score gap, ranks by predicted crossings then margin pressure, and uses the same nonlinear replay for the shortlist. At the same budget of 16, it picked **unit 1331 → channel 312** for rank 504 and changed **38/352** held-out sets instead of 53, while still admitting the target. For rank 555, it repaired the target but changed **352/352** held-out sets. The local derivative is a better proposal signal for this near miss, not a certificate or a fix for the deeper case. [Direct-margin selector and physical results](ffn-margin-guard-control.json) · [Selection code](ffn_guard_margin.py).
+
+```sh
+python experiments/single_result_edit/ffn_selector_control.py --cache cache --rank-margin-guard-only --out experiments/single_result_edit/ffn-margin-guard-control.json
+```

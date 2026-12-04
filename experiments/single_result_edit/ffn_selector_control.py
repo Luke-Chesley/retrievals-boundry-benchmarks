@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ffn_weight import capture, closest_edit, one_weight, predict
+from ffn_guard_margin import select as guard_margin_shortlist
 from run import drift, make_target, rank, raw_vectors, top500, unit
 from wands_transfer import data, held_out, normalized_query, wands_embeddings
 
@@ -61,6 +62,9 @@ def run(o):
             "static_output_channel_only": np.argsort(-np.resize(logits, mag.size), kind="stable")[:o.budget],
             "random_from_local_step_in_bound": rng.choice(np.flatnonzero(mag.ravel() <= o.cap), size=o.budget, replace=False),
         }
+        if o.rank_margin_guard_only:
+            order = {"actual_guard_cutoff_margin_derivative": guard_margin_shortlist(
+                guess, guard, base, d, raw, A, R, g, eps, o.cap, o.budget)}
         results, candidates, replays = {}, {}, {}
         for method, subset in order.items():
             fits = []
@@ -105,4 +109,5 @@ if __name__ == "__main__":
     p.add_argument("--budget", type=int, default=16)
     p.add_argument("--cap", type=float, default=.8)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--rank-margin-guard-only", action="store_true")
     run(p.parse_args())
