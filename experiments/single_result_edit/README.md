@@ -253,3 +253,30 @@ Yes for the **501 → 500** case. Restricting the same interval search to one La
 ```sh
 python experiments/single_result_edit/gamma_plateau.py --cache cache
 ```
+
+### Wider guards and two-channel controls
+
+I selected six isolated edits with the rule “no known Exact loss or net Irrelevant increase,” using no held-out external relevance labels. I recomputed the patch with zero, 128, or 256 added guard strings, then tested the **same disjoint 500 external strings** against WANDS each time. Each patch physically reproduced its six individual target code changes without moving any guarded code. More guards narrowed the set of proposed improvements and slightly reduced the already small unrelated churn on this split; they did not eliminate it.
+
+| Extra guard strings | Eligible helpful events | Judged Exact added | Judged Irrelevant removed | Held-out lists changed |
+|---:|---:|---:|---:|---:|
+| 0 | 16 | 6 | 3 | 4 / 500 |
+| 128 | 11 | 5 | 4 | 3 / 500 |
+| 256 | 8 | 4 | 3 | 3 / 500 |
+
+[Guarded composition](guarded-composition.json). In a separate search, I tried two individually guarded affine channels (up to four weights) that each improved the target rank without admitting the missed item on their own. This limited screen found **no additional joint-only repair** among six near-cutoff targets with the 256-string guard. [Two-channel search](paired-affine-plateau.json).
+
+```sh
+python experiments/single_result_edit/guarded_composition.py --cache cache
+python experiments/single_result_edit/paired_affine_plateau.py --cache cache
+```
+
+### Why changing both towers is not enough for an exact one-score edit
+
+The earlier span check holds one tower fixed. There is a stronger limit for a **fixed-width dot-product scorer**: an arbitrary re-encoding of *both* towers still produces a score matrix of rank at most the embedding dimension. If the score block excluding the one target query and one target item already has full rank, the remaining off-target scores determine the missing target score. For a width-d invertible minor A in that block, adding the target's off-diagonal scores b and c makes the target score equal to `c A⁻¹ b` in any rank-d completion. An isolated change to that score would raise the rank.
+
+The [numerical audit](rank-completion.json) for the three original WANDS targets confirmed rank **384 → 385** when adding `1e-5`, `1e-4` or `1e-3` to only the target score, using either float or row-int8 normalized factors and evaluating their exact-dot score model in float64. This is not a claim about the numerical rank of an already rounded float32 output matrix, and it is not a claim that ranks must change elsewhere. It explains why the verified int8 exception is query-local on a finite cohort but changes many scores **within** the target query. An additive score term explicitly keyed by query and item escapes the fixed-width constraint.
+
+```sh
+python experiments/single_result_edit/rank_completion.py --cache cache
+```
