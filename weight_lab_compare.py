@@ -1,5 +1,6 @@
 """Paired comparison against the prior bias edit, not just the frozen model."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -34,8 +35,31 @@ def compare(cache, root, base, cfg, threads, datasets):
     for ds in datasets:
         B=bundle(cache,base,cfg,ds,threads,fit_test=False)
         te=B["test"]
+        context=None
+        if ds=="fiqa":
+            context=hashlib.sha256(json.dumps({"benchmark":"FiQA transfer v1","base":base,
+                  "model_cfg":cfg,"queries":B["names"]},sort_keys=True).encode())
+            for src in (Path(__file__).with_name("weight_lab.py"),cache/"fiqa.zip",tok):
+                with src.open("rb") as f:
+                    context.update(hashlib.file_digest(f,"sha256").digest())
         def get(p):
-            return evaluate(forward_raw(p,tok,model,B["texts"],threads),B,te)
+            file=None
+            if context is not None:
+                h=context.copy()
+                with p.open("rb") as f:
+                    h.update(hashlib.file_digest(f,"sha256").digest())
+                file=cache/"fiqa-physical-replays"/(h.hexdigest()+".npy")
+                if file.exists():
+                    a=np.load(file,allow_pickle=False)
+                    if a.shape!=(len(te),4) or not np.isfinite(a).all():
+                        raise ValueError("Invalid physical replay cache")
+                    return a
+            a=evaluate(forward_raw(p,tok,model,B["texts"],threads),B,te)
+            if file is not None:
+                file.parent.mkdir(exist_ok=True,parents=True)
+                tmp=file.with_suffix(".partial.npy")
+                np.save(tmp,a,allow_pickle=False);tmp.replace(file)
+            return a
         old=get(incumbent)
         result[ds]={}
         for key,roles in cases.items():

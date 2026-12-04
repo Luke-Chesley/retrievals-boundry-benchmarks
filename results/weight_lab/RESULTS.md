@@ -78,6 +78,14 @@ and checked by running the held-out queries through ONNX Runtime.
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
 
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `prior` | -0.06 [-1.26, +1.15] | -0.06 [-1.26, +1.15] | -0.71 [-1.48, +0.05] | -0.17 [-0.40, +0.06] |
+| `blend:affine_head_l1_full_2+residual_boundary_0.1` | +0.47 [-0.33, +1.36] | +0.47 [-0.33, +1.36] | +0.18 [-0.31, +0.69] | -0.05 [-0.19, +0.09] |
+| `prior_half` | +0.60 [-0.31, +1.52] | +0.60 [-0.31, +1.52] | -0.04 [-0.58, +0.48] | -0.09 [-0.26, +0.08] |
+
 ## Round 2: structured FFN matrix edits
 
 ### BGE
@@ -155,6 +163,15 @@ and checked by running the held-out queries through ONNX Runtime.
 
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
+
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `prior` | -0.06 [-1.26, +1.15] | -0.06 [-1.26, +1.15] | -0.71 [-1.48, +0.05] | -0.17 [-0.40, +0.06] |
+| `blend:affine_head_l1_full_2+residual_boundary_0.1` | +0.47 [-0.33, +1.36] | +0.47 [-0.33, +1.36] | +0.18 [-0.31, +0.69] | -0.05 [-0.19, +0.09] |
+| `prior_half` | +0.60 [-0.31, +1.52] | +0.60 [-0.31, +1.52] | -0.04 [-0.58, +0.48] | -0.09 [-0.26, +0.08] |
+| `projection_balanced_rank8_l3_1.5` | +0.36 [+0.06, +0.77] | +0.36 [+0.06, +0.77] | +0.01 [-0.24, +0.27] | +0.01 [-0.01, +0.04] |
 
 ## Round 3: anchored list distillation
 
@@ -235,4 +252,13 @@ and checked by running the held-out queries through ONNX Runtime.
 
 Selected recipes were written to actual query-model checkpoints
 and checked by running the held-out queries through ONNX Runtime.
+
+**FiQA transfer (no FiQA labels used for selection, 648 queries)**
+
+| Recipe | SetGain@500 | Recall@500 | First-stage nDCG@10 | MiniLM nDCG@10 |
+|---|---:|---:|---:|---:|
+| `distill_boundary_mix0.55_reg0.2_1.5` | -0.65 [-1.96, +0.60] | -0.65 [-1.96, +0.60] | -1.24 [-2.08, -0.45] | -0.13 [-0.37, +0.11] |
+| `blend:affine_head_l1_full_2+residual_boundary_0.1` | +0.47 [-0.33, +1.36] | +0.47 [-0.33, +1.36] | +0.18 [-0.31, +0.69] | -0.05 [-0.19, +0.09] |
+| `prior` | -0.06 [-1.26, +1.15] | -0.06 [-1.26, +1.15] | -0.71 [-1.48, +0.05] | -0.17 [-0.40, +0.06] |
+| `prior_half` | +0.60 [-0.31, +1.52] | +0.60 [-0.31, +1.52] | -0.04 [-0.58, +0.48] | -0.09 [-0.26, +0.08] |
 
