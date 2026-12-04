@@ -38,3 +38,9 @@ reused tests: **+2.40 nDCG@10 points** on NFCorpus [+1.41, +3.33] and
 **+3.85 points** on SciFact [+2.21, +5.58]. This is a second-stage learned
 reranker, not an edit to E5. The endpoint for the fresh transfer question
 is the untouched ArguAna test, not these in-domain results.
+
+For the cross-encoder cost comparison, also replay the first 10 and first
+20 scores of each 40-item shortlist. They are fixed budget points, not test
+selection. Compare learned fusion on the identical hash cohorts as a
+paired control. The lower-budget rows represent cheaper policies; the
+experiment computes the largest budget once to share scores.

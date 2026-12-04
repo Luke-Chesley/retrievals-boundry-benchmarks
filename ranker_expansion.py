@@ -88,15 +88,26 @@ def ce_scores(cache,texts,docs,candidates,threads):
     it=sorted(range(len(pairs)),key=lambda i:(len(pairs[i][0])+len(pairs[i][1]),i))
     result=np.zeros(len(pairs),np.float32)
     started=time.monotonic()
-    for at in range(0,len(it),48):
-        ix=it[at:at+48]; pkts=tok.encode_batch([pairs[i] for i in ix])
-        feed={"input_ids":np.array([x.ids for x in pkts],np.int64),
-              "attention_mask":np.array([x.attention_mask for x in pkts],np.int64),
-              "token_type_ids":np.array([x.type_ids for x in pkts],np.int64)}
-        out=runtime.run(None,{i.name:feed[i.name] for i in runtime.get_inputs()})[0]
-        result[ix]=out.reshape(-1)
-        if at%1920==0:
-            print(f"cross-encoder {at}/{len(it)} pairs ({time.monotonic()-started:.0f}s)",flush=True)
+    f.parent.mkdir(exist_ok=True,parents=True)
+    for block,begin in enumerate(range(0,len(it),1920)):
+        indexes=it[begin:begin+1920]
+        part=f.with_name(f"{f.stem}-{block:04d}.npy")
+        if part.exists():
+            cached=np.load(part,allow_pickle=False)
+            assert cached.shape==(len(indexes),)
+            result[indexes]=cached
+            continue
+        for at in range(0,len(indexes),48):
+            ix=indexes[at:at+48]; pkts=tok.encode_batch([pairs[i] for i in ix])
+            feed={"input_ids":np.array([x.ids for x in pkts],np.int64),
+                  "attention_mask":np.array([x.attention_mask for x in pkts],np.int64),
+                  "token_type_ids":np.array([x.type_ids for x in pkts],np.int64)}
+            out=runtime.run(None,{i.name:feed[i.name] for i in runtime.get_inputs()})[0]
+            result[ix]=out.reshape(-1)
+        pending=part.with_suffix(".partial.npy")
+        np.save(pending,result[indexes],allow_pickle=False)
+        pending.replace(part)
+        print(f"cross-encoder {begin+len(indexes)}/{len(it)} pairs ({time.monotonic()-started:.0f}s)",flush=True)
     result=result.reshape(candidates.shape)
     if not np.isfinite(result).all():
         raise ValueError("Non-finite cross-encoder scores")
@@ -143,6 +154,18 @@ def one(name,models,o,config):
         a=np.arange(len(keys))
         res={k:evaluate(v,a) for k,v in head.items()}
         row={"full":{k:stats(v,res["minilm"]) for k,v in res.items()}}
+        learned_scores=None
+        adaptive_report=o.out/"adaptive.json"
+        if adaptive_report.exists():
+            from ranker_adaptive import features
+            r=json.loads(adaptive_report.read_text())
+            weights=r["recipe"][r["winner"]]
+            if weights is not None:
+                x=features(ranks,mini,lex,texts)
+                learned=np.take_along_axis(ranks,descending(x@np.asarray(weights)),axis=1)
+                learned_scores=evaluate(learned,a)
+                row["full"]["learned_fusion"]=stats(learned_scores,res["minilm"])
+                row["learned_fusion_vs_rrf2"]=stats(learned_scores,res["rrf2"])
         if model=="e5" and name in ("arguana","fiqa") and not o.skip_edit:
             cfg=config[model]; folder=o.cache/"models"/(model+"-"+cfg["revision"][:8])
             old=json.loads(Path("results/weight_lab/distill/e5.json").read_text())
@@ -158,16 +181,26 @@ def one(name,models,o,config):
             h=head["rrf2"][ix]
             top=h[:,:SHORTLIST]
             score=ce_scores(o.cache,[texts[i] for i in ix],docs,top,o.threads)
-            ce_order=descending(score)
-            orig=np.broadcast_to(np.arange(SHORTLIST),top.shape)
-            blend=descending(reciprocal(ce_order)+reciprocal(orig))
-            def fill(order):
-                return np.concatenate((np.take_along_axis(top,order,axis=1),h[:,SHORTLIST:]),axis=1)
+            crossed={}
+            for cutoff in (10,20,40):
+                subset=h[:,:cutoff]
+                ce_order=descending(score[:,:cutoff])
+                orig=np.broadcast_to(np.arange(cutoff),subset.shape)
+                blend=descending(reciprocal(ce_order)+reciprocal(orig))
+                def fill(order):
+                    return np.concatenate((np.take_along_axis(subset,order,axis=1),h[:,cutoff:]),axis=1)
+                crossed[f"ce{cutoff}"]=evaluate(fill(ce_order),ix)
+                crossed[f"ce_rrf{cutoff}"]=evaluate(fill(blend),ix)
+                judged=np.take_along_axis(label[ix],subset,axis=1)
+                crossed[f"label_oracle{cutoff}"]=evaluate(fill(descending(judged)),ix)
+            compared={"minilm":stats(res["minilm"][ix],res["rrf2"][ix])}
+            if learned_scores is not None:
+                compared["learned_fusion"]=stats(learned_scores[ix],res["rrf2"][ix])
             row["cross"]={"queries":len(ix),"query_ids":[keys[i] for i in ix],
                           "scored_pairs":int(len(ix)*SHORTLIST),
-                          "vs_rrf2":{"ce":stats(evaluate(fill(ce_order),ix),res["rrf2"][ix]),
-                                     "ce_rrf":stats(evaluate(fill(blend),ix),res["rrf2"][ix]),
-                                     "minilm":stats(res["minilm"][ix],res["rrf2"][ix])}}
+                          "vs_rrf2":{**compared,**{k:stats(v,res["rrf2"][ix]) for k,v in crossed.items()}}}
+            if "learned_fusion" in compared:
+                row["cross"]["vs_learned_fusion"]={k:stats(v,learned_scores[ix]) for k,v in crossed.items()}
         report["models"][model]=row
     return report
 
