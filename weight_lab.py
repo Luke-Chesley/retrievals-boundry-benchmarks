@@ -404,21 +404,45 @@ def materialize_recipe(cache, config, base, report, selection, target):
 
 
 def transfer(opts,cfg,base,results):
+    # The same checkpoint often appears in several experiment families. Cache
+    # only exact physical ONNX replays, pinned test IDs, inputs and code.
+    import hashlib
     B=bundle(opts.cache,base,cfg,"fiqa",opts.threads,fit_test=False)
     which=B["test"]
     folder=opts.cache/"models"/(base+"-"+cfg[base]["revision"][:8])
     tok=folder/"tokenizer.json"
-    plain=forward_raw(folder/"model.onnx",tok,cfg[base],B["texts"],opts.threads)
-    baseline=evaluate(plain,B,which)
+    context=hashlib.sha256(json.dumps({"benchmark":"FiQA transfer v1","base":base,
+                "model_cfg":cfg,"queries":B["names"]},sort_keys=True).encode())
+    for src in (Path(__file__),opts.cache/"fiqa.zip",tok):
+        with src.open("rb") as f:
+            context.update(hashlib.file_digest(f,"sha256").digest())
+    scores_dir=opts.cache/"fiqa-physical-replays"
+    scores_dir.mkdir(exist_ok=True,parents=True)
+    def physical(path):
+        h=context.copy()
+        with path.open("rb") as f:
+            h.update(hashlib.file_digest(f,"sha256").digest())
+        f=scores_dir/(h.hexdigest()+".npy")
+        if f.exists():
+            saved=np.load(f,allow_pickle=False)
+            if saved.shape[0]!=len(which) or not np.isfinite(saved).all():
+                raise ValueError("Unexpected cached physical metrics")
+            return saved
+        raw=forward_raw(path,tok,cfg[base],B["texts"],opts.threads)
+        values=evaluate(raw,B,which)
+        p=f.with_suffix(".partial.npy")
+        np.save(p,values,allow_pickle=False);p.replace(f)
+        return values
+    baseline=physical(folder/"model.onnx")
     out={}
     diagnostics=[k for k in results["results"] if k.startswith(("projection_","distill_"))]
     for k in dict.fromkeys(list(results["winners"].values())+["prior","prior_half"]+diagnostics):
         row=results["results"][k]
-        path=opts.cache/row.get("checkpoint_file",f"lab-{base}-{opts.out.name}-family.onnx")
+        key=hashlib.sha256(k.encode()).hexdigest()[:16]
+        path=opts.cache/row.get("checkpoint_file",f"lab-{base}-{opts.out.name}-{key}.onnx")
         if not path.exists():
             materialize_recipe(opts.cache,cfg,base,results,k,path)
-        raw=forward_raw(path,tok,cfg[base],B["texts"],opts.threads)
-        out[k]=record(evaluate(raw,B,which),baseline)
+        out[k]=record(physical(path),baseline)
     return dict(test_queries=len(which),results=out)
 
 
