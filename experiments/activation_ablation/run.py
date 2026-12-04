@@ -63,7 +63,7 @@ def add_traces(m,layers):
         m.graph.output.append(helper.make_tensor_value_info(out,TensorProto.FLOAT,[None,384]))
 
 
-def graph_run(m,tkpath,pairs,threads,traces=(),patch=None,token_positions=None,token_donor=None,edge_positions=None,edge_heads=()):
+def graph_run(m,tkpath,pairs,threads,traces=(),patch=None,token_positions=None,token_donor=None,edge_positions=None,edge_heads=(),edge_bias=-1e4):
     import onnx
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -85,10 +85,11 @@ def graph_run(m,tkpath,pairs,threads,traces=(),patch=None,token_positions=None,t
             data={k:np.array([getattr(e,v) for e in enc],np.int64)
                   for k,v in (("input_ids","ids"),("attention_mask","attention_mask"),("token_type_ids","type_ids"))}
             if edge_positions is not None:
-                idx=np.array([(i,h,0,edge_positions[j]) for i,j in enumerate(ix) for h in edge_heads],
+                idx=np.array([(i,h,0,edge_positions[j]) for i,j in enumerate(ix) if edge_positions[j]>=0 for h in edge_heads],
                              dtype=np.int64).reshape(-1,4)
                 data["ablation_edge_indices"]=idx
-                data["ablation_edge_logits"]=np.full(len(idx),-1e4,np.float32)
+                data["ablation_edge_logits"]=(np.array([edge_bias[int(h)] for h in idx[:,1]],np.float32)
+                    if isinstance(edge_bias,dict) else np.full(len(idx),edge_bias,np.float32))
             if token_positions is not None:
                 data["ablation_token_indices"]=np.column_stack([np.arange(len(ix)),token_positions[ix]]).astype(np.int64)
             if token_donor is not None:

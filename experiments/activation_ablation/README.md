@@ -81,3 +81,20 @@ python experiments/activation_ablation/dense_geometry.py --cache cache
 python experiments/activation_ablation/signed_geometry.py --cache cache
 python experiments/activation_ablation/encoder_layers.py --cache cache
 ```
+
+### Natural edges and attribute-type transfer
+
+Among 2,000 further ESCI queries, the exact single-item-token pairing and explicit query-number requirement produced only **one** Exact-vs-Irrelevant pair and **six** Exact-vs-Substitute pairs. Blocking the selected heads’ query-number edge cut the Exact-minus-Substitute margin by **0.61 logits** on those six (−0.90 to −0.37 nominal query bootstrap); matched control heads 6 and 3 changed it by just −0.009. The ordering did not flip on any of the six. The lone Exact-vs-Irrelevant pair moved in the same direction, but one observation is not inference. [Natural ESCI edge test](natural-edges.json).
+
+Natural judged WANDS color queries had only **five** usable Exact-vs-Partial matches with conflicting metadata, **none** with both colors explicit in both titles. The edge effect in that set was essentially zero in the selected heads. For a separate controlled test, take authentic catalog titles identical after removing their differing stated colors (confirmed by structured Color), and generate both color-query orientations from their shared product class. There were only **five product pairs** in four classes, yielding **ten** generated queries. The intact model already orders all ten correctly. Blocking the same two heads’ query-color edges reduced the cluster-weighted margin by **1.35 logits**, versus −0.01 for norm-matched control heads; boosting by one attention-logit unit increased it by **0.65**, without changing accuracy. This supports color transfer on narrowly constructed inputs, not improved judged retrieval. [Natural WANDS matching](wands-color-edges.json), [catalog-derived controls](catalog-color.json).
+
+### Dense width sweep
+
+Using a predeclared channel count series 8/16/32/64, neutralizing contrast-selected E5 directions on the query only costs **1.61/2.96/3.74/6.97** judged Exact recall points. Using the same mask on the renormalized document vectors and query yields **+0.09/−0.02/−0.22/−1.12**, respectively. For 32 channels the fixed random query-only control change is only −0.57 points, but its removed query energy is smaller; the energy-band control loses 1.16 points. Larger drops are not solely determined by number of channels or energy. These runs reuse the same WANDS test cohort and are sensitivity analysis, not method selection. [8](e5-geometry-8.json), [16](e5-geometry-16.json), [32](e5-geometry.json), [64 channels](e5-geometry-64.json).
+
+```sh
+python experiments/activation_ablation/natural_edges.py --cache cache
+python experiments/activation_ablation/wands_color_edges.py --cache cache
+python experiments/activation_ablation/catalog_color.py --cache cache
+python experiments/activation_ablation/dense_geometry.py --cache cache --channels 16 --out experiments/activation_ablation/e5-geometry-16.json
+```
