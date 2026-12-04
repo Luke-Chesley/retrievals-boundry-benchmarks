@@ -65,8 +65,10 @@ def run(o):
     codes = code(raw, levels)
     full = codes[:len(q)].astype(np.float32) @ d.T
     order = top500(full)
+    profile = ("Retrospective analytic first isolated step with separately recorded physical replays."
+               if o.physical else "Retrospective analytic first isolated step; no physical replay in this sweep.")
     out = {"model": o.model, "bits": o.bits, "wands_queries": len(q), "catalog_items": len(d),
-           "profile": "Retrospective analytic first isolated step; no physical replay in this sweep.", "levels": {}}
+           "profile": profile, "levels": {}}
     candidates = []
     for n in o.guards:
         keep = len(q) + n

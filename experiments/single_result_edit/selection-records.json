@@ -1,0 +1,2594 @@
+{
+  "indexing": "zero-based tensor coordinates; deltas are stored ONNX changes",
+  "masks": [
+    {
+      "artifact": "../activation_ablation/classifier.json",
+      "fit_selected_coordinates": [
+        110,
+        279,
+        113,
+        356,
+        95,
+        273,
+        233,
+        334,
+        33,
+        93,
+        88,
+        57,
+        373,
+        131,
+        118,
+        100,
+        40,
+        42,
+        121,
+        369,
+        134,
+        162,
+        286,
+        259
+      ],
+      "method": "largest absolute signed contrast times readout weight",
+      "note": "Mask is contrast-fit, not an error-specific repair."
+    },
+    {
+      "artifact": "../activation_ablation/subspace.json",
+      "fit_selected_units": [
+        418,
+        648,
+        520,
+        886,
+        1088,
+        270,
+        1388,
+        372,
+        50,
+        820,
+        1014,
+        1220,
+        735,
+        89,
+        698,
+        922,
+        1092,
+        1313,
+        1087,
+        497,
+        965,
+        989,
+        1214,
+        1254,
+        210,
+        1157,
+        1368,
+        1440,
+        368,
+        1210,
+        437,
+        41,
+        295,
+        855,
+        251,
+        216,
+        118,
+        147,
+        1441,
+        1496,
+        48,
+        135,
+        531,
+        1444,
+        412,
+        665,
+        1183,
+        13,
+        464,
+        666,
+        1004,
+        179,
+        1424,
+        974,
+        635,
+        269,
+        1149,
+        1529,
+        84,
+        64,
+        1381,
+        1504,
+        468,
+        1022
+      ],
+      "layer": 5,
+      "masked_projection_rows": 64,
+      "method": "fit contrast through ffn output projection",
+      "physically_changed_integer_parameters": 24177
+    },
+    {
+      "artifact": "../activation_ablation/subspace.json",
+      "fit_selected_units": [
+        7,
+        1
+      ],
+      "layer": 5,
+      "masked_projection_rows": 64,
+      "method": "fit contrast through head output projection",
+      "physically_changed_integer_parameters": 24300
+    },
+    {
+      "artifact": "../activation_ablation/e5-geometry.json",
+      "fit_selected_channels": [
+        163,
+        62,
+        267,
+        146,
+        148,
+        103,
+        213,
+        37,
+        126,
+        319,
+        200,
+        359,
+        284,
+        238,
+        116,
+        245,
+        375,
+        56,
+        274,
+        89,
+        80,
+        380,
+        34,
+        143,
+        310,
+        85,
+        257,
+        194,
+        291,
+        211,
+        7,
+        96
+      ],
+      "method": "largest absolute fit Exact-vs-Irrelevant dot-product contrast"
+    }
+  ],
+  "reranker": [
+    {
+      "artifact": "cross-sparse-expanded.json",
+      "method": "integer head gain capacity",
+      "target_rule": "preselected acceptable-vs-Complement inversion",
+      "weights_in_stored_byte_steps": [
+        [
+          150,
+          196
+        ],
+        [
+          159,
+          -187
+        ],
+        [
+          293,
+          187
+        ],
+        [
+          296,
+          -185
+        ],
+        [
+          230,
+          -182
+        ],
+        [
+          367,
+          -177
+        ],
+        [
+          235,
+          176
+        ],
+        [
+          133,
+          -179
+        ],
+        [
+          144,
+          178
+        ],
+        [
+          348,
+          -175
+        ],
+        [
+          310,
+          169
+        ],
+        [
+          331,
+          -172
+        ],
+        [
+          110,
+          255
+        ],
+        [
+          233,
+          237
+        ],
+        [
+          113,
+          -246
+        ],
+        [
+          356,
+          245
+        ],
+        [
+          95,
+          -239
+        ],
+        [
+          33,
+          232
+        ],
+        [
+          279,
+          -246
+        ],
+        [
+          93,
+          234
+        ],
+        [
+          334,
+          -235
+        ],
+        [
+          80,
+          225
+        ],
+        [
+          57,
+          -233
+        ],
+        [
+          359,
+          -219
+        ],
+        [
+          121,
+          -227
+        ],
+        [
+          369,
+          227
+        ],
+        [
+          13,
+          227
+        ],
+        [
+          286,
+          -230
+        ],
+        [
+          300,
+          223
+        ],
+        [
+          196,
+          212
+        ],
+        [
+          68,
+          222
+        ],
+        [
+          212,
+          215
+        ],
+        [
+          46,
+          -218
+        ],
+        [
+          75,
+          -222
+        ],
+        [
+          309,
+          212
+        ],
+        [
+          32,
+          -198
+        ],
+        [
+          103,
+          208
+        ],
+        [
+          119,
+          196
+        ],
+        [
+          138,
+          210
+        ],
+        [
+          364,
+          65
+        ]
+      ]
+    },
+    {
+      "artifact": "cross-pooler-scan.json",
+      "corrected": false,
+      "method": "one pooler byte chosen by modeled pairwise improvement",
+      "shortlist": 120,
+      "target_rule": "preselected inversion",
+      "weight_row_column_step": [
+        281,
+        80,
+        -200
+      ]
+    },
+    {
+      "artifact": "robust-batches.json",
+      "audited_unseen_contexts": 13,
+      "captured_weights_changed": 113,
+      "method": "fit-context integer program over ranked supports",
+      "target_rule": "preselected inversion"
+    }
+  ],
+  "retrieval": [
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 504,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          312,
+          -0.005615398287773132
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 504,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          312,
+          -0.005615398287773132
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 555,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          186,
+          0.1870555430650711
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 555,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          186,
+          0.1870555430650711
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 700,
+      "candidates_scored_on_guards": 20,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          365,
+          0.47436290979385376
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "results.json",
+      "before": 700,
+      "candidates_scored_on_guards": 20,
+      "heldout_queries": 352,
+      "method": "float bias signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          365,
+          0.47436290979385376
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "gamma.json",
+      "before": 504,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          271,
+          -0.007434636354446411
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "gamma.json",
+      "before": 504,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          99,
+          -0.0018024593591690063
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "gamma.json",
+      "before": 555,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          185,
+          0.26294654607772827
+        ]
+      ]
+    },
+    {
+      "after": 501,
+      "artifact": "gamma.json",
+      "before": 555,
+      "candidates_scored_on_guards": 36,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          99,
+          -0.17544029653072357
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "gamma.json",
+      "before": 700,
+      "candidates_scored_on_guards": 6,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          31,
+          0.6105444431304932
+        ]
+      ]
+    },
+    {
+      "after": 501,
+      "artifact": "gamma.json",
+      "before": 700,
+      "candidates_scored_on_guards": 6,
+      "heldout_queries": 352,
+      "method": "float scale signed crossing",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.weight",
+      "weights": [
+        [
+          99,
+          0.3127536177635193
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn.json",
+      "before": 504,
+      "candidates_shortlisted": 48,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            804,
+            312
+          ],
+          -0.06273956596851349
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn.json",
+      "before": 504,
+      "candidates_shortlisted": 48,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1473,
+            222
+          ],
+          -0.0050886888056993484
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn-expanded.json",
+      "before": 504,
+      "candidates_shortlisted": 192,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1076,
+            52
+          ],
+          -0.132229745388031
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn-expanded.json",
+      "before": 504,
+      "candidates_shortlisted": 192,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1473,
+            222
+          ],
+          -0.0050886888056993484
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn-mid.json",
+      "before": 555,
+      "candidates_shortlisted": 48,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "guard_selected",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1368,
+            186
+          ],
+          0.18018680810928345
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "ffn-mid.json",
+      "before": 555,
+      "candidates_shortlisted": 48,
+      "heldout_queries": 352,
+      "method": "FFN margin derivative, nonlinear shortlist replay",
+      "policy": "minimum_delta",
+      "selection_guards": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "onnx::MatMul_1680",
+      "weights": [
+        [
+          [
+            1473,
+            186
+          ],
+          0.16906222701072693
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-strict-near.json",
+      "before": 504,
+      "heldout_queries": 352,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 32,
+      "support_budget": 16,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": true,
+      "weights": [
+        [
+          242,
+          0.0012439116835594177
+        ],
+        [
+          325,
+          -0.0002117455005645752
+        ],
+        [
+          312,
+          -0.0010115504264831543
+        ],
+        [
+          39,
+          0.00023509562015533447
+        ],
+        [
+          355,
+          0.0014455616474151611
+        ],
+        [
+          23,
+          -0.00016698986291885376
+        ],
+        [
+          111,
+          0.00018720701336860657
+        ],
+        [
+          222,
+          -0.0008484572172164917
+        ],
+        [
+          185,
+          -0.00037042051553726196
+        ],
+        [
+          341,
+          -0.0006613358855247498
+        ],
+        [
+          376,
+          0.0012020505964756012
+        ],
+        [
+          52,
+          -0.00048504769802093506
+        ],
+        [
+          271,
+          0.00022217631340026855
+        ],
+        [
+          176,
+          -0.00037364661693573
+        ],
+        [
+          336,
+          0.00024122744798660278
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-large-96.json",
+      "before": 504,
+      "heldout_queries": 352,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 96,
+      "support_budget": 128,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": true,
+      "weights": [
+        [
+          325,
+          -0.0001224130392074585
+        ],
+        [
+          312,
+          -0.0013391375541687012
+        ],
+        [
+          242,
+          0.0005568526685237885
+        ],
+        [
+          222,
+          -9.520351886749268e-05
+        ],
+        [
+          39,
+          -0.0006880909204483032
+        ],
+        [
+          23,
+          -0.00025275349617004395
+        ],
+        [
+          52,
+          -6.332993507385254e-06
+        ],
+        [
+          111,
+          0.0005219951272010803
+        ],
+        [
+          302,
+          -0.000306546688079834
+        ],
+        [
+          355,
+          0.00012196600437164307
+        ],
+        [
+          9,
+          0.0004856288433074951
+        ],
+        [
+          84,
+          -0.0002539616543799639
+        ],
+        [
+          376,
+          0.0004975199699401855
+        ],
+        [
+          318,
+          -8.106231689453125e-05
+        ],
+        [
+          113,
+          0.0003991946578025818
+        ],
+        [
+          176,
+          -0.00015303492546081543
+        ],
+        [
+          103,
+          -0.00021763145923614502
+        ],
+        [
+          30,
+          -0.00016482174396514893
+        ],
+        [
+          224,
+          6.222538650035858e-05
+        ],
+        [
+          361,
+          0.0003360956907272339
+        ],
+        [
+          201,
+          8.082389831542969e-05
+        ],
+        [
+          5,
+          1.6845762729644775e-05
+        ],
+        [
+          322,
+          0.00012578070163726807
+        ],
+        [
+          138,
+          0.00044243037700653076
+        ],
+        [
+          32,
+          0.00022386759519577026
+        ],
+        [
+          313,
+          0.0003001391887664795
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-large-96.json",
+      "before": 504,
+      "heldout_queries": 352,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 96,
+      "support_budget": 32,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": true,
+      "weights": [
+        [
+          325,
+          -0.0003834664821624756
+        ],
+        [
+          312,
+          -0.0008789300918579102
+        ],
+        [
+          242,
+          0.0006325282156467438
+        ],
+        [
+          222,
+          -0.00021017342805862427
+        ],
+        [
+          39,
+          -0.0009072571992874146
+        ],
+        [
+          52,
+          -0.0010766535997390747
+        ],
+        [
+          111,
+          0.001155957579612732
+        ],
+        [
+          302,
+          -0.0001957416534423828
+        ],
+        [
+          355,
+          0.00011074542999267578
+        ],
+        [
+          271,
+          7.252581417560577e-05
+        ],
+        [
+          185,
+          -0.00014037638902664185
+        ],
+        [
+          341,
+          -0.000450722873210907
+        ],
+        [
+          211,
+          4.992447793483734e-05
+        ],
+        [
+          9,
+          0.0007041841745376587
+        ],
+        [
+          84,
+          4.530476871877909e-06
+        ],
+        [
+          376,
+          0.0005280524492263794
+        ],
+        [
+          318,
+          -0.0008708536624908447
+        ],
+        [
+          147,
+          0.000681951642036438
+        ],
+        [
+          336,
+          -0.0005480125546455383
+        ],
+        [
+          44,
+          -0.00041106343269348145
+        ],
+        [
+          113,
+          0.0004879012703895569
+        ],
+        [
+          91,
+          -0.0005307067185640335
+        ],
+        [
+          245,
+          -0.0003631114959716797
+        ],
+        [
+          305,
+          2.8014183044433594e-05
+        ],
+        [
+          239,
+          0.000583309680223465
+        ],
+        [
+          368,
+          9.948387742042542e-05
+        ],
+        [
+          257,
+          -7.078051567077637e-06
+        ],
+        [
+          30,
+          -0.0010276883840560913
+        ],
+        [
+          159,
+          -0.00048524700105190277
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-large-96.json",
+      "before": 504,
+      "heldout_queries": 352,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 96,
+      "support_budget": 64,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": true,
+      "weights": [
+        [
+          325,
+          -4.3585896492004395e-05
+        ],
+        [
+          312,
+          -0.0008531808853149414
+        ],
+        [
+          242,
+          0.0005225539207458496
+        ],
+        [
+          222,
+          -0.00048538297414779663
+        ],
+        [
+          39,
+          -0.0009182542562484741
+        ],
+        [
+          23,
+          -0.00015838444232940674
+        ],
+        [
+          52,
+          -0.0006114691495895386
+        ],
+        [
+          111,
+          0.0005860477685928345
+        ],
+        [
+          355,
+          0.00038586556911468506
+        ],
+        [
+          9,
+          0.0005475133657455444
+        ],
+        [
+          376,
+          0.00054902583360672
+        ],
+        [
+          113,
+          0.00028099119663238525
+        ],
+        [
+          103,
+          -6.279349327087402e-05
+        ],
+        [
+          30,
+          -0.0006975829601287842
+        ],
+        [
+          201,
+          0.0004551932215690613
+        ],
+        [
+          5,
+          5.797296762466431e-05
+        ],
+        [
+          353,
+          0.0001426786184310913
+        ],
+        [
+          196,
+          -6.996095180511475e-05
+        ],
+        [
+          322,
+          0.00030006468296051025
+        ],
+        [
+          324,
+          -0.0002647712826728821
+        ],
+        [
+          344,
+          6.0558319091796875e-05
+        ],
+        [
+          124,
+          -0.0001608133316040039
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-whole-cohort.json",
+      "before": 504,
+      "heldout_queries": 0,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 479,
+      "support_budget": 256,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": false,
+      "weights": [
+        [
+          325,
+          -3.21120023727417e-05
+        ],
+        [
+          312,
+          -8.501112461090088e-05
+        ],
+        [
+          242,
+          0.0005551725625991821
+        ],
+        [
+          222,
+          -8.148699998855591e-05
+        ],
+        [
+          39,
+          -0.0003192722797393799
+        ],
+        [
+          23,
+          -4.659593105316162e-05
+        ],
+        [
+          355,
+          0.000516548752784729
+        ],
+        [
+          111,
+          0.0002203620970249176
+        ],
+        [
+          9,
+          0.00015123188495635986
+        ],
+        [
+          84,
+          -0.0005370344151742756
+        ],
+        [
+          336,
+          6.050616502761841e-05
+        ],
+        [
+          211,
+          0.00013920851051807404
+        ],
+        [
+          376,
+          0.00010545551776885986
+        ],
+        [
+          147,
+          -8.970499038696289e-05
+        ],
+        [
+          239,
+          0.00018918141722679138
+        ],
+        [
+          257,
+          0.00023378431797027588
+        ],
+        [
+          159,
+          0.00018628686666488647
+        ],
+        [
+          224,
+          0.00022383034229278564
+        ],
+        [
+          30,
+          -0.00022169947624206543
+        ],
+        [
+          10,
+          0.00011883676052093506
+        ],
+        [
+          261,
+          -0.00027614086866378784
+        ],
+        [
+          361,
+          3.981590270996094e-05
+        ],
+        [
+          196,
+          9.760260581970215e-06
+        ],
+        [
+          219,
+          5.5558979511260986e-05
+        ],
+        [
+          354,
+          0.0001354217529296875
+        ],
+        [
+          324,
+          -0.00029683858156204224
+        ],
+        [
+          101,
+          8.659064769744873e-05
+        ],
+        [
+          87,
+          -0.0002893507480621338
+        ],
+        [
+          280,
+          4.6119093894958496e-05
+        ],
+        [
+          124,
+          -0.00019860267639160156
+        ],
+        [
+          98,
+          1.3042241334915161e-05
+        ],
+        [
+          285,
+          0.0001556873321533203
+        ],
+        [
+          51,
+          -7.591396570205688e-05
+        ],
+        [
+          117,
+          6.0230493545532227e-05
+        ],
+        [
+          32,
+          0.0001673772931098938
+        ],
+        [
+          247,
+          0.00023516453802585602
+        ],
+        [
+          230,
+          2.1085143089294434e-06
+        ],
+        [
+          151,
+          0.0001425817608833313
+        ],
+        [
+          150,
+          -3.381073474884033e-05
+        ],
+        [
+          40,
+          -0.000279976986348629
+        ],
+        [
+          178,
+          -0.00023704767227172852
+        ],
+        [
+          214,
+          0.0003397613763809204
+        ],
+        [
+          275,
+          -5.8650970458984375e-05
+        ],
+        [
+          321,
+          8.705258369445801e-05
+        ],
+        [
+          18,
+          -0.00018902868032455444
+        ],
+        [
+          358,
+          -5.560368299484253e-05
+        ],
+        [
+          208,
+          -3.6831945180892944e-05
+        ],
+        [
+          20,
+          -0.00010203011333942413
+        ],
+        [
+          265,
+          6.850063800811768e-05
+        ],
+        [
+          41,
+          -0.00016880035400390625
+        ],
+        [
+          313,
+          0.0002602115273475647
+        ],
+        [
+          297,
+          1.595914363861084e-05
+        ],
+        [
+          99,
+          -4.7326087951660156e-05
+        ],
+        [
+          369,
+          0.00010113418102264404
+        ],
+        [
+          375,
+          -0.0002303868532180786
+        ],
+        [
+          260,
+          0.00016613304615020752
+        ],
+        [
+          226,
+          -0.00027461349964141846
+        ],
+        [
+          72,
+          -0.00012961216270923615
+        ],
+        [
+          53,
+          -0.0003134235739707947
+        ],
+        [
+          215,
+          -2.9802322387695312e-06
+        ],
+        [
+          231,
+          -0.00022368133068084717
+        ],
+        [
+          93,
+          6.939470767974854e-05
+        ],
+        [
+          349,
+          9.24915075302124e-05
+        ],
+        [
+          360,
+          -0.00022776424884796143
+        ],
+        [
+          120,
+          0.00031197071075439453
+        ],
+        [
+          207,
+          -8.302927017211914e-05
+        ],
+        [
+          217,
+          -2.962350845336914e-05
+        ],
+        [
+          70,
+          2.0876526832580566e-05
+        ],
+        [
+          181,
+          0.00020272284746170044
+        ],
+        [
+          378,
+          0.0001436173915863037
+        ],
+        [
+          24,
+          -0.00013809651136398315
+        ],
+        [
+          78,
+          0.00017767027020454407
+        ],
+        [
+          290,
+          1.4513731002807617e-05
+        ],
+        [
+          311,
+          0.00020306557416915894
+        ],
+        [
+          59,
+          -0.0002802610397338867
+        ],
+        [
+          202,
+          0.000269472599029541
+        ],
+        [
+          85,
+          6.670504808425903e-05
+        ],
+        [
+          320,
+          -0.0001277327537536621
+        ],
+        [
+          294,
+          -0.0001405477523803711
+        ],
+        [
+          296,
+          -0.00017648190259933472
+        ],
+        [
+          137,
+          4.017353057861328e-05
+        ],
+        [
+          21,
+          0.00010897219181060791
+        ],
+        [
+          1,
+          -4.7832727432250977e-05
+        ],
+        [
+          352,
+          -0.00016904622316360474
+        ],
+        [
+          153,
+          8.631870150566101e-05
+        ],
+        [
+          200,
+          9.215623140335083e-05
+        ],
+        [
+          307,
+          0.00011087022721767426
+        ],
+        [
+          80,
+          6.213784217834473e-05
+        ],
+        [
+          210,
+          -8.663162589073181e-05
+        ],
+        [
+          298,
+          -0.000398978590965271
+        ],
+        [
+          323,
+          0.00034762173891067505
+        ],
+        [
+          212,
+          -0.00038377195596694946
+        ],
+        [
+          174,
+          0.00036895275115966797
+        ],
+        [
+          348,
+          3.359466791152954e-05
+        ],
+        [
+          69,
+          9.47415828704834e-05
+        ],
+        [
+          177,
+          -0.00012196600437164307
+        ],
+        [
+          102,
+          -1.2675300240516663e-05
+        ],
+        [
+          249,
+          2.0038336515426636e-05
+        ],
+        [
+          156,
+          2.360902726650238e-06
+        ],
+        [
+          345,
+          0.00026932358741760254
+        ],
+        [
+          346,
+          2.7820467948913574e-05
+        ],
+        [
+          132,
+          -0.00010802317410707474
+        ],
+        [
+          83,
+          2.7529895305633545e-06
+        ],
+        [
+          27,
+          8.772313594818115e-05
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "protected-whole-cohort.json",
+      "before": 504,
+      "heldout_queries": 0,
+      "method": "rank-sensitive support and cutting-plane LP",
+      "selection_guards": 479,
+      "support_budget": 384,
+      "target_rule": "preselected baseline miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "verified_preserved_guard": false,
+      "weights": [
+        [
+          312,
+          -0.0002265721559524536
+        ],
+        [
+          242,
+          0.0007246881723403931
+        ],
+        [
+          39,
+          -0.00028432905673980713
+        ],
+        [
+          23,
+          -4.4971704483032227e-05
+        ],
+        [
+          355,
+          0.00038199126720428467
+        ],
+        [
+          111,
+          0.00015734508633613586
+        ],
+        [
+          9,
+          6.38812780380249e-05
+        ],
+        [
+          84,
+          -0.0003912637475878
+        ],
+        [
+          185,
+          -0.00019653886556625366
+        ],
+        [
+          336,
+          9.63844358921051e-05
+        ],
+        [
+          211,
+          7.06799328327179e-05
+        ],
+        [
+          376,
+          0.00021627545356750488
+        ],
+        [
+          147,
+          -8.760392665863037e-05
+        ],
+        [
+          239,
+          0.00017971917986869812
+        ],
+        [
+          257,
+          0.0002438575029373169
+        ],
+        [
+          159,
+          0.00030127912759780884
+        ],
+        [
+          224,
+          0.0001971423625946045
+        ],
+        [
+          30,
+          -0.000166282057762146
+        ],
+        [
+          10,
+          0.00012268126010894775
+        ],
+        [
+          261,
+          -0.00013488531112670898
+        ],
+        [
+          237,
+          -0.00013274326920509338
+        ],
+        [
+          361,
+          0.0001260712742805481
+        ],
+        [
+          196,
+          0.00012956559658050537
+        ],
+        [
+          354,
+          0.0002988353371620178
+        ],
+        [
+          127,
+          -5.283951759338379e-05
+        ],
+        [
+          344,
+          2.2813677787780762e-05
+        ],
+        [
+          114,
+          -3.182142972946167e-05
+        ],
+        [
+          262,
+          -2.1144747734069824e-05
+        ],
+        [
+          129,
+          -2.633035182952881e-05
+        ],
+        [
+          87,
+          -0.0001169741153717041
+        ],
+        [
+          124,
+          -0.0002589374780654907
+        ],
+        [
+          322,
+          0.00010499358177185059
+        ],
+        [
+          98,
+          0.0002361498773097992
+        ],
+        [
+          285,
+          2.919137477874756e-05
+        ],
+        [
+          51,
+          -0.0001802481710910797
+        ],
+        [
+          233,
+          9.187310934066772e-05
+        ],
+        [
+          332,
+          3.5721808671951294e-05
+        ],
+        [
+          247,
+          0.0002142488956451416
+        ],
+        [
+          150,
+          -2.9765069484710693e-06
+        ],
+        [
+          178,
+          -0.0003632158041000366
+        ],
+        [
+          214,
+          0.0002723783254623413
+        ],
+        [
+          208,
+          -0.00016914214938879013
+        ],
+        [
+          20,
+          -3.62638384103775e-05
+        ],
+        [
+          109,
+          -1.9781291484832764e-05
+        ],
+        [
+          313,
+          0.000483684241771698
+        ],
+        [
+          375,
+          -8.133053779602051e-05
+        ],
+        [
+          226,
+          -0.00020269304513931274
+        ],
+        [
+          72,
+          -0.00020112469792366028
+        ],
+        [
+          53,
+          -7.666647434234619e-05
+        ],
+        [
+          231,
+          -5.237013101577759e-05
+        ],
+        [
+          93,
+          0.00011146068572998047
+        ],
+        [
+          349,
+          7.919967174530029e-05
+        ],
+        [
+          360,
+          -4.610419273376465e-05
+        ],
+        [
+          120,
+          0.0003037452697753906
+        ],
+        [
+          181,
+          6.048381328582764e-05
+        ],
+        [
+          378,
+          9.688735008239746e-05
+        ],
+        [
+          24,
+          -0.00018727779388427734
+        ],
+        [
+          311,
+          9.766221046447754e-05
+        ],
+        [
+          59,
+          -0.00014573335647583008
+        ],
+        [
+          202,
+          0.000268593430519104
+        ],
+        [
+          85,
+          5.632638931274414e-05
+        ],
+        [
+          315,
+          -8.13603401184082e-05
+        ],
+        [
+          296,
+          -3.199651837348938e-05
+        ],
+        [
+          197,
+          6.840052083134651e-05
+        ],
+        [
+          352,
+          -0.00012371130287647247
+        ],
+        [
+          307,
+          0.00010743364691734314
+        ],
+        [
+          270,
+          7.942318916320801e-05
+        ],
+        [
+          298,
+          -0.00032325834035873413
+        ],
+        [
+          323,
+          3.6329030990600586e-05
+        ],
+        [
+          212,
+          -0.0005330666899681091
+        ],
+        [
+          174,
+          0.00016288459300994873
+        ],
+        [
+          14,
+          -7.794331759214401e-05
+        ],
+        [
+          177,
+          -9.252876043319702e-05
+        ],
+        [
+          156,
+          1.4755874872207642e-05
+        ],
+        [
+          132,
+          -9.464751929044724e-05
+        ],
+        [
+          83,
+          0.00014156103134155273
+        ],
+        [
+          27,
+          1.2069940567016602e-05
+        ],
+        [
+          229,
+          0.00012715859338641167
+        ],
+        [
+          293,
+          0.00019307434558868408
+        ],
+        [
+          126,
+          -6.841123104095459e-05
+        ],
+        [
+          380,
+          -9.395182132720947e-06
+        ],
+        [
+          106,
+          0.0002608601935207844
+        ],
+        [
+          276,
+          -0.00025229156017303467
+        ],
+        [
+          182,
+          0.00011276896111667156
+        ],
+        [
+          244,
+          -6.914138793945312e-05
+        ],
+        [
+          180,
+          -0.00011418759822845459
+        ],
+        [
+          149,
+          7.683783769607544e-05
+        ],
+        [
+          82,
+          -8.746981620788574e-05
+        ],
+        [
+          203,
+          0.00020015984773635864
+        ],
+        [
+          6,
+          -0.00037242472171783447
+        ],
+        [
+          288,
+          1.1913478374481201e-05
+        ],
+        [
+          240,
+          -0.0001903250813484192
+        ],
+        [
+          187,
+          0.00012627243995666504
+        ],
+        [
+          334,
+          -9.110197424888611e-05
+        ],
+        [
+          343,
+          -0.00011864304542541504
+        ],
+        [
+          77,
+          -0.0001248568296432495
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "quantized-plateau.json",
+      "before": 501,
+      "candidate_edits": 4,
+      "method": "quantized bias bin crossing",
+      "policy": "fit_guard_32",
+      "selection_guards": 32,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          158,
+          -8.140504360198975e-05
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "quantized-plateau.json",
+      "before": 501,
+      "candidate_edits": 4,
+      "method": "quantized bias bin crossing",
+      "policy": "fit_guard_32",
+      "selection_guards": 32,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          254,
+          2.944469451904297e-05
+        ]
+      ]
+    },
+    {
+      "after": 499,
+      "artifact": "quantized-plateau.json",
+      "before": 503,
+      "candidate_edits": 4,
+      "method": "quantized bias bin crossing",
+      "policy": "fit_guard_32",
+      "selection_guards": 32,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          360,
+          -2.6248395442962646e-05
+        ]
+      ]
+    },
+    {
+      "after": 499,
+      "artifact": "quantized-plateau.json",
+      "before": 503,
+      "candidate_edits": 1,
+      "method": "quantized bias bin crossing",
+      "policy": "whole_cohort",
+      "selection_guards": 479,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          12,
+          4.915706813335419e-05
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 0,
+      "after": 500,
+      "artifact": "gamma-plateau.json",
+      "before": 501,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 479,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          12,
+          -0.00018003582954406738
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 128,
+      "after": 500,
+      "artifact": "gamma-plateau.json",
+      "before": 501,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 607,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          12,
+          -0.00018003582954406738
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 256,
+      "after": 500,
+      "artifact": "gamma-plateau.json",
+      "before": 501,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 735,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          12,
+          -0.00018003582954406738
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 0,
+      "after": 500,
+      "artifact": "affine-plateau.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 479,
+      "stored_deltas": {
+        "bias": -0.00016441382467746735,
+        "scale": -0.0003692507743835449
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 128,
+      "after": 500,
+      "artifact": "affine-plateau.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 607,
+      "stored_deltas": {
+        "bias": -9.667128324508667e-07,
+        "scale": -0.00015300512313842773
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 256,
+      "after": 500,
+      "artifact": "affine-plateau.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 735,
+      "stored_deltas": {
+        "bias": -9.667128324508667e-07,
+        "scale": -0.00015300512313842773
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 0,
+      "after": 499,
+      "artifact": "affine-plateau.json",
+      "before": 503,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 479,
+      "stored_deltas": {
+        "bias": -8.74251127243042e-05,
+        "scale": 0.00011268258094787598
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 128,
+      "after": 499,
+      "artifact": "affine-plateau.json",
+      "before": 503,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 607,
+      "stored_deltas": {
+        "bias": -6.83218240737915e-05,
+        "scale": 8.240342140197754e-05
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 256,
+      "after": 499,
+      "artifact": "affine-plateau.json",
+      "before": 503,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 735,
+      "stored_deltas": {
+        "bias": -6.83218240737915e-05,
+        "scale": 8.240342140197754e-05
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 500,
+      "after": 499,
+      "artifact": "affine-plateau.json",
+      "before": 503,
+      "method": "quantized scale_bias",
+      "note": "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate.",
+      "protected_rows_replayed_unchanged": 979,
+      "stored_deltas": {
+        "bias": 4.8451125621795654e-05,
+        "scale": 2.7418136596679688e-05
+      },
+      "target_rule": "preselected near miss"
+    },
+    {
+      "added_external_guards": 0,
+      "after": 498,
+      "artifact": "bge-affine-guard.json",
+      "before": 501,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 479,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          129,
+          0.0007038116455078125
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 0,
+      "after": 498,
+      "artifact": "bge-affine-guard.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 479,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          129,
+          0.0006060600280761719
+        ],
+        [
+          "bias",
+          129,
+          4.3548643589019775e-05
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 1024,
+      "after": 496,
+      "artifact": "bge-affine-guard.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 1503,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          366,
+          -6.407499313354492e-05
+        ],
+        [
+          "bias",
+          366,
+          0.00011561810970306396
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 512,
+      "after": 496,
+      "artifact": "bge-affine-guard.json",
+      "before": 501,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 991,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          366,
+          -4.914402961730957e-05
+        ],
+        [
+          "bias",
+          366,
+          0.00012652575969696045
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 0,
+      "after": 500,
+      "artifact": "bge-affine-guard.json",
+      "before": 502,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 479,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          84,
+          0.0004100203514099121
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 0,
+      "after": 500,
+      "artifact": "bge-affine-guard.json",
+      "before": 502,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 479,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          84,
+          0.00037023425102233887
+        ],
+        [
+          "bias",
+          84,
+          -0.0001739412546157837
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 1024,
+      "after": 500,
+      "artifact": "bge-affine-guard.json",
+      "before": 502,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 1503,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          345,
+          0.00016623735427856445
+        ],
+        [
+          "bias",
+          345,
+          6.193667650222778e-05
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 512,
+      "after": 500,
+      "artifact": "bge-affine-guard.json",
+      "before": 502,
+      "method": "quantized scale",
+      "protected_rows_replayed_unchanged": 991,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          345,
+          0.00021573901176452637
+        ]
+      ]
+    },
+    {
+      "added_external_guards": 512,
+      "after": 500,
+      "artifact": "bge-affine-guard.json",
+      "before": 502,
+      "method": "quantized scale_bias",
+      "protected_rows_replayed_unchanged": 991,
+      "target_rule": "preselected near miss",
+      "weights": [
+        [
+          "scale",
+          345,
+          0.00020316243171691895
+        ],
+        [
+          "bias",
+          345,
+          1.0259449481964111e-05
+        ]
+      ]
+    },
+    {
+      "after": 496,
+      "artifact": "crossover-bge-wands-6-transfer.json",
+      "before": 501,
+      "candidate_edits": 2,
+      "eligible_misses": 10,
+      "method": "quantized bias bin crossing",
+      "selection_guards": 479,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          366,
+          3.6053359508514404e-05
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "crossover-bge-wands-6-transfer.json",
+      "before": 502,
+      "candidate_edits": 2,
+      "eligible_misses": 10,
+      "method": "quantized bias bin crossing",
+      "selection_guards": 479,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          345,
+          0.00032701343297958374
+        ]
+      ]
+    },
+    {
+      "after": 499,
+      "artifact": "crossover-bge-fiqa-10.json",
+      "before": 501,
+      "candidate_edits": 1,
+      "eligible_misses": 2,
+      "method": "quantized bias bin crossing",
+      "selection_guards": 775,
+      "target_rule": "preselected near miss",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          289,
+          -1.5070661902427673e-05
+        ]
+      ]
+    },
+    {
+      "artifact": "plateau-composition.json",
+      "composed_unchanged_guard_rows": 475,
+      "composed_weights": 5,
+      "individual_proposal_guards": 479,
+      "method": "compose isolated bin events by scan order",
+      "target_rule": "retrospective judged-event mining",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          12,
+          4.925765097141266e-05
+        ],
+        [
+          28,
+          5.096942186355591e-05
+        ],
+        [
+          64,
+          7.554888725280762e-06
+        ],
+        [
+          102,
+          -1.7262063920497894e-06
+        ],
+        [
+          107,
+          -3.703683614730835e-05
+        ]
+      ]
+    },
+    {
+      "artifact": "plateau-composition-20.json",
+      "composed_unchanged_guard_rows": 465,
+      "composed_weights": 15,
+      "individual_proposal_guards": 479,
+      "method": "compose isolated bin events by scan order",
+      "target_rule": "retrospective judged-event mining",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          12,
+          4.925765097141266e-05
+        ],
+        [
+          28,
+          5.096942186355591e-05
+        ],
+        [
+          64,
+          7.554888725280762e-06
+        ],
+        [
+          102,
+          -1.7262063920497894e-06
+        ],
+        [
+          107,
+          -3.703683614730835e-05
+        ],
+        [
+          132,
+          2.398015931248665e-05
+        ],
+        [
+          161,
+          8.888542652130127e-06
+        ],
+        [
+          169,
+          -2.6017427444458008e-05
+        ],
+        [
+          200,
+          7.107853889465332e-06
+        ],
+        [
+          236,
+          4.699826240539551e-05
+        ],
+        [
+          304,
+          -2.450728788971901e-05
+        ],
+        [
+          314,
+          -8.03917646408081e-06
+        ],
+        [
+          320,
+          -1.4901161193847656e-05
+        ],
+        [
+          333,
+          -2.0191073417663574e-06
+        ],
+        [
+          370,
+          2.1066516637802124e-05
+        ]
+      ]
+    },
+    {
+      "artifact": "guard-scaling-bge-physical.json",
+      "candidates": 6,
+      "judged_moves": {
+        "Exact_added": 2,
+        "Exact_removed": 0,
+        "Irrelevant_added": 0,
+        "Irrelevant_removed": 0,
+        "total_added": 4
+      },
+      "method": "mine favorable first isolated code events, then sort by judgment gain and edit size",
+      "rank_artifact": "mined-patch-detail.json",
+      "reserved_audit": {
+        "code_rows_changed": 0,
+        "size": 1500,
+        "top500_sets_changed": 0
+      },
+      "selection_guards": 4575,
+      "target_rule": "retrospective judged-event mining",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          25,
+          7.94529914855957e-05
+        ]
+      ]
+    },
+    {
+      "artifact": "guard-scaling-bge-physical.json",
+      "candidates": 6,
+      "judged_moves": {
+        "Exact_added": 1,
+        "Exact_removed": 0,
+        "Irrelevant_added": 0,
+        "Irrelevant_removed": 0,
+        "total_added": 1
+      },
+      "method": "mine favorable first isolated code events, then sort by judgment gain and edit size",
+      "rank_artifact": "mined-patch-detail.json",
+      "reserved_audit": {
+        "code_rows_changed": 3,
+        "size": 1500,
+        "top500_sets_changed": 3
+      },
+      "selection_guards": 4575,
+      "target_rule": "retrospective judged-event mining",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          366,
+          3.6150217056274414e-05
+        ]
+      ]
+    },
+    {
+      "after": 501,
+      "artifact": "demotion.json",
+      "band": "350-400",
+      "before": 400,
+      "candidates": 24,
+      "heldout_queries": 352,
+      "method": "signed cutoff crossing and minimum guard churn",
+      "required_outside": 500,
+      "selection_guards": 32,
+      "target_rule": "preselected judged Irrelevant in the specified baseline band",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          331,
+          0.24566155672073364
+        ]
+      ]
+    },
+    {
+      "after": 501,
+      "artifact": "demotion.json",
+      "band": "490-500",
+      "before": 500,
+      "candidates": 24,
+      "heldout_queries": 352,
+      "method": "signed cutoff crossing and minimum guard churn",
+      "required_outside": 500,
+      "selection_guards": 32,
+      "target_rule": "preselected judged Irrelevant in the specified baseline band",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          188,
+          0.0019046738743782043
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "demotion.json",
+      "band": "5-10",
+      "before": 10,
+      "candidates": 24,
+      "heldout_queries": 352,
+      "method": "signed cutoff crossing and minimum guard churn",
+      "required_outside": 10,
+      "selection_guards": 32,
+      "target_rule": "preselected judged Irrelevant in the specified baseline band",
+      "tensor": "encoder.layer.11.output.LayerNorm.bias",
+      "weights": [
+        [
+          212,
+          -0.03839139640331268
+        ]
+      ]
+    }
+  ]
+}

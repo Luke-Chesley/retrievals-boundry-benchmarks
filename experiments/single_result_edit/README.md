@@ -1,6 +1,6 @@
 # Edit one wrong retrieval result with one weight
 
-[Compact evidence table](STATUS.md) · [First one-weight result](#one-weight-exception-in-a-discrete-scorer) · [Cross-encoder replication](#crossed-encoders-and-catalogs-a-second-one-weight-exception).
+[How the weights were picked](SELECTION.md) · [Compact evidence table](STATUS.md) · [First one-weight result](#one-weight-exception-in-a-discrete-scorer) · [Cross-encoder replication](#crossed-encoders-and-catalogs-a-second-one-weight-exception).
 
 **Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
 

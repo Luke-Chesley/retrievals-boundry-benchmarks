@@ -1,0 +1,144 @@
+"""Index recorded interventions without re-selecting or re-running models."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def export():
+    out = {"indexing": "zero-based tensor coordinates; deltas are stored ONNX changes", "retrieval": [], "reranker": [], "masks": []}
+    retr, rerank, masks = out["retrieval"], out["reranker"], out["masks"]
+
+    for artifact, method in [("results.json", "float bias signed crossing"), ("gamma.json", "float scale signed crossing")]:
+        a = load(artifact)
+        for t in a["target_trials"]:
+            for policy, r in t.get("policies", {}).items():
+                retr.append({"artifact": artifact, "method": method, "policy": policy, "target_rule": "preselected baseline miss",
+                             "before": t["original_rank"], "after": r["target_rank_after_edit"],
+                             "candidates_scored_on_guards": t["candidate_edits_tested_on_guard"],
+                             "selection_guards": a["guard_queries"], "heldout_queries": a["heldout_queries"],
+                             "tensor": a["physical_mutable_initializer"], "weights": [[r["beta_index"], r["delta"]]]})
+    for artifact in ("ffn.json", "ffn-expanded.json", "ffn-mid.json"):
+        a = load(artifact)
+        for policy, r in a["variants"].items():
+            retr.append({"artifact": artifact, "method": "FFN margin derivative, nonlinear shortlist replay", "policy": policy,
+                         "target_rule": "preselected baseline miss", "before": a["target_before"], "after": r["target_new_rank"],
+                         "candidates_shortlisted": a["proposals"], "selection_guards": a["query_guard"],
+                         "heldout_queries": a["heldout_queries"], "tensor": r["initializer"],
+                         "weights": [[[r["ffn_unit"], r["output_channel"]], r["changed_float"]]]})
+    for artifact in ("protected-strict-near.json", "protected-large-96.json", "protected-whole-cohort.json"):
+        a = load(artifact)
+        for k, r in a["supports"].items():
+            changes = r.get("indices_and_deltas")
+            if changes:
+                retr.append({"artifact": artifact, "method": "rank-sensitive support and cutting-plane LP",
+                             "target_rule": "preselected baseline miss", "before": a["target_rank_before"],
+                             "after": r["target_new_rank"], "support_budget": int(k), "selection_guards": a["guard_queries"],
+                             "heldout_queries": a["test_queries"], "tensor": a["mutated_initializer"], "weights": changes,
+                             "verified_preserved_guard": r.get("verified_preserved_guard")})
+    for t in load("quantized-plateau.json")["trials"]:
+        for policy, x in t["methods"].items():
+            if x.get("candidate_edits"):
+                retr.append({"artifact": "quantized-plateau.json", "method": "quantized bias bin crossing", "policy": policy,
+                             "target_rule": "preselected near miss", "before": t["before"], "after": x["target_new_rank"],
+                             "selection_guards": x["designated_guards"], "candidate_edits": x["candidate_edits"],
+                             "tensor": "encoder.layer.11.output.LayerNorm.bias", "weights": [[x["beta_coordinate"], x["beta_delta"]]]})
+    for artifact in ("gamma-plateau.json", "affine-plateau.json", "bge-affine-guard.json"):
+        for t in load(artifact)["targets"]:
+            for n, g in t["levels"].items():
+                if "scale" in g:
+                    alternatives = list(g.items())
+                else:
+                    x = g.get("physical")
+                    alternatives = [("scale" if artifact.startswith("gamma") else "scale_bias", x)] if x else []
+                for method, x in alternatives:
+                    if not x or "rank_after" not in x:
+                        continue
+                    width_guard = x.get("protected_score_rows_bitwise_identical", x.get("protected_codes_unchanged"))
+                    rw = {"artifact": artifact, "method": "quantized " + method, "added_external_guards": int(n),
+                          "target_rule": "preselected near miss", "before": t["rank_before"], "after": x["rank_after"],
+                          "protected_rows_replayed_unchanged": width_guard}
+                    if "scale_coordinate" in x:
+                        rw["weights"] = [["scale", x["scale_coordinate"], x["scale_delta"]]]
+                    elif "parameter_coordinate" in x:
+                        rw["weights"] = [["scale", x["parameter_coordinate"], x["scale_delta"]]]
+                        if method == "scale_bias":
+                            rw["weights"].append(["bias", x["parameter_coordinate"], x["bias_delta"]])
+                    else:
+                        rw["note"] = "The aggregate affine artifact reports stored deltas but not coordinate; re-run its search for the coordinate."
+                        rw["stored_deltas"] = {"scale": x["gamma_delta"], "bias": x["beta_delta"]}
+                    retr.append(rw)
+    for artifact in ("crossover-bge-wands-6-transfer.json", "crossover-bge-fiqa-10.json"):
+        a = load(artifact)
+        for t in a["trials"]:
+            if x := t.get("physical"):
+                retr.append({"artifact": artifact, "method": "quantized bias bin crossing", "target_rule": "preselected near miss",
+                             "before": t["rank_before"], "after": x["rank_after"], "eligible_misses": a["near_miss_targets"],
+                             "selection_guards": x["unchanged_other_code_rows"], "candidate_edits": t["conservative_one_bias_proposals"],
+                             "tensor": "encoder.layer.11.output.LayerNorm.bias", "weights": [[x["bias_coordinate"], x["delta"]]]})
+    for artifact in ("plateau-composition.json", "plateau-composition-20.json"):
+        a = load(artifact)
+        retr.append({"artifact": artifact, "method": "compose isolated bin events by scan order",
+                     "target_rule": "retrospective judged-event mining", "composed_weights": a["distinct_edited_weights"],
+                     "individual_proposal_guards": a["remaining_queries"] + a["target_queries"] - 1,
+                     "composed_unchanged_guard_rows": a["untouched_other_query_codes"],
+                     "tensor": "encoder.layer.11.output.LayerNorm.bias", "weights": a["stored_edits"]})
+    mined = load("guard-scaling-bge-physical.json")
+    detail = load("mined-patch-detail.json")
+    for x, d in zip(mined["physical"], detail["patches"]):
+        assert x["coordinate"] == d["coordinate"]
+        retr.append({"artifact": "guard-scaling-bge-physical.json", "rank_artifact": "mined-patch-detail.json",
+                     "method": "mine favorable first isolated code events, then sort by judgment gain and edit size",
+                     "target_rule": "retrospective judged-event mining", "selection_guards": x["number_of_guards"],
+                     "candidates": mined["levels"]["4096"]["positive_judgment_moves_without_exact_loss_or_irrelevant_increase"],
+                     "judged_moves": x["physical"], "reserved_audit": x["reserved_audit"],
+                     "tensor": d["parameter"], "weights": [[x["coordinate"], x["bias_delta"]]]})
+    for artifact in ("cross-sparse.json", "cross-sparse-expanded.json"):
+        a = load(artifact)
+        seen = set()
+        for n, t in a["tests"].items():
+            if t.get("parameters_changed") and t["parameters_changed"] not in seen:
+                seen.add(t["parameters_changed"])
+                rerank.append({"artifact": artifact, "method": "integer head gain capacity",
+                               "target_rule": "preselected acceptable-vs-Complement inversion",
+                               "weights_in_stored_byte_steps": t["channels_and_integer_steps"]})
+    a = load("cross-pooler-scan.json")
+    rerank.append({"artifact": "cross-pooler-scan.json", "method": "one pooler byte chosen by modeled pairwise improvement",
+                   "target_rule": "preselected inversion", "shortlist": a["tested_quantized_candidates"],
+                   "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
+    a = load("demotion.json")
+    for band, t in a["methods"].items():
+        if "parameter_index" in t:
+            retr.append({"artifact": "demotion.json", "method": "signed cutoff crossing and minimum guard churn",
+                         "target_rule": "preselected judged Irrelevant in the specified baseline band", "band": band,
+                         "before": t["before"], "after": t["after"], "required_outside": t["required_outside"],
+                         "candidates": t["candidates"], "selection_guards": 32, "heldout_queries": a["heldout_queries"],
+                         "tensor": "encoder.layer.11.output.LayerNorm.bias", "weights": [[t["parameter_index"], t["parameter_delta"]]]})
+    batch = load("robust-batches.json")["physical_selected"]
+    rerank.append({"artifact": "robust-batches.json", "method": "fit-context integer program over ranked supports",
+                   "target_rule": "preselected inversion", "captured_weights_changed": batch["weights_changed"],
+                   "audited_unseen_contexts": len(batch["test_margin"])})
+    ablation = ROOT.parent / "activation_ablation"
+    a = json.loads((ablation / "classifier.json").read_text())
+    masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",
+                  "note": "Mask is contrast-fit, not an error-specific repair.",
+                  "fit_selected_coordinates": a["masked"]["contrast_contribution"]["indices"]})
+    b = json.loads((ablation / "subspace.json").read_text())
+    for kind, group in b["groups"].items():
+        v = group["contrast"]
+        masks.append({"artifact": "../activation_ablation/subspace.json", "method": "fit contrast through " + kind + " output projection",
+                      "layer": b["layer"], "fit_selected_units": v["units"],
+                      "masked_projection_rows": v["masked_projection_rows"],
+                      "physically_changed_integer_parameters": v["changed_integer_parameters"]})
+    c = json.loads((ablation / "e5-geometry.json").read_text())
+    masks.append({"artifact": "../activation_ablation/e5-geometry.json", "method": "largest absolute fit Exact-vs-Irrelevant dot-product contrast",
+                  "fit_selected_channels": c["variants"]["contrast:query"]["removed_channels"]})
+    return out
+
+
+if __name__ == "__main__":
+    (ROOT / "selection-records.json").write_text(json.dumps(export(), indent=2, sort_keys=True) + "\n")

@@ -176,7 +176,7 @@ OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 
 ### Local model edits
 
-[Single-result edit experiments](experiments/single_result_edit/README.md) test whether one physical E5 weight can correct one known missed Exact candidate, and separately audit how many other scores, top-ten orders, and top-500 sets move.
+[Single-result edit experiments](experiments/single_result_edit/README.md) ([weight-selection guide](experiments/single_result_edit/SELECTION.md)) test whether one physical E5 weight can correct one known missed Exact candidate, and separately audit how many other scores, top-ten orders, and top-500 sets move.
 
 ### Quantization-aware direct retail weight edits
 
