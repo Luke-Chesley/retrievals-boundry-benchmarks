@@ -231,3 +231,17 @@ python experiments/single_result_edit/plateau_composition.py --cache cache --edi
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/composition_fiqa.py --cache cache
 ```
+
+### Two weights on the same channel
+
+A LayerNorm scale change is modulated by the query's activation; a bias change is a constant offset. I solved the two-variable problem on one final E5 channel at a time, requiring unchanged int8 bins for every other guarded query and maximizing the margin to their bin boundaries. Physical ONNX replay repaired **two of six** selected misses. One missed Exact moved **501 → 500**, with unchanged protected codes for all **479** other WANDS queries and **256** added guard strings; it made one candidate swap with no judged Irrelevant addition or Exact removal. The prior **503 → 499** repair also survived a stronger **979-query** guard with two weights, where the one-bias search had no passing proposal. That still changed codes for **3 of 250** unconstrained external queries and had the same target-list tradeoff (one Exact and one Irrelevant admitted). Ranking locality in a chosen cohort is not unseen-query isolation. [Affine replay](affine-plateau.json).
+
+```sh
+python experiments/single_result_edit/affine_plateau.py --cache cache
+```
+
+**Serving replay for the 15-edit patch.** Reducing the batch from 64 to 16, changing two CPU inference threads to one, or reversing the query order did not change any of the 480 baseline or edited int8 code rows. Disabling ONNX graph optimizations changed ten baseline code rows and 13 edited code rows relative to the optimized runtime, and eight edited candidate sets differed. Comparing base versus edited within that unoptimized runtime, three of the original 15 targeted effects disappeared and no additional query was affected. Pin the serving kernel as well as the checkpoint and quantizer. [Runtime controls](plateau-runtime.json).
+
+```sh
+python experiments/single_result_edit/plateau_runtime.py --cache cache
+```
