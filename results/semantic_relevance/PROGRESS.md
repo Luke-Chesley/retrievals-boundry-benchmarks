@@ -1,5 +1,6 @@
 # Semantic relevance, product-search pilot
 
+For follow-on datasets and applications, see the [portable test protocol](TRANSFER_PROTOCOL.md).
 Use [Amazon Science's public ESCI Shopping Queries Dataset](https://www.amazon.science/code-and-datasets/shopping-queries-dataset-a-large-scale-esci-benchmark-for-improving-product-search) instead of treating document retrieval as equivalent to product intent.
 This pilot uses the U.S. small split and only product titles. Exact and
 substitute are acceptable for the matching scenario; complements are
@@ -31,3 +32,18 @@ The separate transfer check applies the selected shopping edit unchanged
 to NFCorpus and SciFact to detect cross-domain regressions. That does not
 measure whether the *training method*, refit with domain-appropriate
 contrast labels, would improve another semantic relevance application.
+
+Calibration is independent for every model, then frozen on test. Report
+the actual acceptance rates for exacts and substitutes separately. This
+exposes the tradeoff between rejecting wrong products and withholding
+useful ones; offline retention is not a measurement of production fill,
+CTR, or revenue. Confidence intervals for the acceptance metric resample
+whole queries, not individual correlated query–product pairs.
+
+In addition to the two pairwise rank objectives, the pilot trains a
+pointwise gate objective against the same judgments. It learns a temporary
+fit-set pivot, prioritizes retaining acceptable matches, and upweights
+false positives from complements relative to irrelevant items. At
+evaluation, its threshold is recalibrated exactly as for the other arms.
+This separates shaping ranking differences from shaping scores used by a
+single filter threshold.

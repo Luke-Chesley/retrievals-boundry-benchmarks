@@ -107,6 +107,23 @@ def gate(scores,lab,threshold):
              ("complement_pass",lab==1),("irrelevant_pass",lab==0))}
 
 
+def gate_paired(new,old,lab,new_cut,old_cut):
+    rng=np.random.default_rng(1234)
+    resamples=rng.integers(0,len(lab),size=(2000,len(lab)))
+    out={}
+    for k,mask in (("acceptable_recall",lab>=2),("exact_recall",lab==3),("substitute_recall",lab==2),
+                   ("complement_pass",lab==1),("irrelevant_pass",lab==0)):
+        n=mask.sum(1)
+        delta=((new>=new_cut)&mask).sum(1)-((old>=old_cut)&mask).sum(1)
+        if not n.sum():
+            continue
+        den=n[resamples].sum(1)
+        sample=delta[resamples].sum(1)[den>0]/den[den>0]
+        out[k]={"n":int(n.sum()),"delta":float(delta.sum()/n.sum()),
+                "ci":[float(v) for v in np.quantile(sample,[.025,.975])]}
+    return out
+
+
 def threshold(scores,lab,target=.95):
     return float(np.quantile(scores[lab>=2],1-target,method="lower"))
 
@@ -151,6 +168,38 @@ def train(raw,doc,lab,components,g,b):
     return fits
 
 
+def train_gate(raw,docs,lab,g,b):
+    """Fit direct weights to a global high-retention scoring problem."""
+    i,j=np.nonzero(lab>=0)
+    y=np.where(lab[i,j]>=2,1.,-1.).astype(np.float32)
+    d=docs[i,j]
+    h=((raw-b)/g)[i]
+    q0=raw[i]
+    dim=len(g)
+    base=(d*l2(q0)).sum(1)
+    initial=float(np.quantile(base[y>0],.05))
+    w=np.select([lab[i,j]>=2,lab[i,j]==1],[4.,2.],1.).astype(np.float32)
+    totals=np.bincount(i,weights=w,minlength=len(lab))
+    w=w/totals[i]; w/=w.sum()
+    def obj(p,reg):
+        q=q0+h*p[:dim].astype(np.float32)+p[dim:2*dim].astype(np.float32)
+        norm=np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-12)
+        u=q/norm
+        cosine=(u*d).sum(1)
+        margin=25*y*(cosine-initial-p[-1])
+        c=-25*w*y*expit(-margin)
+        grad=(d-u*cosine[:,None])*c[:,None]/norm
+        return float(w@np.logaddexp(0,-margin)+.5*reg*(p@p)),np.r_[
+            (grad*h).sum(0),grad.sum(0),-c.sum()]+reg*p
+    fits={}
+    for reg in (.04,.2):
+        sol=minimize(obj,np.zeros(2*dim+1),args=(reg,),jac=True,method="L-BFGS-B",
+                     options={"maxiter":55,"gtol":1e-6})
+        assert np.isfinite(sol.x).all()
+        fits[reg]=(sol.x[:dim].astype(np.float32),sol.x[dim:2*dim].astype(np.float32))
+    return fits
+
+
 def record(now,base):
     out={}
     for k in now:
@@ -185,6 +234,9 @@ def main(o):
         for reg,(dg,db) in fits.items():
             for amp in (.5,1.):
                 edits[f"{tag}-{reg:g}-{amp:g}"]=(g+amp*dg,b+amp*db)
+    for reg,(dg,db) in train_gate(P["fit"]["raw"],P["fit"]["docs"],P["fit"]["labels"],g,b).items():
+        for amp in (.5,1.):
+            edits[f"gate-{reg:g}-{amp:g}"]=(g+amp*dg,b+amp*db)
     control={k:score(B,g,b) for k,B in P.items()}
     val=P["val"]["labels"]
     table={}; cut={}
@@ -198,7 +250,7 @@ def main(o):
     select=lambda keys:min(keys,key=lambda k:(table[k]["gate"]["complement_pass"],
                                                -table[k]["ranking"]["ndcg10"]))
     winner=select(eligible)
-    diagnostics=[select([k for k in edits if k.startswith(prefix)]) for prefix in ("ordinal","complement")]
+    diagnostics=[select([k for k in edits if k.startswith(prefix)]) for prefix in ("ordinal","complement","gate")]
     te=P["test"]; y0=query_metrics(control["test"],te["labels"])
     result={}
     for k in dict.fromkeys([winner,"frozen",*diagnostics]):
@@ -208,7 +260,9 @@ def main(o):
             sc=control["test"]
         else:
             ckpt=o.cache/"esci"/f"e5-{k}.onnx"
-            count=write_checkpoint(path,ckpt,{"g":gg-g,"b":bb-b},np.empty(0,dtype=int))
+            staging=ckpt.with_suffix(".staging.onnx")
+            count=write_checkpoint(path,staging,{"g":gg-g,"b":bb-b},np.empty(0,dtype=int))
+            staging.replace(ckpt)
             actual=forward_raw(ckpt,tok,cfg,te["titles"],o.threads)
             raw=(te["raw"]-b)/g*gg+bb
             np.testing.assert_allclose(actual,raw,rtol=3e-5,atol=3e-5)
@@ -216,7 +270,9 @@ def main(o):
             details={"changed":count,"physical_max_error":float(np.max(abs(actual-raw))),
                      "gamma":gg.tolist(),"beta":bb.tolist()}
         result[k]={"ranking":record(query_metrics(sc,te["labels"]),y0),
-                   "test_gate":gate(sc,te["labels"],cut[k]),**details}
+                   "test_gate":gate(sc,te["labels"],cut[k]),
+                   "gate_vs_frozen":gate_paired(sc,control["test"],te["labels"],cut[k],cut["frozen"]),
+                   **details}
     lexical=BM25(docs)(te["titles"])
     bm_score=np.take_along_axis(lexical,te["idx"],1)
     result["bm25"]={"ranking":record(query_metrics(bm_score,te["labels"]),y0)}
@@ -242,5 +298,7 @@ if __name__=="__main__":
     else:
         result=main(o)
         o.out.parent.mkdir(exist_ok=True,parents=True)
-        o.out.write_text(json.dumps(result,indent=2)+"\n")
+        pending=o.out.with_suffix(".partial.json")
+        pending.write_text(json.dumps(result,indent=2)+"\n")
+        pending.replace(o.out)
         print("Winner",result["winner"],flush=True)
