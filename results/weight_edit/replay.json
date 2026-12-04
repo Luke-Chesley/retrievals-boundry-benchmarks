@@ -1,0 +1,178 @@
+{
+  "bge": {
+    "margin_bias_0.2": {
+      "checkpoint_sha256": "6fd8aad37002ef657734637f240fd082583667b54538a8abee096166c559d9f5",
+      "changed_tensors": [
+        "encoder.layer.11.output.LayerNorm.bias"
+      ],
+      "changed_count": 384,
+      "datasets": {
+        "nfcorpus": {
+          "set_gain500": {
+            "actual": 0.5019857295249638,
+            "frozen": 0.4887708838302469,
+            "cached": 0.5019857295249638
+          },
+          "recall500": {
+            "actual": 0.4846442457809408,
+            "frozen": 0.4704388254366388,
+            "cached": 0.48464424578094073
+          },
+          "ndcg10": {
+            "actual": 0.3297615323077792,
+            "frozen": 0.33175990930243,
+            "cached": 0.3297615323077791
+          }
+        },
+        "scifact": {
+          "set_gain500": {
+            "actual": 0.99,
+            "frozen": 0.98,
+            "cached": 0.99
+          },
+          "recall500": {
+            "actual": 0.99,
+            "frozen": 0.98,
+            "cached": 0.99
+          },
+          "ndcg10": {
+            "actual": 0.6747327773485065,
+            "frozen": 0.6803406629947804,
+            "cached": 0.6747327773485063
+          }
+        }
+      }
+    },
+    "gain_reset_0.1": {
+      "checkpoint_sha256": "c5d1d51bff47975d116b893463299c0fc2cb480b35daabb7fa6c790ef8cb13e0",
+      "changed_tensors": [
+        "encoder.layer.11.output.LayerNorm.weight"
+      ],
+      "changed_count": 384,
+      "datasets": {
+        "nfcorpus": {
+          "set_gain500": {
+            "actual": 0.4895514727399999,
+            "frozen": 0.4887708838302469,
+            "cached": 0.4895514727399999
+          },
+          "recall500": {
+            "actual": 0.4709108938566511,
+            "frozen": 0.4704388254366388,
+            "cached": 0.4709108938566508
+          },
+          "ndcg10": {
+            "actual": 0.3326256411844193,
+            "frozen": 0.33175990930243,
+            "cached": 0.33262564118441934
+          }
+        },
+        "scifact": {
+          "set_gain500": {
+            "actual": 0.98,
+            "frozen": 0.98,
+            "cached": 0.98
+          },
+          "recall500": {
+            "actual": 0.98,
+            "frozen": 0.98,
+            "cached": 0.98
+          },
+          "ndcg10": {
+            "actual": 0.6802247392321429,
+            "frozen": 0.6803406629947804,
+            "cached": 0.680224739232143
+          }
+        }
+      }
+    }
+  },
+  "e5": {
+    "margin_bias_0.2": {
+      "checkpoint_sha256": "f009544ab04a57e40c182da506f2e8e4267ea33e5dda7bb38767d47b7d091f09",
+      "changed_tensors": [
+        "encoder.layer.11.output.LayerNorm.bias"
+      ],
+      "changed_count": 384,
+      "datasets": {
+        "nfcorpus": {
+          "set_gain500": {
+            "actual": 0.4864335918205072,
+            "frozen": 0.47010599342016246,
+            "cached": 0.4864335918205072
+          },
+          "recall500": {
+            "actual": 0.4664345506345141,
+            "frozen": 0.45079290852477705,
+            "cached": 0.4664345506345138
+          },
+          "ndcg10": {
+            "actual": 0.3128856365002825,
+            "frozen": 0.3215418126022134,
+            "cached": 0.31288563650028284
+          }
+        },
+        "scifact": {
+          "set_gain500": {
+            "actual": 0.9733333333333334,
+            "frozen": 0.9666666666666667,
+            "cached": 0.9733333333333334
+          },
+          "recall500": {
+            "actual": 0.9733333333333334,
+            "frozen": 0.9666666666666667,
+            "cached": 0.9733333333333334
+          },
+          "ndcg10": {
+            "actual": 0.6104538071234862,
+            "frozen": 0.619707319664995,
+            "cached": 0.6104538071234868
+          }
+        }
+      }
+    },
+    "gain_reset_0.1": {
+      "checkpoint_sha256": "bd8e2b2b24d8fdebd42e2644a35b7e6cabb74268bbc7b458d1891df4f586b905",
+      "changed_tensors": [
+        "encoder.layer.11.output.LayerNorm.weight"
+      ],
+      "changed_count": 384,
+      "datasets": {
+        "nfcorpus": {
+          "set_gain500": {
+            "actual": 0.47007126072796507,
+            "frozen": 0.47010599342016246,
+            "cached": 0.47007126072796507
+          },
+          "recall500": {
+            "actual": 0.45092445520428076,
+            "frozen": 0.45079290852477705,
+            "cached": 0.4509244552042804
+          },
+          "ndcg10": {
+            "actual": 0.322391452018646,
+            "frozen": 0.3215418126022134,
+            "cached": 0.3223914520186461
+          }
+        },
+        "scifact": {
+          "set_gain500": {
+            "actual": 0.97,
+            "frozen": 0.9666666666666667,
+            "cached": 0.97
+          },
+          "recall500": {
+            "actual": 0.97,
+            "frozen": 0.9666666666666667,
+            "cached": 0.97
+          },
+          "ndcg10": {
+            "actual": 0.622741097034433,
+            "frozen": 0.619707319664995,
+            "cached": 0.6227410970344335
+          }
+        }
+      }
+    }
+  }
+}

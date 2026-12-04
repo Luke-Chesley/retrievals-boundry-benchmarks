@@ -14,6 +14,10 @@ The same missed-pair adapters were more useful as conservative selectors: restri
 
 The [mixture sweep](results/mixed/RESULTS.md) tests 0%, 10%, 25%, 50%, and 100% explicitly missed pairs at the same training-pair budget, with three seeds. It reruns both full-corpus retrieval and the fixed-pool 25-swap policy and compares mixtures against each policy's own ordinary-pair control.
 
+### Follow-up: direct checkpoint edits
+
+Inspired by [Weight Coding](https://arxiv.org/abs/2611.29613), the [checkpoint edit experiment](results/weight_edit/RESULTS.md) searches final normalization gains and biases in the public BGE and E5 query encoders. It keeps the document index and scoring procedure fixed, performs no backpropagation, and replays all held-out queries through the physically edited ONNX checkpoints. The selected bias edit improved NFCorpus SetGain@500 by 1.32 pp for BGE and 1.63 pp for E5, while first-stage nDCG@10 declined and the fixed MiniLM downstream probe had no clear gain.
+
 ## What runs
 
 - **First stage:** Okapi BM25, BGE-small-en-v1.5, E5-small-v2, and all-MiniLM-L6-v2. Dense scoring uses exact cosine over the corpus; the three encoders run on CPU with pinned ONNX model versions.
