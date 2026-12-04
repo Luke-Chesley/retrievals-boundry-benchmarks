@@ -184,7 +184,8 @@ def one(name,models,o,config):
             row["earlier_distill"]={k:stats(evaluate(y,a),res[k]) for k,y in eh.items()}
         if model=="e5" and o.cross:
             ix=cohort(keys,o.cross_max)
-            h=head["rrf2"][ix]
+            reference=o.cross_head
+            h=head[reference][ix]
             top=h[:,:SHORTLIST]
             score=ce_scores(o.cache,[texts[i] for i in ix],docs,top,o.threads)
             crossed={}
@@ -199,12 +200,18 @@ def one(name,models,o,config):
                 crossed[f"ce_rrf{cutoff}"]=evaluate(fill(blend),ix)
                 judged=np.take_along_axis(label[ix],subset,axis=1)
                 crossed[f"label_oracle{cutoff}"]=evaluate(fill(descending(judged)),ix)
-            compared={"minilm":stats(res["minilm"][ix],res["rrf2"][ix])}
+            compared={"minilm":stats(res["minilm"][ix],res[reference][ix]),
+                      "rrf3":stats(res["rrf3"][ix],res[reference][ix])}
             if learned_scores is not None:
-                compared["learned_fusion"]=stats(learned_scores[ix],res["rrf2"][ix])
+                compared["learned_fusion"]=stats(learned_scores[ix],res[reference][ix])
             row["cross"]={"queries":len(ix),"query_ids":[keys[i] for i in ix],
-                          "scored_pairs":int(len(ix)*SHORTLIST),
-                          "vs_rrf2":{**compared,**{k:stats(v,res["rrf2"][ix]) for k,v in crossed.items()}}}
+                          "scored_pairs":int(len(ix)*SHORTLIST),"shortlist_source":reference,
+                          f"vs_{reference}":{**compared,**{k:stats(v,res[reference][ix]) for k,v in crossed.items()}}}
+            if reference!="rrf3":
+                row["cross"]["vs_rrf3"]={**{k:stats(v,res["rrf3"][ix]) for k,v in crossed.items()},
+                                           "rrf2":stats(res["rrf2"][ix],res["rrf3"][ix])}
+            else:
+                row["cross"]["vs_rrf3"]["rrf2"]=stats(res["rrf2"][ix],res["rrf3"][ix])
             if "learned_fusion" in compared:
                 row["cross"]["vs_learned_fusion"]={k:stats(v,learned_scores[ix]) for k,v in crossed.items()}
         report["models"][model]=row
@@ -219,6 +226,7 @@ if __name__=="__main__":
     p.add_argument("--models",nargs="+",choices=MODELS,default=MODELS)
     p.add_argument("--tag",default="",help="Optional suffix for a partial or alternative report")
     p.add_argument("--cross",action="store_true")
+    p.add_argument("--cross-head",choices=("rrf2","rrf3"),default="rrf2")
     p.add_argument("--cross-max",type=int,default=256)
     p.add_argument("--skip-edit",action="store_true")
     p.add_argument("--threads",type=int,default=4)

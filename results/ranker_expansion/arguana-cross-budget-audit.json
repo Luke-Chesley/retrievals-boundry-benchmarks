@@ -1,0 +1,1529 @@
+{
+  "queries": 1406,
+  "corpus": 8674,
+  "identical_ids_excluded": 1298,
+  "models": {
+    "e5": {
+      "full": {
+        "retrieval": {
+          "ndcg10": {
+            "value": 0.43044420096078734,
+            "baseline": 0.49132749116693636,
+            "delta": -0.06088329020614898,
+            "ci": [
+              -0.07885025394930534,
+              -0.041416135660551925
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.6827880512091038,
+            "baseline": 0.7716927453769559,
+            "delta": -0.08890469416785206,
+            "ci": [
+              -0.112375533428165,
+              -0.06472261735419631
+            ]
+          }
+        },
+        "minilm": {
+          "ndcg10": {
+            "value": 0.49132749116693636,
+            "baseline": 0.49132749116693636,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.7716927453769559,
+            "baseline": 0.7716927453769559,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "bm25": {
+          "ndcg10": {
+            "value": 0.4228958742762078,
+            "baseline": 0.49132749116693636,
+            "delta": -0.06843161689072862,
+            "ci": [
+              -0.08945404618539976,
+              -0.04771477145179786
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.6991465149359887,
+            "baseline": 0.7716927453769559,
+            "delta": -0.07254623044096728,
+            "ci": [
+              -0.09957325746799431,
+              -0.044096728307254626
+            ]
+          }
+        },
+        "rrf2": {
+          "ndcg10": {
+            "value": 0.5144021542127072,
+            "baseline": 0.49132749116693636,
+            "delta": 0.023074663045770785,
+            "ci": [
+              0.008468029530907948,
+              0.03798477398166956
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.8072546230440967,
+            "baseline": 0.7716927453769559,
+            "delta": 0.03556187766714083,
+            "ci": [
+              0.01422475106685633,
+              0.05832147937411095
+            ]
+          }
+        },
+        "rrf3": {
+          "ndcg10": {
+            "value": 0.552646246367435,
+            "baseline": 0.49132749116693636,
+            "delta": 0.06131875520049871,
+            "ci": [
+              0.04777732585821445,
+              0.07512029602727202
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.8399715504978663,
+            "baseline": 0.7716927453769559,
+            "delta": 0.06827880512091039,
+            "ci": [
+              0.04907539118065434,
+              0.08678876244665709
+            ]
+          }
+        },
+        "learned_fusion": {
+          "ndcg10": {
+            "value": 0.5479154913635081,
+            "baseline": 0.49132749116693636,
+            "delta": 0.05658800019657175,
+            "ci": [
+              0.04251235374128292,
+              0.07116053353802222
+            ]
+          },
+          "recall500": {
+            "value": 0.984352773826458,
+            "baseline": 0.984352773826458,
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "hit10": {
+            "value": 0.8492176386913229,
+            "baseline": 0.7716927453769559,
+            "delta": 0.077524893314367,
+            "ci": [
+              0.05903271692745377,
+              0.09743954480796586
+            ]
+          }
+        }
+      },
+      "learned_fusion_vs_rrf2": {
+        "ndcg10": {
+          "value": 0.5479154913635081,
+          "baseline": 0.5144021542127072,
+          "delta": 0.03351333715080097,
+          "ci": [
+            0.02503236442920372,
+            0.041883778681932826
+          ]
+        },
+        "recall500": {
+          "value": 0.984352773826458,
+          "baseline": 0.984352773826458,
+          "delta": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "hit10": {
+          "value": 0.8492176386913229,
+          "baseline": 0.8072546230440967,
+          "delta": 0.041963015647226175,
+          "ci": [
+            0.029160739687055477,
+            0.05547652916073969
+          ]
+        }
+      },
+      "earlier_distill": {
+        "retrieval": {
+          "ndcg10": {
+            "value": 0.42377220427383894,
+            "baseline": 0.43044420096078734,
+            "delta": -0.006671996686948454,
+            "ci": [
+              -0.01562602337352298,
+              0.0023047691913298013
+            ]
+          },
+          "recall500": {
+            "value": 0.9815078236130867,
+            "baseline": 0.984352773826458,
+            "delta": -0.002844950213371266,
+            "ci": [
+              -0.007112375533428165,
+              0.0007112375533428165
+            ]
+          },
+          "hit10": {
+            "value": 0.670697012802276,
+            "baseline": 0.6827880512091038,
+            "delta": -0.01209103840682788,
+            "ci": [
+              -0.027738264580369845,
+              0.0028627311522047396
+            ]
+          }
+        },
+        "minilm": {
+          "ndcg10": {
+            "value": 0.4914514132131218,
+            "baseline": 0.49132749116693636,
+            "delta": 0.0001239220461854198,
+            "ci": [
+              -0.0004904171455128778,
+              0.0007316205105527302
+            ]
+          },
+          "recall500": {
+            "value": 0.9815078236130867,
+            "baseline": 0.984352773826458,
+            "delta": -0.002844950213371266,
+            "ci": [
+              -0.007112375533428165,
+              0.0007112375533428165
+            ]
+          },
+          "hit10": {
+            "value": 0.7716927453769559,
+            "baseline": 0.7716927453769559,
+            "delta": 0.0,
+            "ci": [
+              -0.0021337126600284497,
+              0.0021337126600284497
+            ]
+          }
+        },
+        "bm25": {
+          "ndcg10": {
+            "value": 0.42040821787303545,
+            "baseline": 0.4228958742762078,
+            "delta": -0.0024876564031723484,
+            "ci": [
+              -0.0046993496224510935,
+              -0.0006761537642387662
+            ]
+          },
+          "recall500": {
+            "value": 0.9815078236130867,
+            "baseline": 0.984352773826458,
+            "delta": -0.002844950213371266,
+            "ci": [
+              -0.007112375533428165,
+              0.0007112375533428165
+            ]
+          },
+          "hit10": {
+            "value": 0.6948790896159317,
+            "baseline": 0.6991465149359887,
+            "delta": -0.004267425320056899,
+            "ci": [
+              -0.008534850640113799,
+              0.0
+            ]
+          }
+        },
+        "rrf2": {
+          "ndcg10": {
+            "value": 0.5155985341004465,
+            "baseline": 0.5144021542127072,
+            "delta": 0.0011963798877393508,
+            "ci": [
+              -0.0007755119543124426,
+              0.003266461723715879
+            ]
+          },
+          "recall500": {
+            "value": 0.9815078236130867,
+            "baseline": 0.984352773826458,
+            "delta": -0.002844950213371266,
+            "ci": [
+              -0.007112375533428165,
+              0.0007112375533428165
+            ]
+          },
+          "hit10": {
+            "value": 0.8072546230440967,
+            "baseline": 0.8072546230440967,
+            "delta": 0.0,
+            "ci": [
+              -0.004267425320056899,
+              0.0035561877667140826
+            ]
+          }
+        },
+        "rrf3": {
+          "ndcg10": {
+            "value": 0.5393811789405931,
+            "baseline": 0.552646246367435,
+            "delta": -0.013265067426842029,
+            "ci": [
+              -0.019389312923207537,
+              -0.006986443210652365
+            ]
+          },
+          "recall500": {
+            "value": 0.9815078236130867,
+            "baseline": 0.984352773826458,
+            "delta": -0.002844950213371266,
+            "ci": [
+              -0.007112375533428165,
+              0.0007112375533428165
+            ]
+          },
+          "hit10": {
+            "value": 0.8300142247510669,
+            "baseline": 0.8399715504978663,
+            "delta": -0.00995732574679943,
+            "ci": [
+              -0.019203413940256046,
+              -0.001422475106685633
+            ]
+          }
+        }
+      },
+      "cross": {
+        "queries": 256,
+        "query_ids": [
+          "test-culture-ascidfakhba-con04a",
+          "test-culture-cgeeghwmeo-pro03a",
+          "test-culture-cgeeghwmeo-pro04a",
+          "test-culture-mmciahbans-pro03a",
+          "test-culture-mmctyshwbcp-pro04a",
+          "test-culture-mmctyshwbcp-pro06a",
+          "test-culture-mthbah-con04a",
+          "test-culture-mthbah-pro03a",
+          "test-culture-thbcsbptwhht-con02a",
+          "test-culture-thbcsbptwhht-pro01a",
+          "test-culture-thbcsbptwhht-pro03a",
+          "test-culture-tlhrilsfhwr-con03a",
+          "test-culture-tlhrilsfhwr-pro01a",
+          "test-culture-tlhrilsfhwr-pro03a",
+          "test-digital-freedoms-aihbiahr-pro02a",
+          "test-digital-freedoms-aihwbasmn-con04a",
+          "test-digital-freedoms-efsappgdfp-con02a",
+          "test-digital-freedoms-efsappgdfp-con05a",
+          "test-digital-freedoms-efsappgdfp-pro01a",
+          "test-digital-freedoms-efsappgdfp-pro02a",
+          "test-digital-freedoms-eifdfaihs-pro02a",
+          "test-digital-freedoms-eifpgdff-con01a",
+          "test-digital-freedoms-piidfaihbg-con01a",
+          "test-digital-freedoms-piidfiphwu-con02a",
+          "test-digital-freedoms-piidfiphwu-pro03a",
+          "test-economy-beghwbh-con03a",
+          "test-economy-beghwbh-pro01a",
+          "test-economy-bepiehbesa-pro04a",
+          "test-economy-bepighbdb-pro01a",
+          "test-economy-bepighbdb-pro02a",
+          "test-economy-bepighbdb-pro03a",
+          "test-economy-beplcpdffe-con01a",
+          "test-economy-beplcpdffe-con05a",
+          "test-economy-beplcpdffe-pro01a",
+          "test-economy-beplcpdffe-pro04a",
+          "test-economy-bhahwbsps-con03a",
+          "test-economy-bhahwbsps-pro02a",
+          "test-economy-egecegphw-con03a",
+          "test-economy-egppphbcb-pro03a",
+          "test-economy-epehwmrbals-pro01a",
+          "test-economy-epiasghbf-con04a",
+          "test-economy-epiasghbf-pro03a",
+          "test-economy-epsihbdns-con04a",
+          "test-economy-epsihbdns-pro02a",
+          "test-economy-eptpghdtre-con01a",
+          "test-economy-eptpghdtre-con02a",
+          "test-economy-eptpghdtre-pro02a",
+          "test-economy-eptpghdtre-pro03a",
+          "test-economy-thsptr-pro05a",
+          "test-education-egscphsrdt-con01a",
+          "test-education-egtuscpih-con05a",
+          "test-education-pshhghwpba0-con02a",
+          "test-education-pteuhwfphe-pro01a",
+          "test-education-tuhwastua-con01a",
+          "test-education-tuhwastua-pro02a",
+          "test-education-udfakusma-con01a",
+          "test-education-udfakusma-pro03a",
+          "test-education-ughbuesbf-pro04a",
+          "test-education-usuprmhbu-con02a",
+          "test-education-usuprmhbu-pro01a",
+          "test-environment-aiahwagit-con03a",
+          "test-environment-aiahwagit-con04a",
+          "test-environment-aiahwagit-pro03a",
+          "test-environment-aiahwagit-pro05a",
+          "test-environment-assgbatj-pro02a",
+          "test-environment-assgbatj-pro05a",
+          "test-free-speech-debate-fsaphgiap-con04a",
+          "test-free-speech-debate-ldhwbmclg-con01a",
+          "test-free-speech-debate-ldhwbmclg-pro02a",
+          "test-free-speech-debate-ldhwprhs-pro01a",
+          "test-free-speech-debate-ldhwprhs-pro02a",
+          "test-free-speech-debate-nshbbsbfb-con01a",
+          "test-free-speech-debate-nshbbsbfb-con02a",
+          "test-free-speech-debate-nshbbsbfb-pro01a",
+          "test-free-speech-debate-nshbcsbawc-con03a",
+          "test-free-speech-debate-radhbsshr-pro03a",
+          "test-health-dhghwapgd-con03a",
+          "test-health-dhghwapgd-pro03a",
+          "test-health-dhghwapgd-pro04a",
+          "test-health-dhghwapgd-pro05a",
+          "test-health-dhgsshbesbc-con02a",
+          "test-health-dhiacihwph-con01a",
+          "test-health-dhiacihwph-con03a",
+          "test-health-hdond-con01a",
+          "test-health-hdond-con04a",
+          "test-health-hgwhwbjfs-con02a",
+          "test-health-hgwhwbjfs-pro01a",
+          "test-health-hpehwadvoee-con02a",
+          "test-health-ppelfhwbpba-con03a",
+          "test-international-aahwstdrtfm-pro01a",
+          "test-international-aahwstdrtfm-pro03a",
+          "test-international-aegmeppghw-con04a",
+          "test-international-aghbfcpspr-pro04a",
+          "test-international-aghwrem-con02a",
+          "test-international-aghwrem-pro01a",
+          "test-international-aghwrem-pro04a",
+          "test-international-amehbuaisji-con02a",
+          "test-international-amehbuaisji-pro01a",
+          "test-international-apwhbaucmip-con01a",
+          "test-international-apwhbaucmip-pro03a",
+          "test-international-atiahblit-pro03a",
+          "test-international-bldimehbn-con02a",
+          "test-international-bldimehbn-pro03a",
+          "test-international-eghrhbeusli-con04a",
+          "test-international-ehbfe-pro05a",
+          "test-international-eiahwpamu-con01a",
+          "test-international-eiahwpamu-pro04a",
+          "test-international-emephsate-con01a",
+          "test-international-emephsate-con03a",
+          "test-international-epglghbni-con02a",
+          "test-international-epglghbni-pro02a",
+          "test-international-epglghbni-pro05a",
+          "test-international-epvhwhranet-con03a",
+          "test-international-ghbunhf-pro01a",
+          "test-international-ghbunhf-pro05a",
+          "test-international-gmehbisrip1b-con02a",
+          "test-international-gmehwasr-pro01a",
+          "test-international-gpdwhwcusa-con02a",
+          "test-international-gpdwhwcusa-con04a",
+          "test-international-gpdwhwcusa-pro01a",
+          "test-international-gpdwhwcusa-pro02a",
+          "test-international-gpsmhbsosb-con02a",
+          "test-international-gsciidffe-con02a",
+          "test-international-gsciidffe-pro02a",
+          "test-international-gsciidffe-pro03a",
+          "test-international-iiahwagit-con02a",
+          "test-international-ipecfiepg-con04a",
+          "test-international-ipecfiepg-pro02a",
+          "test-international-iwiaghbss-con01a",
+          "test-international-miasimyhw-con02a",
+          "test-international-miasimyhw-pro01a",
+          "test-international-miasimyhw-pro03a",
+          "test-international-segiahbarr-con02a",
+          "test-international-segiahbarr-pro01a",
+          "test-international-segiahbarr-pro02a",
+          "test-international-segiahbarr-pro04a",
+          "test-international-sepiahbaaw-pro03a",
+          "test-international-siacphbnt-con03a",
+          "test-international-siacphbnt-con04a",
+          "test-international-siacphbnt-pro05a",
+          "test-law-cpilhbishioe-con03a",
+          "test-law-cpilhbishioe-con04a",
+          "test-law-cpilhbishioe-pro04a",
+          "test-law-cplglghwbhwd-con01a",
+          "test-law-cplgpshwdp-con04a",
+          "test-law-cplgpshwdp-pro02a",
+          "test-law-cplgpshwdp-pro03a",
+          "test-law-cplgpshwdp-pro04a",
+          "test-law-cplgpshwdp-pro05a",
+          "test-law-cppshbcjsfm-con01a",
+          "test-law-hrilpgwhwr-con01a",
+          "test-law-hrilpgwhwr-pro01a",
+          "test-law-lghbacpsba-pro01a",
+          "test-law-lghbacpsba-pro05a",
+          "test-law-lghwpcctcc-pro03a",
+          "test-law-phwmfri-con02a",
+          "test-law-ralhrilglv-con01a",
+          "test-law-rmelhrilhbiw-con04a",
+          "test-law-rmelhrilhbiw-pro01a",
+          "test-law-sdfclhrppph-con01a",
+          "test-law-sdfclhrppph-con02a",
+          "test-law-sdfclhrppph-pro01a",
+          "test-law-sdfclhrppph-pro02a",
+          "test-law-sdiflhrdffe-con01a",
+          "test-law-sdiflhrdffe-con02a",
+          "test-law-sdiflhrdffe-pro03a",
+          "test-law-thgglcplgphw-pro02a",
+          "test-law-tlcplghwfne-pro01a",
+          "test-philosophy-apessghwba-con02a",
+          "test-philosophy-apessghwba-pro01a",
+          "test-philosophy-apessghwba-pro03a",
+          "test-philosophy-apessghwba-pro04a",
+          "test-philosophy-elkosmj-con01a",
+          "test-philosophy-elkosmj-pro03a",
+          "test-philosophy-eppphwlrtjs-con02a",
+          "test-philosophy-ippelhbcp-con04a",
+          "test-philosophy-ippelhbcp-pro02a",
+          "test-philosophy-npegiepp-con01a",
+          "test-philosophy-npppmhwup-con01a",
+          "test-philosophy-pphbclsbs-con01a",
+          "test-philosophy-pphbclsbs-con03a",
+          "test-philosophy-pphbclsbs-con04a",
+          "test-philosophy-pphbclsbs-pro03a",
+          "test-philosophy-pphbclsbs-pro05a",
+          "test-philosophy-pppgshbsd-con05a",
+          "test-philosophy-pppgshbsd-pro01a",
+          "test-politics-cdfsaphgiap-con03a",
+          "test-politics-cdfsaphgiap-pro01a",
+          "test-politics-cdfsaphgiap-pro02a",
+          "test-politics-cdmaggpdgdf-con03a",
+          "test-politics-cdmaggpdgdf-pro02a",
+          "test-politics-cpecfiepg-pro03a",
+          "test-politics-cpegiepgh-con02a",
+          "test-politics-cpegiepgh-pro01a",
+          "test-politics-cpegiepgh-pro04a",
+          "test-politics-dhwem-con03a",
+          "test-politics-dhwem-con04a",
+          "test-politics-dhwem-pro01a",
+          "test-politics-dhwem-pro04a",
+          "test-politics-eppghwgpi-con01a",
+          "test-politics-eppghwgpi-con05a",
+          "test-politics-eppghwgpi-pro03a",
+          "test-politics-eppghwlrba-pro02a",
+          "test-politics-epvhbfsmsaop-pro01a",
+          "test-politics-epvhbfsmsaop-pro03a",
+          "test-politics-ghbgussbsbt-pro03a",
+          "test-politics-glghssi-con02a",
+          "test-politics-glghssi-pro03a",
+          "test-politics-glgvhbqssc-pro02a",
+          "test-politics-grcrgshwbr-pro04a",
+          "test-politics-gvhwhnerse-con02a",
+          "test-politics-gvhwhnerse-pro01a",
+          "test-politics-lghwdecm-pro01a",
+          "test-politics-mtpghwaacb-con03a",
+          "test-politics-mtpghwaacb-pro02a",
+          "test-politics-mtpghwaacb-pro03a",
+          "test-politics-oapdhwinkp-con01a",
+          "test-politics-oepdlhfcefp-pro02a",
+          "test-politics-oepdlhfcefp-pro04a",
+          "test-politics-oepghbrnsl-con03a",
+          "test-politics-oeplhbuwhmi-con02a",
+          "test-politics-oglilpdwhsn-con02a",
+          "test-politics-pgsimhwoia-con03a",
+          "test-politics-ypppdghwid-con02a",
+          "test-politics-ypppdghwid-con03a",
+          "test-politics-ypppdghwid-pro04a",
+          "test-politics-ypppgvhwmv-con02a",
+          "test-politics-ypppgvhwmv-pro01a",
+          "test-religion-frghbbgi-con02a",
+          "test-religion-grcrgshwbr-con01a",
+          "test-religion-grcrgshwbr-con02a",
+          "test-religion-msgfhwbamec-con01a",
+          "test-religion-yercfrggms-pro02a",
+          "test-science-ciidfaihwc-pro01a",
+          "test-science-cpisydfphwj-con02a",
+          "test-science-cpisydfphwj-pro01a",
+          "test-science-cpisydfphwj-pro02a",
+          "test-science-eassgbatj-con04a",
+          "test-science-sghwbdgmo-pro02a",
+          "test-science-wsihwclscaaw-pro02a",
+          "test-society-cpisydfphwj-con03a",
+          "test-society-cpisydfphwj-pro01a",
+          "test-society-epiasghbf-pro02a",
+          "test-society-epsihbdns-con02a",
+          "test-society-epsihbdns-con03a",
+          "test-society-mmcpsgfhbf-con01a",
+          "test-society-simhbrasnba-con03a",
+          "test-society-tlhrilsfhwr-con01a",
+          "test-society-tlhrilsfhwr-pro03a",
+          "test-society-tsmihwurpp-con03a",
+          "test-sport-aastshsrqsar-pro02a",
+          "test-sport-otshwbe2uuyt-con01a",
+          "test-sport-otshwbe2uuyt-con02a",
+          "test-sport-tshbmlbscac-con02a",
+          "test-sport-tshbmlbscac-pro02a",
+          "test-sport-tshbmlbscac-pro03a"
+        ],
+        "scored_pairs": 10240,
+        "shortlist_source": "rrf2",
+        "vs_rrf2": {
+          "minilm": {
+            "ndcg10": {
+              "value": 0.4931086994481818,
+              "baseline": 0.5072812272508017,
+              "delta": -0.014172527802619874,
+              "ci": [
+                -0.04709703816515476,
+                0.02008415919319615
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.734375,
+              "baseline": 0.796875,
+              "delta": -0.0625,
+              "ci": [
+                -0.11328125,
+                -0.01171875
+              ]
+            }
+          },
+          "rrf3": {
+            "ndcg10": {
+              "value": 0.5381346101174269,
+              "baseline": 0.5072812272508017,
+              "delta": 0.030853382866625242,
+              "ci": [
+                0.006753155631066956,
+                0.05335494647762084
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.8046875,
+              "baseline": 0.796875,
+              "delta": 0.0078125,
+              "ci": [
+                -0.03125,
+                0.046875
+              ]
+            }
+          },
+          "learned_fusion": {
+            "ndcg10": {
+              "value": 0.5334788138392302,
+              "baseline": 0.5072812272508017,
+              "delta": 0.026197586588428516,
+              "ci": [
+                0.00567856374627597,
+                0.04656087223905757
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.80078125,
+              "baseline": 0.796875,
+              "delta": 0.00390625,
+              "ci": [
+                -0.0234375,
+                0.03125
+              ]
+            }
+          },
+          "ce10": {
+            "ndcg10": {
+              "value": 0.5240631097915326,
+              "baseline": 0.5072812272508017,
+              "delta": 0.016781882540730875,
+              "ci": [
+                -0.01787390613185719,
+                0.052431151669336394
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.796875,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "ce_rrf10": {
+            "ndcg10": {
+              "value": 0.5317398063192655,
+              "baseline": 0.5072812272508017,
+              "delta": 0.024458579068463757,
+              "ci": [
+                0.0049631888603626755,
+                0.045277277572354765
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.796875,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "label_oracle10": {
+            "ndcg10": {
+              "value": 0.796875,
+              "baseline": 0.5072812272508017,
+              "delta": 0.28959377274919823,
+              "ci": [
+                0.25567743413166305,
+                0.3231860835002051
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.796875,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "ce20": {
+            "ndcg10": {
+              "value": 0.5078610817939624,
+              "baseline": 0.5072812272508017,
+              "delta": 0.00057985454316066,
+              "ci": [
+                -0.04307395451931155,
+                0.044673559413606324
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.78515625,
+              "baseline": 0.796875,
+              "delta": -0.01171875,
+              "ci": [
+                -0.05859375,
+                0.03515625
+              ]
+            }
+          },
+          "ce_rrf20": {
+            "ndcg10": {
+              "value": 0.5510599382388739,
+              "baseline": 0.5072812272508017,
+              "delta": 0.04377871098807219,
+              "ci": [
+                0.017706273488670633,
+                0.07259118455560976
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.82421875,
+              "baseline": 0.796875,
+              "delta": 0.02734375,
+              "ci": [
+                -0.00390625,
+                0.0625
+              ]
+            }
+          },
+          "label_oracle20": {
+            "ndcg10": {
+              "value": 0.890625,
+              "baseline": 0.5072812272508017,
+              "delta": 0.3833437727491983,
+              "ci": [
+                0.342220313375304,
+                0.4203339753022421
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.890625,
+              "baseline": 0.796875,
+              "delta": 0.09375,
+              "ci": [
+                0.0625,
+                0.1328125
+              ]
+            }
+          },
+          "ce40": {
+            "ndcg10": {
+              "value": 0.4924871844594556,
+              "baseline": 0.5072812272508017,
+              "delta": -0.014794042791346154,
+              "ci": [
+                -0.0625472281997252,
+                0.0316435463464212
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.76171875,
+              "baseline": 0.796875,
+              "delta": -0.03515625,
+              "ci": [
+                -0.08984375,
+                0.01953125
+              ]
+            }
+          },
+          "ce_rrf40": {
+            "ndcg10": {
+              "value": 0.5510571019166426,
+              "baseline": 0.5072812272508017,
+              "delta": 0.043775874665840875,
+              "ci": [
+                0.01577789117043872,
+                0.0746733602239599
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.8203125,
+              "baseline": 0.796875,
+              "delta": 0.0234375,
+              "ci": [
+                -0.01171875,
+                0.05859375
+              ]
+            }
+          },
+          "label_oracle40": {
+            "ndcg10": {
+              "value": 0.94921875,
+              "baseline": 0.5072812272508017,
+              "delta": 0.4419375227491983,
+              "ci": [
+                0.3996967300632199,
+                0.48138982005690306
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.94921875,
+              "baseline": 0.796875,
+              "delta": 0.15234375,
+              "ci": [
+                0.109375,
+                0.19921875
+              ]
+            }
+          }
+        },
+        "vs_rrf3": {
+          "ce10": {
+            "ndcg10": {
+              "value": 0.5240631097915326,
+              "baseline": 0.5381346101174269,
+              "delta": -0.014071500325894375,
+              "ci": [
+                -0.050871738291305965,
+                0.026087615045389555
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.8046875,
+              "delta": -0.0078125,
+              "ci": [
+                -0.046875,
+                0.03125
+              ]
+            }
+          },
+          "ce_rrf10": {
+            "ndcg10": {
+              "value": 0.5317398063192655,
+              "baseline": 0.5381346101174269,
+              "delta": -0.006394803798161491,
+              "ci": [
+                -0.0315461651979613,
+                0.022246115006572233
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.8046875,
+              "delta": -0.0078125,
+              "ci": [
+                -0.046875,
+                0.03125
+              ]
+            }
+          },
+          "label_oracle10": {
+            "ndcg10": {
+              "value": 0.796875,
+              "baseline": 0.5381346101174269,
+              "delta": 0.25874038988257303,
+              "ci": [
+                0.21921843867871818,
+                0.2993894003307527
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.8046875,
+              "delta": -0.0078125,
+              "ci": [
+                -0.046875,
+                0.03125
+              ]
+            }
+          },
+          "ce20": {
+            "ndcg10": {
+              "value": 0.5078610817939624,
+              "baseline": 0.5381346101174269,
+              "delta": -0.030273528323464576,
+              "ci": [
+                -0.07143195164967626,
+                0.013888457899988443
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.78515625,
+              "baseline": 0.8046875,
+              "delta": -0.01953125,
+              "ci": [
+                -0.0703125,
+                0.02734375
+              ]
+            }
+          },
+          "ce_rrf20": {
+            "ndcg10": {
+              "value": 0.5510599382388739,
+              "baseline": 0.5381346101174269,
+              "delta": 0.012925328121446946,
+              "ci": [
+                -0.016331656675393352,
+                0.04426819273744183
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.82421875,
+              "baseline": 0.8046875,
+              "delta": 0.01953125,
+              "ci": [
+                -0.01953125,
+                0.05859375
+              ]
+            }
+          },
+          "label_oracle20": {
+            "ndcg10": {
+              "value": 0.890625,
+              "baseline": 0.5381346101174269,
+              "delta": 0.35249038988257303,
+              "ci": [
+                0.30881528114790335,
+                0.39129031225429445
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.890625,
+              "baseline": 0.8046875,
+              "delta": 0.0859375,
+              "ci": [
+                0.050683593750000006,
+                0.125
+              ]
+            }
+          },
+          "ce40": {
+            "ndcg10": {
+              "value": 0.4924871844594556,
+              "baseline": 0.5381346101174269,
+              "delta": -0.04564742565797139,
+              "ci": [
+                -0.09163795134270152,
+                -2.6474391576461243e-06
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.76171875,
+              "baseline": 0.8046875,
+              "delta": -0.04296875,
+              "ci": [
+                -0.09765625,
+                0.01171875
+              ]
+            }
+          },
+          "ce_rrf40": {
+            "ndcg10": {
+              "value": 0.5510571019166426,
+              "baseline": 0.5381346101174269,
+              "delta": 0.012922491799215634,
+              "ci": [
+                -0.01726741592400282,
+                0.0446487055678346
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.8203125,
+              "baseline": 0.8046875,
+              "delta": 0.015625,
+              "ci": [
+                -0.0234375,
+                0.0546875
+              ]
+            }
+          },
+          "label_oracle40": {
+            "ndcg10": {
+              "value": 0.94921875,
+              "baseline": 0.5381346101174269,
+              "delta": 0.4110841398825731,
+              "ci": [
+                0.36629591954718,
+                0.45253461667713696
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.94921875,
+              "baseline": 0.8046875,
+              "delta": 0.14453125,
+              "ci": [
+                0.1015625,
+                0.19140625
+              ]
+            }
+          },
+          "rrf2": {
+            "ndcg10": {
+              "value": 0.5072812272508017,
+              "baseline": 0.5381346101174269,
+              "delta": -0.030853382866625242,
+              "ci": [
+                -0.05335494647762086,
+                -0.006753155631066972
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.8046875,
+              "delta": -0.0078125,
+              "ci": [
+                -0.046875,
+                0.03125
+              ]
+            }
+          }
+        },
+        "vs_learned_fusion": {
+          "ce10": {
+            "ndcg10": {
+              "value": 0.5240631097915326,
+              "baseline": 0.5334788138392302,
+              "delta": -0.009415704047697648,
+              "ci": [
+                -0.045694698550154546,
+                0.028709589558228492
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.80078125,
+              "delta": -0.00390625,
+              "ci": [
+                -0.03125,
+                0.0234375
+              ]
+            }
+          },
+          "ce_rrf10": {
+            "ndcg10": {
+              "value": 0.5317398063192655,
+              "baseline": 0.5334788138392302,
+              "delta": -0.0017390075199647614,
+              "ci": [
+                -0.025894231281809742,
+                0.022661260289437102
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.80078125,
+              "delta": -0.00390625,
+              "ci": [
+                -0.03125,
+                0.0234375
+              ]
+            }
+          },
+          "label_oracle10": {
+            "ndcg10": {
+              "value": 0.796875,
+              "baseline": 0.5334788138392302,
+              "delta": 0.26339618616076976,
+              "ci": [
+                0.2262220267161101,
+                0.2996494997075282
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.796875,
+              "baseline": 0.80078125,
+              "delta": -0.00390625,
+              "ci": [
+                -0.03125,
+                0.0234375
+              ]
+            }
+          },
+          "ce20": {
+            "ndcg10": {
+              "value": 0.5078610817939624,
+              "baseline": 0.5334788138392302,
+              "delta": -0.02561773204526786,
+              "ci": [
+                -0.06764621181889446,
+                0.016492382966290308
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.78515625,
+              "baseline": 0.80078125,
+              "delta": -0.015625,
+              "ci": [
+                -0.0625,
+                0.03125
+              ]
+            }
+          },
+          "ce_rrf20": {
+            "ndcg10": {
+              "value": 0.5510599382388739,
+              "baseline": 0.5334788138392302,
+              "delta": 0.01758112439964368,
+              "ci": [
+                -0.010550391546181048,
+                0.04637913325257448
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.82421875,
+              "baseline": 0.80078125,
+              "delta": 0.0234375,
+              "ci": [
+                -0.01171875,
+                0.05859375
+              ]
+            }
+          },
+          "label_oracle20": {
+            "ndcg10": {
+              "value": 0.890625,
+              "baseline": 0.5334788138392302,
+              "delta": 0.35714618616076976,
+              "ci": [
+                0.3152251622581356,
+                0.39457422555169247
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.890625,
+              "baseline": 0.80078125,
+              "delta": 0.08984375,
+              "ci": [
+                0.0546875,
+                0.12890625
+              ]
+            }
+          },
+          "ce40": {
+            "ndcg10": {
+              "value": 0.4924871844594556,
+              "baseline": 0.5334788138392302,
+              "delta": -0.04099162937977468,
+              "ci": [
+                -0.08724099113689293,
+                0.004890429491118916
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.76171875,
+              "baseline": 0.80078125,
+              "delta": -0.0390625,
+              "ci": [
+                -0.09375,
+                0.015625
+              ]
+            }
+          },
+          "ce_rrf40": {
+            "ndcg10": {
+              "value": 0.5510571019166426,
+              "baseline": 0.5334788138392302,
+              "delta": 0.017578288077412362,
+              "ci": [
+                -0.011026494684179025,
+                0.04943517893285837
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.8203125,
+              "baseline": 0.80078125,
+              "delta": 0.01953125,
+              "ci": [
+                -0.015625,
+                0.0546875
+              ]
+            }
+          },
+          "label_oracle40": {
+            "ndcg10": {
+              "value": 0.94921875,
+              "baseline": 0.5334788138392302,
+              "delta": 0.41573993616076976,
+              "ci": [
+                0.3719314309315625,
+                0.4578552776328005
+              ]
+            },
+            "recall500": {
+              "value": 0.9765625,
+              "baseline": 0.9765625,
+              "delta": 0.0,
+              "ci": [
+                0.0,
+                0.0
+              ]
+            },
+            "hit10": {
+              "value": 0.94921875,
+              "baseline": 0.80078125,
+              "delta": 0.1484375,
+              "ci": [
+                0.10546875,
+                0.1953125
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
