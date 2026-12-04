@@ -1,0 +1,231 @@
+{
+  "side": "query",
+  "base": {
+    "shopping": {
+      "queries": 32,
+      "correct_minus_wrong": 3.551713466644287,
+      "right_above_wrong": 1.0,
+      "right_score_shift": 0.0,
+      "wrong_score_shift": 0.0
+    },
+    "support": {
+      "queries": 32,
+      "correct_minus_wrong": 2.8583860397338867,
+      "right_above_wrong": 1.0,
+      "right_score_shift": 0.0,
+      "wrong_score_shift": 0.0
+    }
+  },
+  "layers": {
+    "0": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": -3.441345691680908,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -3.4197278022766113,
+          "wrong_score_shift": 3.573331594467163
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": -2.8084309101104736,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -2.784400701522827,
+          "wrong_score_shift": 2.8824164867401123
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.575024127960205,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.02043399214744568,
+          "wrong_score_shift": -0.0028764940798282623
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.878262996673584,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.02495133876800537,
+          "wrong_score_shift": 0.005074396729469299
+        }
+      }
+    },
+    "1": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": -1.5791094303131104,
+          "right_above_wrong": 0.03125,
+          "right_score_shift": -2.1427979469299316,
+          "wrong_score_shift": 2.9880247116088867
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": -1.4168452024459839,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -1.7146859169006348,
+          "wrong_score_shift": 2.5605456829071045
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.566944122314453,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.026012122631072998,
+          "wrong_score_shift": 0.010781727731227875
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.860713243484497,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.025690540671348572,
+          "wrong_score_shift": 0.02336367964744568
+        }
+      }
+    },
+    "2": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": -0.730725884437561,
+          "right_above_wrong": 0.3125,
+          "right_score_shift": -2.0716848373413086,
+          "wrong_score_shift": 2.21075439453125
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": -0.8750163316726685,
+          "right_above_wrong": 0.03125,
+          "right_score_shift": -1.7791708707809448,
+          "wrong_score_shift": 1.9542317390441895
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.5307295322418213,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.003765091300010681,
+          "wrong_score_shift": 0.024749089032411575
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.8282339572906494,
+          "right_above_wrong": 1.0,
+          "right_score_shift": -0.014149755239486694,
+          "wrong_score_shift": 0.016002565622329712
+        }
+      }
+    },
+    "3": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": -1.3192517757415771,
+          "right_above_wrong": 0.03125,
+          "right_score_shift": -2.326411247253418,
+          "wrong_score_shift": 2.544553756713867
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": -1.0447041988372803,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -1.8256683349609375,
+          "wrong_score_shift": 2.0774221420288086
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.4396886825561523,
+          "right_above_wrong": 1.0,
+          "right_score_shift": -0.05131928622722626,
+          "wrong_score_shift": 0.06070559844374657
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.749086618423462,
+          "right_above_wrong": 1.0,
+          "right_score_shift": -0.06842097640037537,
+          "wrong_score_shift": 0.04087882116436958
+        }
+      }
+    },
+    "4": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": -1.7186925411224365,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -2.6545965671539307,
+          "wrong_score_shift": 2.615809917449951
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": -0.9705806374549866,
+          "right_above_wrong": 0.0,
+          "right_score_shift": -1.9153389930725098,
+          "wrong_score_shift": 1.9136278629302979
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.1758294105529785,
+          "right_above_wrong": 1.0,
+          "right_score_shift": -0.17541171610355377,
+          "wrong_score_shift": 0.2004726529121399
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.648181438446045,
+          "right_above_wrong": 1.0,
+          "right_score_shift": -0.16627220809459686,
+          "wrong_score_shift": 0.043932683765888214
+        }
+      }
+    },
+    "5": {
+      "self_patch_max_abs": 0.0,
+      "variant_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.551713466644287,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.0,
+          "wrong_score_shift": 0.0
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.8583860397338867,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.0,
+          "wrong_score_shift": 0.0
+        }
+      },
+      "unchanged_token_swap": {
+        "shopping": {
+          "queries": 32,
+          "correct_minus_wrong": 3.551713466644287,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.0,
+          "wrong_score_shift": 0.0
+        },
+        "support": {
+          "queries": 32,
+          "correct_minus_wrong": 2.8583860397338867,
+          "right_above_wrong": 1.0,
+          "right_score_shift": 0.0,
+          "wrong_score_shift": 0.0
+        }
+      }
+    }
+  }
+}

@@ -21,3 +21,38 @@ python experiments/activation_ablation/patch.py --cache cache
 ```
 
 Layers are zero-indexed. No protected or employer data, real ESCI rows, model weights, or activation caches are checked into the repo. The visible examples are authored counterfactuals. Next: compare equal-size attention-head/FFN masks with static-norm and matched-random controls; replay effects on fresh queries and distinguish broad score degradation from changes specifically to complements and wrong variants.
+
+## Localizing the variant signal to specific tokens
+
+We also swapped **one contextual token vector**, rather than the whole CLS readout. Each synthetic pair differs in one number in the item, or one number in the query with the item fixed. The unchanged-token swap is a same-shape contextual control. All six layers were tested; swapping a token into itself reproduces the original logits.
+
+| Patch after layer | Item token: correct-above-wrong, shopping / support | Query token: correct-above-wrong, shopping / support |
+|---|---:|---:|
+| No patch | 32/32 / 32/32 | 32/32 / 32/32 |
+| 0 | 0/32 / 0/32 | 0/32 / 0/32 |
+| 1 | 0/32 / 0/32 | 1/32 / 0/32 |
+| 2 | 25/32 / 32/32 | 10/32 / 1/32 |
+| 3 | 32/32 / 32/32 | 1/32 / 0/32 |
+| 4 | 32/32 / 32/32 | 0/32 / 0/32 |
+| 5 | 32/32 / 32/32 | 32/32 / 32/32 |
+
+This asymmetry is consistent with the item-side identifier's information being distributed into other token states earlier on these templates, while the query-side identifier remains causally actionable into the final block. A patch may alter a contextual feature with more than just the number's identity. The experiment does **not** establish a universal query/item circuit. [Item patch](token-patch.json), [query patch](query-token-patch.json).
+
+### Natural contrasts
+
+Search the **next 1,000 ESCI queries**, not authored prompts, for two judged titles that differ in a single item token under the model tokenizer. Use at most one pair per query and contrast stratum. This found just 11 Exact-vs-Complement/Irrelevant contrasts, 5 if restricted to numeric-token changes. For the 11 any-token cases, swapping the changed token after layer 0 moved the average Exact-minus-bad gap from **+0.86 to −0.86 logits**, while an adjacent unchanged-token swap left it at **+0.82**. The paired nominal interval on the −1.72 change was −3.19 to −0.32. In the five numeric-only cases the layer-0 direction was similar but the interval crossed zero. The novelty is a causal replication beyond templates on a tiny matched slice, not a population estimate over all queries or evidence of a dedicated neuron. [All aligned tokens](natural-any-token.json), [numeric only](natural-token.json).
+
+### Finer physical masks and larger block replay
+
+Using fit activations in 32 ESCI queries (9 with acceptable/complement contrast), the final block's two highest-contrast attention heads were **7 and 1**, also top by raw activation. Zero their outgoing projection rows, keeping the float equivalent of all other weights and the dynamic activation quantizer unchanged. They reduce synthetic variant separation **3.62 → 2.48 logits**; two equal-row norm-band controls **increase** it to 3.97 and 4.16 in this pilot. On the 32-query natural slice the corresponding ranking change was **+0.20 points** (−1.32 to +1.72), so the visible synthetic effect is not established as a broad quality effect. Masking the top 64 contrast FFN units gave a small nominal positive ranking delta, **+0.39** points (+0.03 to +1.05), among multiple exploratory masks. [Subspace results](subspace.json). No safe-pruning claim follows.
+
+The intact and bypassed models were also replayed on **96 disjoint ESCI test queries**. Removing the last attention residual or whole last block changed nDCG@10 by **+0.75** (−0.56 to +2.22) and **+0.95** (−0.42 to +2.47) points, respectively. These intervals still cross zero and do not counter the effect on variant margins. [96-query structural replay](structure-fresh.json).
+
+```sh
+python experiments/activation_ablation/token_patch.py --cache cache
+python experiments/activation_ablation/token_patch.py --cache cache --side query --out experiments/activation_ablation/query-token-patch.json
+python experiments/activation_ablation/natural_token.py --cache cache
+python experiments/activation_ablation/natural_token.py --cache cache --token-mode single --out experiments/activation_ablation/natural-any-token.json
+python experiments/activation_ablation/subspace.py --cache cache
+python experiments/activation_ablation/run.py --cache cache --mode structure --offset 650 --structure-queries 96 --out experiments/activation_ablation/structure-fresh.json
+```

@@ -63,7 +63,7 @@ def add_traces(m,layers):
         m.graph.output.append(helper.make_tensor_value_info(out,TensorProto.FLOAT,[None,384]))
 
 
-def graph_run(m,tkpath,pairs,threads,traces=(),patch=None):
+def graph_run(m,tkpath,pairs,threads,traces=(),patch=None,token_positions=None,token_donor=None):
     import onnx
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -76,13 +76,18 @@ def graph_run(m,tkpath,pairs,threads,traces=(),patch=None):
     tk=Tokenizer.from_file(str(tkpath));tk.enable_truncation(max_length=TOKENS,strategy="longest_first")
     tk.enable_padding(pad_id=tk.token_to_id("[PAD]"),pad_token="[PAD]")
     z=np.empty(len(pairs),np.float32)
-    h={i:np.empty((len(pairs),384),np.float32) for i in traces}
+    width={p.name:int(p.shape[-1]) for p in runtime.get_outputs() if p.name!="logits"}
+    h={i:np.empty((len(pairs),width[f"ablation_trace_{i}"]),np.float32) for i in traces}
     for chunk in batches(pairs):
         for at in range(0,len(chunk),BATCH):
             ix=chunk[at:at+BATCH]
             enc=tk.encode_batch([pairs[j] for j in ix])
             data={k:np.array([getattr(e,v) for e in enc],np.int64)
                   for k,v in (("input_ids","ids"),("attention_mask","attention_mask"),("token_type_ids","type_ids"))}
+            if token_positions is not None:
+                data["ablation_token_indices"]=np.column_stack([np.arange(len(ix)),token_positions[ix]]).astype(np.int64)
+            if token_donor is not None:
+                data["ablation_token_donor"]=token_donor[ix]
             if patch is not None:
                 data["ablation_patch"]=patch[ix,None,:]
             out=runtime.run(names,{p.name:data[p.name] for p in runtime.get_inputs()})
