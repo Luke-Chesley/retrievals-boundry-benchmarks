@@ -67,3 +67,9 @@ The [listwise](esci-e5-8-protected.json) and [pairwise](esci-e5-8-pairwise.json)
 PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --model bge --bits 6 --partial-guard .5 --objective pairwise --sparse-support 16 64 --out experiments/quantized_weight_edit/wands-bge-6-sparse.json
 PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --dataset esci --model e5 --bits 8 --partial-guard .5 --objective pairwise --out experiments/quantized_weight_edit/esci-e5-8-pairwise.json
 ```
+
+**Larger ESCI follow-up.** Expanding the catalog to **17,324 products** and using a new 256-query test slice gave 54 useful training shortlists from 512 fit queries, with valid cross-boundary pairs on 50 (versus 13 useful fit lists in the smaller run). I fit the guarded pairwise objective with 16- and 64-coordinate supports and selected from 96 validation queries. Neither the float-training nor the rounding-aware arm beat the unedited model under the validation rule. The larger sample reduces the specific “too few fit pairs” concern but does not support a shared sparse patch under these settings. [Expanded ESCI results](esci-e5-8-sparse-expanded.json).
+
+```sh
+PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --dataset esci --esci-fit 512 --esci-val 96 --esci-test 256 --esci-offset 6750 --model e5 --bits 8 --partial-guard .5 --objective pairwise --sparse-support 16 64 --out experiments/quantized_weight_edit/esci-e5-8-sparse-expanded.json
+```

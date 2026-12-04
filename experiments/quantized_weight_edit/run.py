@@ -140,7 +140,7 @@ def fit_catalog(o, cfg):
 
 
 def esci_catalog(o, cfg):
-    parts, docs, _ = sample(o.cache, 192, 64, 192, test_offset=6000)
+    parts, docs, _ = sample(o.cache, o.esci_fit, o.esci_val, o.esci_test, test_offset=o.esci_offset)
     q, truth = [], []
     groups = {}
     for name in ("fit", "val", "test"):
@@ -191,6 +191,8 @@ def run(o):
            "float_and_quant_fit": {}, "baseline_metrics": test_base.mean(0).tolist()}
     if groups is not None:
         out["dataset"] = "sampled ESCI"
+        if (o.esci_fit, o.esci_val, o.esci_test, o.esci_offset) != (192, 64, 192, 6000):
+            out["requested_esci_split"] = {"fit": o.esci_fit, "val": o.esci_val, "test": o.esci_test, "test_offset": o.esci_offset}
         out["catalog_size"] = len(docs)
         out["metrics"][1] = "Substitute recall@500"
         out["graded_ndcg_gains"] = {"Exact": 3, "Substitute": 1, "Complement": 0, "Irrelevant": 0}
@@ -264,6 +266,10 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=Path("cache"))
     p.add_argument("--model", choices=["bge", "e5"], required=True)
     p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
+    p.add_argument("--esci-fit", type=int, default=192)
+    p.add_argument("--esci-val", type=int, default=64)
+    p.add_argument("--esci-test", type=int, default=192)
+    p.add_argument("--esci-offset", type=int, default=6000)
     p.add_argument("--bits", type=int, choices=[6, 8, 10], required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--threads", type=int, default=2)
