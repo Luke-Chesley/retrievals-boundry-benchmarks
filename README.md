@@ -118,3 +118,18 @@ checkpoints after those experiments have regenerated their local ONNX
 files: `python ranker_diagnose.py --cache cache`. The optional
 `python prepare_fiqa_cache.py --cache cache` command prepares the same
 full FiQA document indexes in resumable chunks.
+
+### Ranker expansion
+
+See the [expanded benchmark log](results/ranker_expansion/PROGRESS.md).
+These commands add an untouched ArguAna test and compare fixed, learned, and
+cross-encoder reranking while keeping the candidate set at 500.
+
+```bash
+pip install -r requirements-weight-edit.txt
+export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
+python prepare_fiqa_cache.py --dataset arguana --chunk 1024 --cache cache
+python ranker_expansion.py --cache cache --datasets arguana
+python ranker_adaptive.py --cache cache --fresh arguana
+python ranker_expansion.py --cache cache --datasets scifact nfcorpus arguana --models e5 --cross
+```
