@@ -1,0 +1,74 @@
+{
+  "nfcorpus": {
+    "weight-edit-e5-selected.onnx": {
+      "added": 44870,
+      "added_positive": 639,
+      "added_positive_served": 0,
+      "removed": 44870,
+      "removed_positive": 486,
+      "removed_positive_previously_served": 3,
+      "queries_changed_set": 323,
+      "queries_changed_served": 102,
+      "queries_with_positive_addition": 159,
+      "queries_new_positive_served": 0,
+      "queries": 323,
+      "ndcg_up": 5,
+      "ndcg_down": 11,
+      "ndcg_same": 307,
+      "ndcg_delta": -0.00017490249319053914
+    },
+    "lab-e5-distill-0.onnx": {
+      "added": 39910,
+      "added_positive": 551,
+      "added_positive_served": 1,
+      "removed": 39910,
+      "removed_positive": 451,
+      "removed_positive_previously_served": 1,
+      "queries_changed_set": 323,
+      "queries_changed_served": 90,
+      "queries_with_positive_addition": 155,
+      "queries_new_positive_served": 1,
+      "queries": 323,
+      "ndcg_up": 6,
+      "ndcg_down": 8,
+      "ndcg_same": 309,
+      "ndcg_delta": 0.0007945980931997171
+    }
+  },
+  "scifact": {
+    "weight-edit-e5-selected.onnx": {
+      "added": 38568,
+      "added_positive": 5,
+      "added_positive_served": 1,
+      "removed": 38568,
+      "removed_positive": 3,
+      "removed_positive_previously_served": 1,
+      "queries_changed_set": 300,
+      "queries_changed_served": 71,
+      "queries_with_positive_addition": 5,
+      "queries_new_positive_served": 1,
+      "queries": 300,
+      "ndcg_up": 4,
+      "ndcg_down": 5,
+      "ndcg_same": 291,
+      "ndcg_delta": -0.0010003785522860376
+    },
+    "lab-e5-distill-0.onnx": {
+      "added": 35993,
+      "added_positive": 4,
+      "added_positive_served": 0,
+      "removed": 35993,
+      "removed_positive": 1,
+      "removed_positive_previously_served": 1,
+      "queries_changed_set": 300,
+      "queries_changed_served": 67,
+      "queries_with_positive_addition": 4,
+      "queries_new_positive_served": 0,
+      "queries": 300,
+      "ndcg_up": 5,
+      "ndcg_down": 3,
+      "ndcg_same": 292,
+      "ndcg_delta": -0.0013828988125666143
+    }
+  }
+}
