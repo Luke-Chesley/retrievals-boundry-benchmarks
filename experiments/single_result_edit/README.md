@@ -1,6 +1,6 @@
 # Edit one wrong retrieval result with one weight
 
-[Compact evidence table](STATUS.md) · [Reproduction commands below](#first-outcome-the-target-moves-the-global-edit-is-not-local).
+[Compact evidence table](STATUS.md) · [One-weight int8 locality result](#one-weight-exception-in-a-discrete-scorer).
 
 **Question:** Can one existing parameter move one known missed relevant item into the first-stage top 500 while leaving other behavior unchanged?
 
@@ -152,3 +152,33 @@ python experiments/single_result_edit/report.py
 ```
 
 When the two stricter patches were applied to **256 external ESCI queries** against the same WANDS index, neither preserved candidate membership: the 96-guard solution changed **60/256** sets; the almost-perfect 479-query closed-cohort solution changed **41/256**. This is a rank-stability probe on new strings, not cross-catalog relevance evaluation. None were used in the constraint solve. [Out-of-cohort rank drift](guard-transfer.json), `python experiments/single_result_edit/guard_transfer.py --cache cache`.
+
+## Serving precision and batch context are part of the experiment
+
+**Index precision.** In exhaustive row-wise int8 cosine replay, the float near-miss at rank 504 already lands at rank 469–475 before editing. For the harder rank-700 case, the exact-float repair to 500 fails under either tested int8 mode (**502**); the stronger edit targeting exact-float rank 490 survives (**497**), with the previously measured increase in collateral changes. Rank-555 results are in between. Calibrate against the actual index and require a margin; do not treat this quantization test as a measured ANN recall benchmark. [Near](quantized-index.json), [mid](quantized-index-mid.json), [deep](quantized-index-hard.json).
+
+**Dynamic MiniLM batches.** The 40-byte head patch’s original +0.003 margin did not hold. On the same two labeled pairs alone and ten new mixed batches it was positive just **1/11** times; that context had already been positive without the edit. Even when padding was fixed at 96 tokens, simply changing co-batch examples materially changed the score gap, and none of those eight edited contexts flipped. Changing only padding for the two same pairs also moved the margin. This is about the pinned dynamically quantized inference graph, not all cross-encoder serving. [Batch replays](batch-stability.json), [padding and composition controls](batch-controls.json).
+
+**Fit across batches.** An integer program fit a buffered ordering on nine design contexts. With the same fixed ranking head, the 8/32/64-coordinate supports were infeasible. The physically selected fit used **113 actual classifier weights**, and the acceptable pair ranked above the complement in **9/13** unseen batch contexts, versus **5/13** unedited. It still failed four contexts and changed all 8,309 held-out pair scores and the top-ten order in **179/400** other judged query lists. More robust than the fragile one-batch patch is not the same as local or production-safe. [Batch-robust fit](robust-batches.json).
+
+```sh
+python experiments/single_result_edit/quantized_index.py --cache cache
+python experiments/single_result_edit/quantized_index.py --cache cache --lo 555 --hi 590 --cuts 500 490 --out experiments/single_result_edit/quantized-index-mid.json
+python experiments/single_result_edit/quantized_index.py --cache cache --lo 700 --hi 850 --cuts 500 490 --out experiments/single_result_edit/quantized-index-hard.json
+python experiments/single_result_edit/batch_stability.py --cache cache
+python experiments/single_result_edit/batch_controls.py --cache cache
+python experiments/single_result_edit/robust_batches.py --cache cache
+```
+
+## One-weight exception in a discrete scorer
+
+**Yes in one carefully scoped case, for other queries.** An actual edit of **+0.00004916** to one final E5 bias moved a missed Exact item from **503 to 499** in the int8 query-and-item cosine replay. **All 479 other query code vectors, all 20,594,126 other-query scores, and all 479 other rankings were bit-for-bit identical.** This was **one of six** eligible near-cutoff targets in the conservative search. It did **not** isolate the score of just the target product: 42,956 other product scores for the *target query* changed. [Physical int8 result](quantized-plateau.json).
+
+Rounding into int8 bins is discontinuous. The small shared edit pushed the target query through a bin boundary in one dimension, while each other query stayed in its original bins on this closed cohort. That is why it does not contradict the real-valued dot-product span argument above. It is **not** a guarantee for future queries, another index, or a continuous cosine scorer. The target stayed at rank **513** in the float32 scorer after this exact edit. Scaling the edit down by 5% failed to admit it even in int8; increasing it by 5% still worked in physical replay, while a +25% symbolic perturbation changed two other query code vectors. [Perturbation window](plateau-window.json). To investigate a deployed quantized system, test on its actual encoding and held-out traffic rather than treating the closed-cohort result as a safety guarantee.
+
+```sh
+python experiments/single_result_edit/quantized_plateau.py --cache cache
+python experiments/single_result_edit/plateau_window.py --cache cache
+```
+
+The exact same int8 edit, replayed against the same index on **500 independently sampled ESCI query strings** absent from the WANDS cohort, preserved **498/500** score rows bit-for-bit. It changed top-500 membership for **one** external query and top-ten order for **two**. So the finite-cohort success is genuine and also does not generalize perfectly. [500-query transfer](plateau-transfer.json), `python experiments/single_result_edit/plateau_transfer.py --cache cache`.
