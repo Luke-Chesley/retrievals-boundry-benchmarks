@@ -51,3 +51,15 @@ python experiments/single_result_edit/protected.py --cache cache --strict --lo 5
 python experiments/single_result_edit/protected.py --cache cache --strict --lo 501 --hi 520 --guard 96 --out experiments/single_result_edit/protected-strict-96.json
 python experiments/single_result_edit/span_audit.py --cache cache
 ```
+
+## If the serving system allows a local index repair
+
+For those same three missed Exact items, changing **one pre-normalization feature of the target product vector** and recomputing its cosine norm put each at rank 500 while preserving top-500 **membership** on all 352 other queries. This is an item-index edit, not a shared model parameter edit. Only that product’s score column changes: the changed item scored differently on 352 other queries in these tests, and the rank-555 and rank-700 treatments changed top-500 **order** on one and two other queries, respectively. An item-specific bias likewise preserved membership in this sample. There is no general guarantee for a product near many queries’ cutoffs.
+
+The exact query–item overlay left every other score and every other query’s ranking unchanged in the full replay. If the actual requirement is to fix one confirmed mistake with literal locality, that is the practical choice. The model edits are the useful scientific probe. Optional guard-orthogonal inner-product corrections preserved the target-item score on their designated guard queries to numerical precision, but required a dense correction vector and still changed other scores for the same item. [Rank-504](item-edit.json), [rank-555](item-edit-mid.json), [rank-700](item-edit-hard.json).
+
+```sh
+python experiments/single_result_edit/item_edit.py --cache cache
+python experiments/single_result_edit/item_edit.py --cache cache --lo 555 --hi 590 --out experiments/single_result_edit/item-edit-mid.json
+python experiments/single_result_edit/item_edit.py --cache cache --lo 700 --hi 850 --out experiments/single_result_edit/item-edit-hard.json
+```

@@ -158,7 +158,7 @@ def run(o):
             "guard_queries":len(guard),"mutable_parameters_per_edit":1,
             "score_equality_tolerance":1e-7,"target_trials":[]}
     used=set()
-    for low,high in ((501,520),(555,590),(700,850)):
+    for low,high in [band for band in ((501,520),(555,590),(700,850)) for _ in range(o.targets_per_band)]:
         target=make_target(reference,d,targetpool,R,low,high,used)
         if not target:
             result["target_trials"].append({"rank_band":[low,high],"status":"no eligible judged Exact miss"})
@@ -239,6 +239,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/results.json"))
+    p.add_argument("--targets-per-band",type=int,default=1)
     p.add_argument("--kind",choices=("beta","gamma"),default="beta")
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--max-edit",type=float,default=.8)

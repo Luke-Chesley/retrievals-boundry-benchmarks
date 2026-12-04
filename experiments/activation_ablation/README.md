@@ -98,3 +98,31 @@ python experiments/activation_ablation/wands_color_edges.py --cache cache
 python experiments/activation_ablation/catalog_color.py --cache cache
 python experiments/activation_ablation/dense_geometry.py --cache cache --channels 16 --out experiments/activation_ablation/e5-geometry-16.json
 ```
+
+## Does strengthening a discovered pathway help?
+
+The fixed edge-gain policies were tested on **91** natural single-number-query test lists. The selector kept **frozen** MiniLM. A +1 boost in the selected heads increased synthetic shopping margin by **0.47 logits**, but still admitted **100%** of judged complements on this natural slice, increased Irrelevant admission by 0.32 points, and did not fix below-floor Substitute retention. On **53 further numeric test queries**, the pairwise-trained two-head edge edit also selected **frozen**. Training could learn different gain signs (one low-regularization fit chose +1.43 and −0.57), but the held-out outcome did not justify enabling them. Whole-head scaling on 80 test queries selected attenuation in the matched control heads, not amplification in the localized heads; nDCG@10 changed only **+0.03 points**, complement admission was unchanged, and both positive retention rates fell slightly. The specific pathway is causally involved, but it is not an improvement knob by itself. [Fixed edges](edge-gain.json), [fit-only pairwise edges](fit-edge-gain.json), [whole-head gain](head-gain.json).
+
+To distinguish number matching from negation, the authored polarity test counterbalances “with” and “without” for the same product and feature. In the harder paraphrased exclusion cases, the intact model got just **3/9** correct. Boosting the feature token in the two selected heads **reduced** the margin further by **0.26 logits**, even though boosting it helped affirmative queries. This cautions against a general attention boost without an intent check. [Negation controls](negation.json).
+
+Separately zeroing selected heads’ last-block **query**, **key**, or **value** projection columns and bias entries reduces synthetic margins, and outputs are distinct from the norm-matched head controls. As expected, Q versus K removal gives nearly the same effect here because either makes the affected heads’ token similarities nearly uniform. [Physical Q/K/V masks](qkv-ablation.json), [single-head interaction and raw attention](head-interaction.json), [six-layer attention traces](head-trace.json).
+
+## Can alignment or reindexing rescue a pruned dense encoder?
+
+The apparent gain for dropping the final E5 FFN on the query path **reversed after a full catalog reindex**. Query-only gave **+0.54 Exact / −0.28 Partial recall points**, versus **−0.32 Exact / −1.30 Partial** when the same removal was applied to both query and item encoders. The full-index intervention changes the deployment recommendation: do not prune this FFN based on the query-only result. [Paired physical reindex](e5-reindex-ffn.json).
+
+As an alternative with the item index frozen, fit a label-free mapping from last-block-bypassed E5 query vectors back to the intact geometry. A ridge map on 900 public ESCI fit queries plus 78 unlabeled WANDS fit queries recovered most of the Exact deficit: **−12.58 → −2.16 points** on the unchanged 352-query test; Partial remained **−4.72 points**. No shortened candidate met the validation Partial-loss guard of 1 point, so none was chosen as production-ready. These are relevance/candidate results, not latency measurements. [Fit and validation audit](e5-early-exit-alignment.json).
+
+```sh
+python experiments/activation_ablation/edge_gain.py --cache cache
+python experiments/activation_ablation/fit_edge_gain.py --cache cache
+python experiments/activation_ablation/head_gain.py --cache cache --compact
+python experiments/activation_ablation/negation_probe.py --cache cache
+python experiments/activation_ablation/qkv_ablation.py --cache cache
+python experiments/activation_ablation/head_interaction.py --cache cache
+python experiments/activation_ablation/head_trace.py --cache cache
+python experiments/activation_ablation/encoder_reindex.py --cache cache
+python experiments/activation_ablation/align_early_exit.py --cache cache
+```
+
+Dropping the **whole final E5 block** from both encoders after reindexing mitigated but did not remove the loss. The joint edit moves judged Exact recall by **−5.84 points**, compared with **−12.58** for query-only and **−16.65** for item-only. Partial recall drops **12.80 points**, and judgment coverage also falls. This separates genuine loss of ranking signal from query/index mismatch; it is not sufficient to edit both towers consistently. [Matched full reindex](e5-reindex-block.json), `python experiments/activation_ablation/encoder_reindex.py --cache cache --kind block --out experiments/activation_ablation/e5-reindex-block.json`.
