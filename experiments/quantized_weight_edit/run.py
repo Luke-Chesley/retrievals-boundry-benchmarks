@@ -1,0 +1,226 @@
+"""Fit quantization-aware LayerNorm edits on retail semantic judgments."""
+import argparse
+import hashlib
+import json
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from scipy.special import logsumexp
+
+from benchmark import encode
+from semantic_relevance import sample
+from wands_transfer import data, held_out, normalized_query, wands_embeddings
+from weight_edit import forward_raw, materialize, model_info
+
+# Keep the score and quantizer helpers inline: this is a different experiment
+# from per-result guard search and can be run independently.
+
+def unit(x):
+    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-9)
+
+
+def round_rows(x, levels):
+    if levels is None:
+        return x
+    scale = np.maximum(np.max(np.abs(x), axis=1, keepdims=True), 1e-9) / levels
+    return np.rint(x / scale) * scale
+
+
+def score_ranks(raw, docs, levels, k):
+    return np.argsort(-(unit(round_rows(raw, levels)) @ docs.T), axis=1, kind="stable")[:, :k]
+
+
+def pack(raw, docs, truth, fit, levels):
+    order = score_ranks(raw[fit], docs, levels, 2000)
+    selected, positives, mask, examples, protected, boundary = [], [], [], [], [], []
+    for i, r in zip(fit, order):
+        y = np.array([truth[i].get(j, -1) for j in r], dtype=np.int8)
+        miss = r[500:][y[500:] == 3][:12]
+        inside = r[:500][y[:500] == 3][:10]
+        weak = r[250:650][(y[250:650] >= 0) & (y[250:650] < 3)][:24]
+        if not len(miss) or not len(weak):
+            continue
+        ids = np.r_[miss, inside, weak]
+        n = len(ids)
+        # Partial remains positive evidence; unjudged documents never enter the loss.
+        label = np.r_[np.full(len(miss), 2.), np.ones(len(inside)),
+                      [0.25 if truth[i][j] == 2 else 0. for j in weak]]
+        selected.append(docs[np.r_[ids, np.repeat(ids[-1], 46 - n)]])
+        positives.append(np.pad(label / label.sum(), (0, 46 - n)))
+        mask.append(np.arange(46) < n)
+        keep = set(r[:500])
+        protected.append(np.pad(np.array([k in keep and truth[i][k] == 2 for k in ids]), (0, 46 - n)))
+        boundary.append(docs[r[499]])
+        examples.append(i)
+    if not examples:
+        raise RuntimeError("No training list supplies missed Exact and judged weaker items")
+    return np.array(examples), np.stack(selected), np.stack(positives), np.stack(mask), np.stack(protected), np.stack(boundary)
+
+
+def train(raw, h, docs, target, valid, levels, anchor_levels, regularization, epochs, protected, boundary, partial_guard):
+    """Use an identity straight-through derivative for row rounding."""
+    t = .025
+    a = unit(round_rows(raw, anchor_levels))
+    z0 = np.where(valid, np.einsum("nkd,nd->nk", docs, a) / t, -1e6)
+    anchor = np.exp(z0 - logsumexp(z0, axis=1, keepdims=True))
+    y = .65 * anchor + .35 * target
+    if partial_guard:
+        original_cut = np.sum(boundary * a, axis=1) / t
+        original_margin = z0 - original_cut[:, None]
+        protected_count = max(1., float(protected.sum()))
+    edit = np.zeros((2, raw.shape[1]), np.float64)
+    m, v = np.zeros_like(edit), np.zeros_like(edit)
+    history = {}
+    for step in range(1, max(epochs) + 1):
+        perturbed = raw + h * edit[0] + edit[1]
+        rounded = round_rows(perturbed, levels)
+        norm = np.maximum(1e-9, np.linalg.norm(rounded, axis=1, keepdims=True))
+        q = rounded / norm
+        scores = np.where(valid, np.einsum("nkd,nd->nk", docs, q) / t, -1e6)
+        exp = np.exp(scores - logsumexp(scores, axis=1, keepdims=True))
+        grad = np.einsum("nk,nkd->nd", exp - y, docs) / (len(raw) * t)
+        if partial_guard:
+            current_margin = scores - (np.sum(boundary * q, axis=1) / t)[:, None]
+            shortfall = np.maximum(0., original_margin - current_margin - .05) * protected
+            penalty = np.einsum("nk,nkd->nd", shortfall, docs) - shortfall.sum(1)[:, None] * boundary
+            grad -= (2 * partial_guard / (protected_count * t)) * penalty
+        grad = (grad - q * (grad * q).sum(1, keepdims=True)) / norm
+        direction = np.stack(((grad * h).sum(0), grad.sum(0))) + regularization * edit
+        m = .9 * m + .1 * direction
+        v = .999 * v + .001 * direction**2
+        edit -= .003 * (m / (1 - .9**step)) / (np.sqrt(v / (1 - .999**step)) + 1e-8)
+        if step in epochs:
+            history[step] = edit.copy()
+    return history
+
+
+def measure(ranks, truth, ids):
+    discount = 1. / np.log2(np.arange(2, 12))
+    rows = []
+    for r, i in zip(ranks, ids):
+        labels = truth[i]
+        y = np.array([labels.get(j, 0) for j in r])
+        gains = np.array([0, 0, 1, 3])
+        ideal = sorted((gains[v] for v in labels.values()), reverse=True)[:10]
+        dcg = gains[y[:10]] @ discount
+        idcg = np.dot(ideal, discount[:len(ideal)])
+        rows.append([np.sum(y == 3) / max(1, sum(j == 3 for j in labels.values())),
+                     np.sum(y == 2) / max(1, sum(j == 2 for j in labels.values())),
+                     dcg / idcg if idcg else 0., np.sum([labels.get(j, -1) == 0 for j in r])])
+    return np.array(rows)
+
+
+def fit_catalog(o, cfg):
+    q, d, _, truth, _, _ = data(o.cache)
+    if o.model == "e5":
+        emb = wands_embeddings(o.cache, q, d, o.threads)[1]
+    else:
+        order = sorted(range(len(d)), key=lambda i: (len(d[i]), i))
+        ordered = np.concatenate([
+            encode(o.cache, o.model, cfg, [d[i] for i in order[k:k + 2048]], False, 64, o.threads, 64,
+                   "wands-locality-crossover") for k in range(0, len(d), 2048)])
+        emb = np.empty_like(ordered)
+        emb[order] = ordered
+    return q, emb, truth
+
+
+def esci_catalog(o, cfg):
+    parts, docs, _ = sample(o.cache, 192, 64, 192, test_offset=6000)
+    q, truth = [], []
+    groups = {}
+    for name in ("fit", "val", "test"):
+        part = parts[name]
+        groups[name] = np.arange(len(q), len(q) + len(part["titles"]))
+        q.extend(part["titles"])
+        truth.extend({int(j): int(v) for j, v in zip(ids, y) if v >= 0}
+                     for ids, y in zip(part["idx"], part["labels"]))
+    perm = sorted(range(len(docs)), key=lambda i: (len(docs[i]), i))
+    blocks = [encode(o.cache, o.model, cfg, [docs[i] for i in perm[k:k + 1536]], False, 48,
+                     o.threads, 128, "esci-quantized-weight-edit")
+              for k in range(0, len(docs), 1536)]
+    ordered = np.concatenate(blocks)
+    matrix = np.empty_like(ordered)
+    matrix[perm] = ordered
+    return q, matrix, truth, groups
+
+
+def run(o):
+    cfg = json.loads(Path("models.json").read_text())[o.model]
+    if o.dataset == "esci":
+        q, docs, truth, groups = esci_catalog(o, cfg)
+    else:
+        q, docs, truth = fit_catalog(o, cfg)
+        groups = None
+    levels = 2**(o.bits - 1) - 1
+    quant_docs = unit(round_rows(docs, levels))
+    f = o.cache / "models" / (o.model + "-" + cfg["revision"][:8])
+    ckpt, tokenizer = f / "model.onnx", f / "tokenizer.json"
+    _, _, (gamma, beta) = model_info(ckpt)
+    raw = forward_raw(ckpt, tokenizer, cfg, q, o.threads)
+    h = (raw - beta) / gamma
+    if groups is not None:
+        fit, valid, test = (groups[k] for k in ("fit", "val", "test"))
+    else:
+        split = sorted((i for i, s in enumerate(q) if not held_out(s)),
+                       key=lambda i: hashlib.sha256(("wands-qat:" + normalized_query(q[i])).encode()).digest())
+        valid, fit = np.array(split[:32]), np.array(split[32:])
+        test = np.array([i for i, s in enumerate(q) if held_out(s)])
+    idx, short, y, m, protect, cut = pack(raw, quant_docs, truth, fit, levels)
+    validation_base = measure(score_ranks(raw[valid], quant_docs, levels, 500), truth, valid).mean(0)
+    test_queries = [q[i] for i in test]
+    raw_test = forward_raw(ckpt, tokenizer, cfg, test_queries, o.threads)
+    base_ranks = score_ranks(raw_test, quant_docs, levels, 500)
+    test_base = measure(base_ranks, truth, test)
+    out = {"model": o.model, "bits": o.bits, "fit_queries_with_training_lists": len(idx), "validation_queries": len(valid),
+           "test_queries": len(test), "metrics": ["Exact recall@500", "Partial recall@500", "Judged nDCG@10", "Mean Irrelevant in top500"],
+           "float_and_quant_fit": {}, "baseline_metrics": test_base.mean(0).tolist()}
+    if groups is not None:
+        out["dataset"] = "sampled ESCI"
+        out["catalog_size"] = len(docs)
+        out["metrics"][1] = "Substitute recall@500"
+        out["graded_ndcg_gains"] = {"Exact": 3, "Substitute": 1, "Complement": 0, "Irrelevant": 0}
+    if o.partial_guard:
+        out["partial_guard_strength"] = o.partial_guard
+        out["fit_protected_partial_pairs"] = int(protect.sum())
+    for name, mode in [("float_query_training", None), ("quantized_query_training", levels)]:
+        variants = [{"l2": 0., "validation_deltas": [0., 0., 0., 0.], "delta": np.zeros((2, len(gamma)))}]
+        for r in (.05, .5):
+            history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard)
+            for steps, edit in history.items():
+                current = raw[valid] + h[valid] * edit[0] + edit[1]
+                v = measure(score_ranks(current, quant_docs, levels, 500), truth, valid).mean(0) - validation_base
+                variants.append({"l2": float(np.linalg.norm(edit)), "validation_deltas": v.tolist(), "delta": edit,
+                                 "regularization": r, "steps": steps})
+        eligible = [z for z in variants if z["validation_deltas"][1] >= -.0025 and z["validation_deltas"][2] >= -.0025]
+        pick = max(eligible, key=lambda z: (z["validation_deltas"][0], -z["l2"]))
+        delta = pick["delta"]
+        with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
+            path = Path(tmp) / "patched.onnx"
+            count = materialize(ckpt, path, gamma + delta[0], beta + delta[1])
+            edited = forward_raw(path, tokenizer, cfg, test_queries, o.threads)
+        r = score_ranks(edited, quant_docs, levels, 500)
+        physical = measure(r, truth, test)
+        differences = physical - test_base
+        rng = np.random.default_rng(229)
+        boot = differences[rng.integers(len(test), size=(1000, len(test)))].mean(1)
+        serial = lambda z: {k: v for k, v in z.items() if k != "delta"}
+        result = {"chosen": serial(pick), "validation_trials": [serial(z) for z in variants], "changed_weights": count,
+                  "test_metrics": physical.mean(0).tolist(), "test_deltas": differences.mean(0).tolist(),
+                  "paired_bootstrap_interval": np.quantile(boot, [.025, .975], axis=0).tolist(),
+                  "test_top500_sets_changed": sum(set(a) != set(b) for a, b in zip(base_ranks, r))}
+        out["float_and_quant_fit"][name] = result
+        print(name, json.dumps(result), flush=True)
+    o.out.write_text(json.dumps(out, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--cache", type=Path, default=Path("cache"))
+    p.add_argument("--model", choices=["bge", "e5"], required=True)
+    p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
+    p.add_argument("--bits", type=int, choices=[6, 8, 10], required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--partial-guard", type=float, default=0.)
+    run(p.parse_args())

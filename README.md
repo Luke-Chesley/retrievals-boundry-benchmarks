@@ -177,3 +177,7 @@ OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 ### Local model edits
 
 [Single-result edit experiments](experiments/single_result_edit/README.md) test whether one physical E5 weight can correct one known missed Exact candidate, and separately audit how many other scores, top-ten orders, and top-500 sets move.
+
+### Quantization-aware direct retail weight edits
+
+[Quantization-aware training on public retail judgments](experiments/quantized_weight_edit/README.md) compares matching float-trained and rounding-aware physical LayerNorm edits with the same frozen index and judged boundary shortlists. The WANDS tests do not support promoting a shared edit; the sparse one-result cases above answer a different question.
