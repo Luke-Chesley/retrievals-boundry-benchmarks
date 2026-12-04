@@ -169,3 +169,7 @@ OPENBLAS_NUM_THREADS=2 python semantic_verifier.py --cache cache
 ### Admission fusion and natural retail transfer
 
 [Gate-only fusion](results/gate_fusion/PROGRESS.md) holds rank ordering fixed and requires separate exact and substitute retention without worsening validation irrelevant admission. [Wayfair WANDS](results/wands_transfer/PROGRESS.md) tests structured attributes as narrow vetoes, positive ranking evidence, and bounded candidate swaps over a full 42,994-product catalog. Wayfair Partial is reported separately and is not treated as Amazon ESCI Complement.
+
+### Activation tracing and causal ablations
+
+[Dedicated experimental track](experiments/activation_ablation/README.md): trace query–item pairs, swap a single contextual token, mask physical classifier/projection weights, bypass full blocks or attention/FFN sublayers, and measure full-catalog E5 candidate changes. Code, controls and aggregate results live together under that directory on `main`.

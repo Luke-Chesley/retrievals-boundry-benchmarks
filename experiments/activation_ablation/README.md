@@ -56,3 +56,28 @@ python experiments/activation_ablation/natural_token.py --cache cache --token-mo
 python experiments/activation_ablation/subspace.py --cache cache
 python experiments/activation_ablation/run.py --cache cache --mode structure --offset 650 --structure-queries 96 --out experiments/activation_ablation/structure-fresh.json
 ```
+
+## From an activation to a specific attention edge
+
+A stricter replication kept the original head and neuron masks fixed and used 96 queries from a disjoint ESCI window. Masking the 64 selected FFN neurons went from **+0.39** ranking points in the pilot to **−0.20** (−0.42 to −0.02). Masking heads 7 and 1 also showed no clear broad gain, **−0.39** (−1.29 to +0.34). This is why we test causal effects separately from whether an edit is worth shipping. [Fixed-mask replication](subspace-fresh.json).
+
+In the authored contrasts, the layer-4 query-number swap changed the score gap by **−5.27** shopping logits and **−3.83** support logits. Masking last-block heads 7 and 1 reduced the magnitude of that causal change to **3.21** and **2.30** logits. The signal is attenuated, not gone. Static/norm-matched head masks did not show the same degree of attenuation. [Head-mediation test](head-mediation.json).
+
+For a more specific intervention, block only the last block’s CLS-to-number attention edge in the selected heads, **before Softmax**. The shopping/support margins fall **3.55 → 2.17** and **2.86 → 1.88** when the **query** number edge is removed in heads 7 and 1. Blocking the corresponding **item** edge yields almost no change (3.54 and 2.86). Blocking all 12 heads’ edges to the query number yields 1.21 and 1.13. Blocking a nearby unchanged query token does not produce this drop. An empty intervention reproduces the original graph. This directly implicates these attention paths on the synthetic tasks, not a unique universal mechanism; other positions and heads can carry the feature. [Edge intervention](attention-edges.json).
+
+## Dense retriever: test the candidate set, not just the pair score
+
+Ablate **32 of 384** final E5 directions using Exact-versus-Irrelevant contrast fit on WANDS validation queries, and retrieve from the entire 42,994-product index on 352 held-out queries. Relative to frozen E5, zeroing the channels on the **query side only** preserves **66.40%** of the original 500 candidates on average and loses **3.74 Exact recall points** (−4.83 to −2.69). Perturbing the document coordinates and renormalizing gives **87.89%** overlap and **−0.22** points (−0.70 to +0.35). Document-only and both-side rankings are algebraically identical for the same zero mask under cosine: the removed query coordinates already contribute zero, and the surviving query norm just rescales all document scores for that query. A physical ONNX channel mask agrees with the pooled-vector intervention to within `3e-8` on eight queries. [Dense channel ablation](e5-geometry.json).
+
+On a separate fit/validation partition, attenuation of signed **opposing** or **supporting** directions did not beat the intact configuration on validation, so unchanged E5 was chosen. [Signed attenuation study](e5-signed-geometry.json). These directions are distributed retrieval features, not isolated semantic concepts.
+
+With the document index intact, physical removal of **the query encoder’s final whole block** costs **12.58 Exact recall points** (−14.94 to −10.42); removing the middle block costs only 0.21 (−0.50 to +0.03). Removing only the final FFN gains **0.54 points** (+0.04 to +1.26), but Partial recall drops **0.28 points**. It's an exploratory contrast across several masks, not proof of a safe improvement. Misalignment to the frozen item index could explain some losses. [Physical query-layer replay](e5-query-layers.json). The paired-index replay explicitly separates this from the jointly ablated model.
+
+```sh
+python experiments/activation_ablation/subspace.py --cache cache --fit-queries 32 --queries 96 --offset 1050 --compact --out experiments/activation_ablation/subspace-fresh.json
+python experiments/activation_ablation/head_mediation.py --cache cache
+python experiments/activation_ablation/attention_edges.py --cache cache
+python experiments/activation_ablation/dense_geometry.py --cache cache
+python experiments/activation_ablation/signed_geometry.py --cache cache
+python experiments/activation_ablation/encoder_layers.py --cache cache
+```
