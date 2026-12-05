@@ -475,6 +475,15 @@ def export():
                            "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                            "weights_in_stored_byte_steps":[[a["parameter"][0],*pair] for pair in stage["steps"]],
                            "physical_by_fit_wording":{k:v[key] for k,v in a["cases"].items() if v.get("fitting")}})
+    lp=ROOT.parent/"quantized_weight_edit"/"minilm-protected-boundary-lp-v2.json"
+    if lp.exists():
+        a=json.loads(lp.read_text())
+        for label,trial in a["methods"].items():
+            if trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+lp.name,"method":"rank fit repair gradients, constrain incumbent margins in a local linear program, select support and L1 budget on validation, then replay actual rounded retrieval",
+                             "target_rule":"fit-only judged Exact misses at ranks 501–650 and known incumbents at 450–500",
+                             "arm":label,"support_budget":trial["chosen"]["support"],
+                             "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue

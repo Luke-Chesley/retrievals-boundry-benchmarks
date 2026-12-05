@@ -73,3 +73,16 @@ PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --dat
 ```sh
 PYTHONPATH=. python experiments/quantized_weight_edit/run.py --cache cache --dataset esci --esci-fit 512 --esci-val 96 --esci-test 256 --esci-offset 6750 --model e5 --bits 8 --partial-guard .5 --objective pairwise --sparse-support 16 64 --out experiments/quantized_weight_edit/esci-e5-8-sparse-expanded.json
 ```
+
+### Protected boundary margins with a sparse linear program
+
+Fit a local linear approximation to rounded-query cosine margins on the shared 52,056-title ESCI catalog. Rank scale coordinates by absolute mean repair gradient on the **fit set**. Search 4, 16, and 32 proposed coordinates at three L1 budgets. The repair terms put each judged Exact item from baseline ranks 501–650 against a judged weaker item from ranks 450–500. The protected arm must preserve at least 75% of the initial *linearized* margin for judged Exact/Substitute incumbents against the original rank-501 product; the unguarded arm uses the same repair loss and budgets without those constraints. Validation selects against identity under Substitute, nDCG and Irrelevant guards. Replay materialized weights with the original, uninstrumented ONNX model. The trace is used only for the pre-scale features: requesting its extra output produced up to 7.2e−7 output drift, large enough to matter for ties, so it is not the retrieval baseline.
+
+There were **10** eligible repair pairs and **221** protected margins. The unguarded arm selected identity. The protected arm had a small validation gain and selected a 32-coordinate proposal with **16 actual stored changes** and no predicted violations of its fit-only floors. On the original **256** and fresh **96** held-out queries, it improved neither Exact nor Substitute recall and replaced **274** and **94** candidate slots, respectively. Judged nDCG@10 fell slightly on each cohort, and the original cohort admitted one additional known Irrelevant. This is a failed transfer test, not evidence that predicted local margin protection guarantees deployed rank protection. [Exact weights, validation trials, held-out metrics and bootstrap intervals](minilm-protected-boundary-lp-v2.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_boundary_margin_lp.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-protected-boundary-lp-v2.json"
+```

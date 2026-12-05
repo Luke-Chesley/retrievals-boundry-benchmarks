@@ -151,7 +151,7 @@ def run(o):
         if o.full_physical:
             dfull=np.empty_like(ordered); dfull[order]=ordered
             actual=qat.score_ranks(q1,qat.unit(qat.round_rows(dfull,levels)),levels,500)
-            out["full_physical_confirmation"]={"documents":len(dfull),"physical_seconds":elapsed,
+            out["full_physical_confirmation"]={"documents":len(dfull),"reindex_seconds_this_invocation":elapsed,
                 "int8_bin_rows_different":int(np.count_nonzero(np.any(bins(dfull)!=bins(predicted),axis=1))),
                 "max_unrounded_abs_error":float(np.max(abs(dfull-predicted))),
                 "identical_ordered_top500_queries":int(np.count_nonzero(np.all(actual==ranked,axis=1))),
