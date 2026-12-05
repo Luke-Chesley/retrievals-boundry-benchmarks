@@ -42,9 +42,11 @@ def run(o):
     name=recipe["model"]
     cfg=json.loads(Path("models.json").read_text())[name]
     split=recipe["requested_esci_split"]
-    assert (split["fit"],split["val"],split["test"])==(512,96,256)
     offset=split["test_offset"] if o.test_offset is None else o.test_offset
-    q,title,d,truth,groups=esci_inputs(argparse.Namespace(cache=o.cache,model=name,threads=o.threads,esci_offset=offset),cfg)
+    catalog_fit=getattr(o,"catalog_fit",None) or split["fit"]
+    catalog_val=getattr(o,"catalog_validation",None) or split["val"]
+    q,title,d,truth,groups=esci_inputs(argparse.Namespace(cache=o.cache,model=name,threads=o.threads,esci_offset=offset,
+                                                        esci_fit=catalog_fit,esci_val=catalog_val,esci_test=split["test"]),cfg)
     test=groups["test"]
     if offset!=split["test_offset"]:
         from semantic_relevance import sample
@@ -129,6 +131,9 @@ def run(o):
             "scope":"Re-materialized stored ONNX edits on the frozen query encoder. Row-rounded query and item vectors match the sparse training experiment. Score the union of baseline and treatment candidates once per held-out query using frozen MiniLM.", "counts":dict(totals)}
     if o.rerank_judged_exact_only:
         result["sample_definition"]="All selected holdout queries where the locked policy admitted a judged Exact. Conditional diagnostic, not a population-wide estimate."
+    if (catalog_fit,catalog_val)!=(split["fit"],split["val"]):
+        result["catalog_override"]={"fit_queries":catalog_fit,"validation_queries":catalog_val,
+                                    "scope":"Only the sampled item catalog changes; learned query weights are locked."}
     if o.index_bits is not None:
         result["index_bits"]=bits
     if o.tail_slots:
@@ -151,6 +156,8 @@ if __name__=="__main__":
     p.add_argument("--mode",choices=("float_query_training","quantized_query_training"),default="float_query_training")
     p.add_argument("--queries",type=int,default=96)
     p.add_argument("--test-offset",type=int)
+    p.add_argument("--catalog-fit",type=int,help="Rebuild the sampled index with this many fit queries, using unchanged weights.")
+    p.add_argument("--catalog-validation",type=int)
     p.add_argument("--skip-rerank",action="store_true")
     p.add_argument("--include-graded500",action="store_true",help="Also compute judged nDCG at the actual retrieval handoff depth.")
     p.add_argument("--tail-slots",type=int,choices=range(1,9),help="Use the edited model only to propose this many baseline tail swaps.")

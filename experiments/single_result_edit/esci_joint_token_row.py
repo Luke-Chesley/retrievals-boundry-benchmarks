@@ -92,6 +92,49 @@ def run(o):
             z=qat.unit(qat.round_rows(sim(i,grid),lev))
             passes &= np.asarray([rank(v@d.T,doc)<=500 for v in z])
     candidates=sorted((grid[k] for k in np.flatnonzero(passes)),key=lambda t:(abs(t[1]),t[0]))
+    title_guard=None
+    if o.title_guard and candidates:
+        reader=[]
+        for first in range(0,len(titles),256):
+            batch=tk.encode_batch([cfg["doc_prefix"]+t for t in titles[first:first+256]])
+            reader.extend(first+i for i,s in enumerate(batch) if token in s.ids)
+        reference_cfg={**cfg,"query_prefix":cfg["doc_prefix"]}
+        title_texts=[titles[i] for i in reader]
+        d0=d.copy()
+        d0[reader]=qat.unit(qat.round_rows(forward_raw(ckpt,tk_path,reference_cfg,title_texts,o.threads),lev))
+        others=[s for i,s in enumerate(q) if i not in queries]
+        untouched_vectors=qat.unit(qat.round_rows(forward_raw(ckpt,tk_path,cfg,others,o.threads),lev))
+        baseline_score=untouched_vectors@d0.T
+        baseline_sets=[set(stable_top(row,500)) for row in baseline_score]
+        probes=[]
+        original_table=onnx.numpy_helper.to_array(init).copy()
+        for coord,amount in candidates:
+            trial=onnx.ModelProto()
+            trial.CopyFrom(src)
+            w=next(t for t in trial.graph.initializer if t.name==WORD)
+            table=original_table.copy()
+            table[token,coord]+=np.float32(amount)
+            w.CopyFrom(onnx.numpy_helper.from_array(table,WORD))
+            with tempfile.TemporaryDirectory(dir=o.cache) as scratch:
+                temp=Path(scratch)/"patched.onnx"
+                onnx.save(trial,str(temp))
+                after_query=qat.unit(qat.round_rows(forward_raw(temp,tk_path,cfg,[q[j] for j in queries],o.threads),lev))
+                after_titles=qat.unit(qat.round_rows(forward_raw(temp,tk_path,reference_cfg,title_texts,o.threads),lev))
+            updated=d0.copy()
+            updated[reader]=after_titles
+            target_ranks=[rank(a@updated.T,p[0]) for a,p in zip(after_query,picked)]
+            score=baseline_score.copy()
+            score[:,reader]=untouched_vectors@after_titles.T
+            new_sets=[set(stable_top(row,500)) for row in score]
+            probes.append({"coordinate":coord,"proposal_delta":float(amount),"target_ranks_after_reindex":target_ranks,
+                           "other_query_top500_changes":sum(x!=y for x,y in zip(baseline_sets,new_sets)),
+                           "other_candidates_replaced":sum(500-len(x&y) for x,y in zip(baseline_sets,new_sets))})
+        passing=sorted((x for x in probes if max(x["target_ranks_after_reindex"])<=500),
+                       key=lambda x:(x["other_query_top500_changes"],x["other_candidates_replaced"],abs(x["proposal_delta"]),x["coordinate"]))
+        title_guard={"selector":"Require both targets after matched title re-encoding, then minimize number of other lists changed and total replacements.",
+                     "indexed_title_readers":len(reader),"other_queries":len(others),"candidates":probes,
+                     "matched_title_passes":len(passing),"selected":passing[0] if passing else None}
+        candidates=[(x["coordinate"],x["proposal_delta"]) for x in passing]
     physical=None
     for coord,amount in candidates[:3]:
         # Materialize exactly one scalar, then test all original rows of relevance.
@@ -126,6 +169,8 @@ def run(o):
          "source_exposure":o.exposure.name,"row":chosen,"fit_baseline_target_ranks":[x[1] for x in picked],
          "shortlisted_directions":len(directions),"tested_grid_points":len(grid),"symbolic_both_passes":int(passes.sum()),
          "physical":physical}
+    if title_guard is not None:
+        out["title_guard"]=title_guard
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -139,4 +184,5 @@ if __name__=="__main__":
     p.add_argument("--shortlist",type=int,default=32)
     p.add_argument("--doses",type=int,default=12)
     p.add_argument("--cap",type=float,default=.75)
+    p.add_argument("--title-guard",action="store_true",help="Physically replay all viable query doses with matched title re-encoding before selecting the least disruptive.")
     run(p.parse_args())

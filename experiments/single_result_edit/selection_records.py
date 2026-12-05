@@ -220,12 +220,17 @@ def export():
                      "target_rule":"preserve the full learned patch's validation Exact recall while keeping graded metrics near baseline",
                      "validation_queries":96,"heldout_queries":256,"support_budget":len(chosen),
                      "weights":chosen})
-    joint = ROOT / "esci-minilm-joint-token-row.json"
-    if joint.exists():
+    for name in ("esci-minilm-joint-token-row.json","esci-minilm-joint-token-row-title-guard.json"):
+        joint=ROOT/name
+        if not joint.exists():
+            continue
         a=json.loads(joint.read_text())
         if r:=a.get("physical"):
+            method="least-exposed shared word row; signed finite differences against both judged item cutoffs, fixed dose grid, physical re-encoding"
+            if "title_guard" in a:
+                method += "; require both admissions after title re-encoding and minimize unrelated membership churn"
             retr.append({"artifact":joint.name,
-                         "method":"least-exposed shared word row; signed finite differences against both judged item cutoffs, fixed dose grid, physical re-encoding",
+                         "method":method,
                          "target_rule":"closest judged Exact miss on each of two fit queries sharing a rare token row",
                          "tensor":"embeddings.word_embeddings.weight","model":"minilm","dataset":"esci",
                          "validated_query_readers":a["row"]["fit_query_readers"],

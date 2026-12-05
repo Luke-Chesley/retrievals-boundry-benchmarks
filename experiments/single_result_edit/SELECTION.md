@@ -1319,3 +1319,49 @@ X=experiments/single_result_edit
 PYTHONPATH=. python "$X/esci_joint_token_reindex.py" --cache cache \
   --recipe "$X/esci-minilm-joint-token-row.json" --out "$X/esci-minilm-joint-token-row-reindex.json"
 ```
+
+**Replay the pruned and full patches on one common held-out score map.** On the same predeclared sample of 96 fresh queries, baseline had **418** known Exact and **75** known Irrelevant slots in the served heads. The full 32-weight patch had **417/75**; the 13-weight pruned patch had **418/75**. Pruning reduced candidate replacements from **3,301 to 2,087** and changed three heads instead of four, but did not improve the known-grade counts over no edit. [Paired pruned/full held-out replay](esci-minilm-8-pairwise-ablated-shared-head.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise.json "$X/esci-minilm-8-pairwise-pruned-recipe.json" \
+  --mode float_query_training float_query_training --heldout-offset 5500 --heldout-queries 96 \
+  --out "$X/esci-minilm-8-pairwise-ablated-shared-head.json"
+```
+
+**The learned gate did not transfer under either reranker.** On the fresh slice, the BGE cross-encoder changed 11 served heads: three Exact entered and five left (**net −2**), and one known Irrelevant left. The original-slice gain under BGE was +2; the fresh loss has the same direction as the MiniLM replay (−1), despite the gate adding four known Exact at the candidate stage on the fresh data. [Alternate scorer on the disjoint test slice](esci-pairwise-tail-gate-minilm-transfer-bge.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_locked_tail_transfer.py" --cache cache \
+  --recipe "$X/esci-pairwise-tail-gate-minilm-reserve-only.json" --offset 5500 --rerank --cross-encoder bge \
+  --out "$X/esci-pairwise-tail-gate-minilm-transfer-bge.json"
+```
+
+**Isolate catalog size from training volume.** I fit the same pairwise objective with 2,048 fit queries (284 eligible lists, 241 with actual cross-boundary pairs) and 128 validation queries. The catalog expanded from **17,324 to 47,084** titles. Both validation-selected 128-weight updates gained only **+0.096 Exact-recall points** on the same 256 test queries, with lower Substitute recall. I then locked the earlier 32-weight patch and gave it that same larger catalog, with the test query strings identical: its Exact-recall delta changed from **+0.543 to −0.369 points**, and judged nDCG@500 fell **0.441 points**. The 128-weight refit fell **0.231 nDCG points** on the larger index. The narrower-index improvement was not invariant to what was indexed. [Wide pairwise fit](../quantized_weight_edit/esci-minilm-8-pairwise-wide.json) · [Same-query catalog control](esci-minilm-8-pairwise-large-catalog-control.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 2048 --esci-val 128 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .2 --sparse-support 8 32 128 \
+  --out "$P/esci-minilm-8-pairwise-wide.json"
+for recipe in esci-minilm-8-pairwise.json esci-minilm-8-pairwise-wide.json; do
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/$recipe" \
+    --catalog-fit 2048 --catalog-validation 128 --queries 256 --include-graded500 --skip-rerank \
+    --out "/tmp/large-catalog-$recipe"
+done
+```
+
+**Select the scalar with the rebuilt catalog in the loop.** I took the nine jointly feasible query-side proposals and physically re-encoded every title reader for each proposal. Eight kept both target items in the top 500 after re-indexing. Ranking those by off-target list changes and then total replacements selected the **same coordinate [4840, 296] but a larger delta, +0.6875**. After matched title re-encoding it put the two targets at **#493 and #488**, and changed **91 of 862** other sampled candidate sets. No other query changed its eight-bit embedding with the item index frozen, but six external queries changed candidate sets in the wider fixed-index audit. Neither targeted item entered the frozen reranker head on the original item index. Including document exposure in the selection prevented the first repair from being undone; it did not make the edit isolated. [Title-aware choice](esci-minilm-joint-token-row-title-guard.json) · [Separate physical reindex verification](esci-minilm-joint-token-row-title-guard-reindex.json) · [External queries](esci-minilm-joint-token-row-title-guard-audit.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_joint_token_row.py" --cache cache --exposure "$X/esci-minilm-qat-head-shared-fit-tokens.json" \
+  --title-guard --out "$X/esci-minilm-joint-token-row-title-guard.json"
+PYTHONPATH=. python "$X/esci_joint_token_reindex.py" --cache cache \
+  --recipe "$X/esci-minilm-joint-token-row-title-guard.json" --out "$X/esci-minilm-joint-token-row-title-guard-reindex.json"
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model minilm \
+  --source esci-minilm-joint-token-row-title-guard.json --membership-histogram --out "$X/esci-minilm-joint-token-row-title-guard-audit.json"
+```

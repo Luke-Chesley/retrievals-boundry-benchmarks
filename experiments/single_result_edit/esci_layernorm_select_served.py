@@ -20,9 +20,18 @@ def run(o):
     spec.loader.exec_module(qat)
     configs=json.loads(Path("models.json").read_text())
     cfg=configs["minilm"]
-    opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads)
+    offset=6750 if o.heldout_offset is None else o.heldout_offset
+    opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads,esci_offset=offset)
     q,titles,docs,truth,groups=esci_inputs(opts,cfg)
-    valid=groups["val"]
+    if o.heldout_offset is None:
+        valid=groups["val"]
+    else:
+        from semantic_relevance import sample
+        from wands_transfer import normalized_query
+        old,_,_=sample(o.cache,512,96,256,test_offset=6750)
+        seen={normalized_query(t) for part in old.values() for t in part["titles"]}
+        candidates=[j for j in groups["test"] if normalized_query(q[j]) not in seen]
+        valid=sorted(np.random.default_rng(546).choice(candidates,min(o.heldout_queries,len(candidates)),replace=False))
     texts=[q[i] for i in valid]
     folder=o.cache/"models"/("minilm-"+cfg["revision"][:8])
     ckpt,tok=folder/"model.onnx",folder/"tokenizer.json"
@@ -63,12 +72,18 @@ def run(o):
             met["known_exact"]+=sum(truth[i].get(j)==3 for j in top)
             met["known_irrelevant"]+=sum(truth[i].get(j)==0 for j in top)
         if (n+1)%16==0:
-            print(f"Reranked {n+1}/{len(valid)} validation queries",flush=True)
+            print(f"Reranked {n+1}/{len(valid)} {'validation' if o.heldout_offset is None else 'held-out'} queries",flush=True)
     eligible=[k for k,m in metrics.items() if m["known_irrelevant"]<=metrics["identity"]["known_irrelevant"]]
     # Prefer identity on a tie; among alternative patches prefer fewer disturbed candidates.
     winner=max(eligible,key=lambda k:(metrics[k]["known_exact"],-metrics[k]["candidate_replacements"]))
     out={"selection_scope":"Use the original validation queries only, not either test slice. Rescore a shared union of all fixed physical candidate lists. Require no increase in known Irrelevant, choose by known Exact slots with less candidate churn as tie-break.",
          "validation_queries":len(valid),"arms":arms,"metrics":{k:dict(v) for k,v in metrics.items()},"selected":winner}
+    if o.heldout_offset is not None:
+        out.pop("selected")
+        out.pop("validation_queries")
+        out.pop("selection_scope")
+        out["scope"]="Compare fixed existing physical recipes, using one shared score map on a deterministic disjoint test sample. No selection or refitting."
+        out.update({"heldout_queries":len(valid),"heldout_offset":offset,"sample_seed":546})
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -77,10 +92,14 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--heldout-offset",type=int,help="Compare the locked models on a disjoint test slice, without selecting a new model.")
+    p.add_argument("--heldout-queries",type=int,default=96)
     p.add_argument("--recipe",type=Path,nargs="+",required=True)
     p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
     p.add_argument("--out",type=Path,required=True)
     o=p.parse_args()
     if len(o.mode)!=len(o.recipe):
         p.error("Give a training mode for each recipe.")
+    if o.heldout_offset is not None and abs(o.heldout_offset-6750)<256:
+        p.error("Use a disjoint held-out slice")
     run(o)

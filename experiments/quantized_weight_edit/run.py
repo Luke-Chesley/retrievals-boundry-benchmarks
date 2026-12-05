@@ -28,7 +28,15 @@ def round_rows(x, levels):
 
 
 def score_ranks(raw, docs, levels, k):
-    return np.argsort(-(unit(round_rows(raw, levels)) @ docs.T), axis=1, kind="stable")[:, :k]
+    scores=unit(round_rows(raw,levels))@docs.T
+    width=min(k,scores.shape[1])
+    order=np.empty((len(scores),width),dtype=np.int64)
+    # Keep the full matmul and stable tie order, but don't retain a full argsort matrix
+    # behind a sliced view while processing a large training or teacher catalog.
+    for start in range(0,len(scores),48):
+        part=scores[start:start+48]
+        order[start:start+len(part)]=np.argsort(-part,axis=1,kind="stable")[:,:width]
+    return order
 
 
 def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
