@@ -3384,6 +3384,27 @@
       ]
     },
     {
+      "after": 500,
+      "artifact": "token-embedding-bge-rare.json",
+      "before": 514,
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            27238,
+            380
+          ],
+          -0.02786853164434433
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,

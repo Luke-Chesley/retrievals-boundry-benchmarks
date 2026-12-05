@@ -106,3 +106,14 @@ PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cac
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --near-only --target-cut 490 --out experiments/single_result_edit/token-embedding-buffered.json
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_reformulations.py --cache cache --source token-embedding-buffered.json --out experiments/single_result_edit/token-embedding-buffered-replay.json
 ```
+
+### Same token-row method on a second encoder
+
+For BGE, the rarity-first rule chose a judged Exact initially at **514** before evaluating any edit. One existing word-table scalar at **[27238, 380]** changed by **−0.02786853** and moved it to **500** in the original physical replay. All **1,503** other guard queries kept bitwise-identical embeddings. None of the **8,952** independent ESCI test strings read token row 27238, so none can be affected by that weight in the query path with the index frozen. That is an exact structural explanation for **10,455** unchanged other queries across these nonoverlapping pools, not a claim about queries that do read the row. [BGE physical edit](token-embedding-bge-rare.json) · [Full BGE tokenizer exposure](token-embedding-bge-full-retail.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model bge --target-rule rare --near-only --tokens 2 --out experiments/single_result_edit/token-embedding-bge-rare.json
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_full_retail.py --cache cache --model bge --source token-embedding-bge-rare.json --out experiments/single_result_edit/token-embedding-bge-full-retail.json
+```
+
+In a standalone target-query batch the same BGE edit again reached **500**: it admitted one judged Exact, removed no judged Exact, added no judged Irrelevant, and made **three** candidate replacements. It also changed **42,990** other document scores *within that query*. The structural isolation is to the query path, not to one document score within that query. [Target-side audit](token-embedding-bge-detail.json).

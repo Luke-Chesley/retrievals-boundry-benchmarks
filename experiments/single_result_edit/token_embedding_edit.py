@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from model_crossover import setup
 from run import K, make_target, rank, raw_vectors, stable_top, top500, unit
 from semantic_relevance import normalized_query, sample
 from wands_transfer import data, held_out, wands_embeddings
@@ -45,9 +46,13 @@ def run(o):
     from tokenizers import Tokenizer
 
     q, docs, _, rel, _, _ = data(o.cache)
-    _, d = wands_embeddings(o.cache, q, docs, o.threads)
-    cfg = json.loads(Path("models.json").read_text())["e5"]
-    f = o.cache / "models" / ("e5-" + cfg["revision"][:8])
+    cfg = json.loads(Path("models.json").read_text())[o.model]
+    if o.model == "bge":
+        o.dataset = "wands"
+        _, d, _, _ = setup(o, cfg)
+    else:
+        _, d = wands_embeddings(o.cache, q, docs, o.threads)
+    f = o.cache / "models" / (o.model + "-" + cfg["revision"][:8])
     ckpt = f / "model.onnx"
     src = onnx.load(str(ckpt))
     [word_param] = [p for p in src.graph.initializer if p.name == WORD]
@@ -115,6 +120,8 @@ def run(o):
     out = {"tensor": WORD, "guard_pool_with_target": len(guard_strings), "reserved_external_strings": len(independent),
            "method": "Preselect target by baseline rank. Shortlist tokens by fewest guard occurrences, then weight entries by finite-difference improvement per unit change.",
            "document_index": len(d), "targets": []}
+    if o.model != "e5":
+        out["model"] = o.model
     if o.target_rule != "rank":
         out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
     if o.target_cut != K:
@@ -144,7 +151,8 @@ def run(o):
                 inputs = {"input_ids": inp, "attention_mask": m, "token_type_ids": np.zeros_like(inp),
                           "edit_word_delta": delta}
                 result = search.run(None, {k: v for k, v in inputs.items() if k in req})[0]
-                rows.append((result * m[:, :, None]).sum(1) / m.sum(1, keepdims=True))
+                rows.append(result[:, 0] if cfg["pooling"] == "cls" else
+                            (result * m[:, :, None]).sum(1) / m.sum(1, keepdims=True))
             return np.concatenate(rows).astype(np.float32)
 
         tail = int(stable_top(base_scores[i], o.target_cut)[-1])
@@ -256,6 +264,7 @@ def run(o):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
+    p.add_argument("--model", choices=["e5", "bge"], default="e5")
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-edit.json"))
     p.add_argument("--guard", type=int, default=1024)
     p.add_argument("--audit", type=int, default=1500)
