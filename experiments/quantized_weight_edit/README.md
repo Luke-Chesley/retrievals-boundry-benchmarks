@@ -258,3 +258,21 @@ PYTHONPATH=. python "$P/wands_multibit_cutoff_lp.py" --cache cache --model bge  
 ```
 
 **Full WANDS final head.** On all 352 held-out queries, identity, the unbounded edit and the capped edit each returned **1,247 known Exact / 202 known Irrelevant** in the cross-encoder top ten. The unbounded arm changed four head memberships and the cap changed three. All changed heads swapped either a known Partial for a known Partial or an unjudged item for an unjudged item. The cap removes candidate churn, not measured final-head error on this benchmark. [Paired final-head replay and attribution](wands-bge-cutoff-tail-policy-heads.json).
+
+### WANDS physical support pruning and a second reranker
+
+**Support pruning.** Keep the stored signs and values of the 54-coordinate BGE scale edit. Rank its coordinates three ways: absolute stored change, signed mean contribution to the 72 fit Exact-vs-cutoff margins, or that signed contribution divided by its RMS effect on the 958 protected fit margins. The two contribution selectors use the local cosine Jacobian with the same straight-through rounding approximation as the fit. Try nested sizes 1, 2, 4, 8, 12, 16, 24, 32, 40, and all 54, and keep identity eligible. Decide on the 32 validation queries under the existing grade guardrails, then check up to three finalists from each selector in real ONNX. Test is untouched by the selector, and the full 54-weight replay must match its original result exactly.
+
+**Pruning result.** Absolute change and mean fit repair contribution both selected LayerNorm scale coordinate **171**, keeping its original stored delta **+0.0346773**. The guard-drift-normalized selector chose four coordinates, **18, 49, 207, 293**. All three settings matched the full patch's **+0.043 Exact points** on physical validation; singleton and four swapped 33 and 27 candidates instead of 94. Held out, the singleton cut replacements **904 → 247** and had **+0.005 Exact points** (paired interval −0.002 to +0.013), +0.010 Partial points and seven fewer known Irrelevant slots. The four weights swapped 264 slots and gained **−0.007 Exact points** (interval touches zero), with eight fewer known Irrelevant slots. This isolates a lower-churn validation recipe, not a held-out Exact improvement. Full matched-head replay and physical sign/RMS controls are underway. [Pruning orders, exact edits and candidate replay](wands-bge-cutoff-prune.json).
+
+**Frozen reranker swap.** Rebuild exactly the same 54-weight BGE and two-swap cap ranked lists. Before looking at reranker outputs, select a fixed 96-query WANDS held-out subset with a salted hash of normalized query text. Compare the same 500-candidate arms under the pinned MiniLM cross-encoder and a quantized export of [BAAI's BGE reranker base](https://huggingface.co/BAAI/bge-reranker-base). Both models get the same union and title fields and the same 96-token batching protocol. Compare each scorer only to its own identity; the logits are not comparable across scorers. No weights or caps are reselected in this audit.
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_cutoff_prune.py" --cache cache --model bge \
+  --fit-report "$P/wands-bge-cutoff-lp.json" --out "$P/wands-bge-cutoff-prune.json"
+PYTHONPATH=. python "$P/wands_cutoff_reranker_audit.py" --cache cache --model bge \
+  --fit-report "$P/wands-bge-cutoff-lp.json" --cap-report "$P/wands-bge-cutoff-tail-policy.json" \
+  --queries 96 --progress cache/wands-alt-head-audit-progress.json \
+  --out "$P/wands-bge-alt-head-audit.json"
+```

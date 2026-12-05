@@ -54,9 +54,9 @@ def explain_transition(original, edited, scores, labels, head_size=10):
     }
 
 
-def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, cohort="fresh", explain=False):
+def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, cohort="fresh", explain=False, scorer_assets=None):
     """Score one common union per query; preserve rank order on score ties."""
-    scorer,tokenizer=assets(cache)
+    scorer,tokenizer=assets(cache) if scorer_assets is None else scorer_assets
     key=replay_key(states,texts,titles,truth,scorer,tokenizer,threads)
     rows={name:[] for name in states}
     complete=0

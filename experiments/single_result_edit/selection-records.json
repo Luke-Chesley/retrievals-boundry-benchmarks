@@ -27644,6 +27644,66 @@
           "tensor": "encoder.layer.11.output.LayerNorm.weight"
         }
       ]
+    },
+    {
+      "arm": "absolute_stored_delta",
+      "artifact": "../quantized_weight_edit/wands-bge-cutoff-prune.json",
+      "method": "prune immutable stored values and signs using fit magnitude, signed repair gradient or guard-drift-normalized contribution; physically select support on validation",
+      "support_budget": 1,
+      "target_rule": "WANDS judged Exact near rank 500 and protected fit incumbent margins",
+      "validation_queries": 32,
+      "weights": [
+        {
+          "coordinate": 171,
+          "stored_delta": 0.03467729687690735,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
+      "arm": "fit_contribution_per_guard_drift",
+      "artifact": "../quantized_weight_edit/wands-bge-cutoff-prune.json",
+      "method": "prune immutable stored values and signs using fit magnitude, signed repair gradient or guard-drift-normalized contribution; physically select support on validation",
+      "support_budget": 4,
+      "target_rule": "WANDS judged Exact near rank 500 and protected fit incumbent margins",
+      "validation_queries": 32,
+      "weights": [
+        {
+          "coordinate": 18,
+          "stored_delta": 0.017811894416809082,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 49,
+          "stored_delta": -0.013507694005966187,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 207,
+          "stored_delta": 0.0032708942890167236,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 293,
+          "stored_delta": 0.014141768217086792,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
+      "arm": "fit_repair_contribution",
+      "artifact": "../quantized_weight_edit/wands-bge-cutoff-prune.json",
+      "method": "prune immutable stored values and signs using fit magnitude, signed repair gradient or guard-drift-normalized contribution; physically select support on validation",
+      "support_budget": 1,
+      "target_rule": "WANDS judged Exact near rank 500 and protected fit incumbent margins",
+      "validation_queries": 32,
+      "weights": [
+        {
+          "coordinate": 171,
+          "stored_delta": 0.03467729687690735,
+          "tensor": "encoder.layer.11.output.LayerNorm.weight"
+        }
+      ]
     }
   ]
 }

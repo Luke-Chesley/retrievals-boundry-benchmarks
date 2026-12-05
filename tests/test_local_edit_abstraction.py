@@ -502,3 +502,26 @@ bad=trial([[.01,0,0,0],[.01,0,0,.1],[0,0,0,0]])
 assert acceptable(one) and robust_key(one)>robust_key(base)
 assert robust_key(weak)<robust_key(base) and not acceptable(bad)
 """)
+
+    def test_pruning_prefers_signed_repair_and_penalizes_guard_drift(self):
+        self.check("""
+import sys
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_cutoff_prune import orders
+x=orders(np.array([-.1,.15,.05]),np.array([0,1,2]),
+         np.array([[1.,2.,2.],[1.,2.,2.]]),np.array([[1.,8.,.1],[1.,8.,.1]]))
+assert x["absolute_stored_delta"]==[1,0,2]
+assert x["fit_repair_contribution"]==[1,2,0]
+assert x["fit_contribution_per_guard_drift"]==[2,1,0]
+""")
+
+    def test_alternate_head_sample_is_locked_and_without_replacement(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_cutoff_reranker_audit import locked_sample
+qs=["red seat", "brass frame", "glass lamp", "wooden crib", "tall desk"]
+a=locked_sample(qs,3)
+assert a==sorted(set(a)) and len(a)==3 and {qs[i] for i in a}=={qs[::-1][i] for i in locked_sample(qs[::-1],3)}
+""")

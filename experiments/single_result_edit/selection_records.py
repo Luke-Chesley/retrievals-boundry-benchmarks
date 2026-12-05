@@ -542,6 +542,16 @@ def export():
                              "target_rule":"WANDS Exact at ranks 501–1000 versus grade-free rank-500 threshold",
                              "model":a["model"],"arm":arm,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["query_counts"]["val"],"weights":trial["stored_edits"]})
+    wprune = ROOT.parent/"quantized_weight_edit"/"wands-bge-cutoff-prune.json"
+    if wprune.exists():
+        a=json.loads(wprune.read_text())
+        for arm,trial in a["methods"].items():
+            if trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+wprune.name,
+                             "method":"prune immutable stored values and signs using fit magnitude, signed repair gradient or guard-drift-normalized contribution; physically select support on validation",
+                             "target_rule":"WANDS judged Exact near rank 500 and protected fit incumbent margins",
+                             "arm":arm,"support_budget":trial["chosen"]["retained_count"],
+                             "validation_queries":a["query_counts"]["val"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue
