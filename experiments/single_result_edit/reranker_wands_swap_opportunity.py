@@ -39,6 +39,11 @@ def run(o):
         last_failure=iter(json.loads(o.failed_after.read_text())["cases"])
     previous=None
     transfer_extra=None
+    wording_locked=None
+    if o.transfer_refits:
+        if not o.transport or o.wording_control:
+            raise ValueError("Refit transport requires an alternate BGE candidate list")
+        wording_locked=iter(json.loads(o.transfer_refits.read_text())["cases"])
     if o.transport_fallback:
         if not o.transport:
             raise ValueError("Provide the primary transport recipe too")
@@ -140,6 +145,7 @@ def run(o):
                 if success is None:
                     proof=extra.get("joint_replay",{})
                     success=next((p for p in proof.get("physical",[]) if p["positive_rank"]<=10<p["negative_rank"] and p["other_scores_changed"]==0),None)
+            refitted=next(wording_locked).get("wording_refit",{}) if wording_locked is not None else None
             if success is not None:
                 totals["fixed_successful_e5_recipes"]+=1
                 positive=options["exact"] if proof["promoted_grade"]==3 else options["partial"]
@@ -181,6 +187,36 @@ def run(o):
                 retriever_score=bge_query[i]@bge_docs.T
                 ranked=stable_top(retriever_score,500)
                 positions={int(x):j for j,x in enumerate(ranked)}
+                if refitted is not None:
+                    if not refitted.get("selected_bytes"):
+                        cases.append(result)
+                        continue
+                    totals["refitted_e5_swaps"]+=1
+                    neg_id,pos_id=int(order[at]),int(order[positive])
+                    if neg_id not in positions or pos_id not in positions:
+                        result["refit_bge_comparison"]={"skip":"One known item is absent from the fixed BGE candidate list"}
+                        cases.append(result)
+                        continue
+                    totals["refits_with_both_items_on_bge"]+=1
+                    audit={}
+                    for name,variant in {"original":q[i],"question_mark":q[i]+"?",
+                                         "exclamation":q[i]+"!","show_me":"show me "+q[i]}.items():
+                        p=[(variant,titles[j]) for j in ranked]
+                        z=[positions[neg_id],positions[pos_id]]
+                        audit[name]={}
+                        for kind,patch in (("locked",refitted["original_bytes"]),("refit",refitted["selected_bytes"])):
+                            stat=transport(model,tok,o,p,z,patch,[y.get(int(j),-1) for j in ranked])
+                            audit[name][kind]=stat
+                            old=stat["negative_positive_ranks_before"]
+                            new=stat["negative_positive_ranks_after"]
+                            if old[0]<=10<old[1]:
+                                totals[f"{name}_{kind}_baseline_errors"]+=1
+                                if new[0]>10>=new[1]:
+                                    totals[f"{name}_{kind}_repaired"]+=1
+                            totals[f"{name}_{kind}_goal"]+=int(new[0]>10>=new[1])
+                    result["refit_bge_comparison"]=audit
+                    cases.append(result)
+                    continue
                 if int(order[at]) not in positions or int(order[positive]) not in positions:
                     result["transport"]={"skip":"One or both known targets are missing from BGE top 500"}
                     if o.allow_known_admission:
@@ -235,6 +271,8 @@ def run(o):
         assert next(transfer_extra,None) is None
     if last_failure is not None:
         assert next(last_failure,None) is None
+    if wording_locked is not None:
+        assert next(wording_locked,None) is None
     out={"totals":dict(totals),"cases":cases,
          "scope":"Opportunity only, no new weights. Replay each previous eligibility rule. When its unedited matched #11 is judged Irrelevant, identify the nearest judged Exact and Partial outside the head and the score gain needed to outrank #11 after the original error is demoted. Unjudged candidates are not assigned labels."}
     if o.edit:
@@ -250,6 +288,8 @@ def run(o):
             out["scope"]="Apply the same exhaustive two-coordinate dose grid to all seven prior successful WANDS pair swaps. Fit original plus question mark, then physically evaluate unused wordings. No new human labels."
         elif o.wording_refit is not None:
             out["scope"]=f"Retrospective wording pilot on WANDS quality-swap case {o.wording_refit}: keep two nominated coordinates fixed, refit both bytes to the original and question-mark versions, then physically check the unused wordings. No new human labels."
+    if wording_locked is not None:
+        out["scope"]="Locked single-wording and E5-fitted two-wording doses compared on BGE candidates for the same product pairs. Same MiniLM reranker, fixed candidate IDs per query, no fitting on BGE or fresh human labels."
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -265,6 +305,7 @@ if __name__=="__main__":
     p.add_argument("--wording-refit",type=int)
     p.add_argument("--wording-refit-all",action="store_true")
     p.add_argument("--transport-fallback",type=Path)
+    p.add_argument("--transfer-refits",type=Path)
     p.add_argument("--allow-known-admission",action="store_true")
     p.add_argument("--partial-fallback",type=Path)
     p.add_argument("--failed-after",type=Path)

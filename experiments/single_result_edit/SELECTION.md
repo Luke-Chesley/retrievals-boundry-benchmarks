@@ -609,3 +609,15 @@ For the four refittable cases, the refit fixed all four question-mark versions (
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --wording-control --wording-refit-all --out experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-all.json
 ```
+
+**The wording refit was not a free gain on a different candidate pool.** Of the four refits fitted on E5 lists, three retained both nominated products when I switched candidate retrieval to BGE. On those three BGE lists the old recipe reached the intended state on **three** original wordings; the refit reached it on **two**. The refit added one goal outcome each on the question-mark and exclamation variants (from zero), but neither was the exact original bad-in/good-out pattern before the edit. “Show me” stayed one of three. The cutoff and context changed independently; neither recipe strictly dominated the other. [BGE × wording replay](wands-reranker-quality-swaps-bge-wording-refits.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --transfer-refits experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-all.json --out experiments/single_result_edit/wands-reranker-quality-swaps-bge-wording-refits.json
+```
+
+**Repeat the opportunity count on an independent dataset slice.** In the fixed 256-query ESCI official-test slice, 84 lists met the same first-stage enrichment rule. Of those, 79 had a judged Irrelevant in the frozen MiniLM head and 60 of the chosen unwanted items had a title row not read by another candidate. **14 of the 84** met the same title isolation and 0.30-logit gap rule (four at 0.10). Available labels covered 699 of the 840 enriched head slots. This is a frozen ESCI slice with a sampled catalog, not a direct estimate for all retail searches. [Independent ESCI opportunity census](esci-reranker-opportunity.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_esci_rerank_opportunity.py --cache cache
+```
