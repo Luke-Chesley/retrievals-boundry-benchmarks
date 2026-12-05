@@ -1257,3 +1257,20 @@ PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache \
   --test-offset 5500 --queries 256 --include-graded500 \
   --out "$X/esci-minilm-8-pairwise-fresh-head.json"
 ```
+
+**Repeat the fit-only teacher check on WANDS.** The E5 eight-bit weight trainer had 35 eligible fit queries and **214** judged Exact misses across their rank-501–2,000 reserves. Under explicit admission as the 500th candidate, one reached the cross-encoder top ten but simply displaced another known Exact, so **zero** increased the known-Exact head count. This validates the scarcity of head-improving targets in this particular training slice without treating it as a property of all WANDS queries. [WANDS fit-only head diagnostic](wands-e5-qat-head-teacher-audit.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" --cache cache --dataset wands --model e5 \
+  --out "$X/wands-e5-qat-head-teacher-audit.json"
+```
+
+**Rerank the teacher-filtered physical patch.** I locked the 32-weight float-trained variant because it won on validation Exact recall, then replayed a deterministic 96-query test sample. Four final heads changed, with **two** known Exact entries and **one** exit, no known Irrelevant difference, and 2,661 candidate replacements. Judged nDCG@500 on this sample instead fell **0.736 points** (paired interval **−1.754 to −0.143**). The tiny head count gain did not come with stronger overall graded retrieval. [Teacher-filtered patch replay](esci-minilm-8-pairwise-teacher-head.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher.json \
+  --queries 96 --include-graded500 --out "$X/esci-minilm-8-pairwise-teacher-head.json"
+```

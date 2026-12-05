@@ -1,5 +1,6 @@
 """Check whether the graded boundary pairs used to fit a patch matter to the head."""
 import argparse
+import hashlib
 from collections import Counter
 import importlib.util
 import json
@@ -17,8 +18,19 @@ def run(o):
     qat=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(qat)
     cfg=json.loads(Path("models.json").read_text())[o.model]
-    q,product,d,truth,groups=esci_inputs(o,cfg)
-    fit=groups["fit"]
+    if o.dataset=="wands":
+        if o.model=="minilm":
+            raise ValueError("The WANDS weight trainer currently indexes E5 or BGE")
+        from wands_transfer import data, held_out, normalized_query
+        q,product,_,labels,_,_=data(o.cache)
+        cached_q,d,truth=qat.fit_catalog(o,cfg)
+        assert q==cached_q and truth==labels
+        split=sorted((i for i,s in enumerate(q) if not held_out(s)),
+                     key=lambda i:hashlib.sha256(("wands-qat:"+normalized_query(q[i])).encode()).digest())
+        fit=np.asarray(split[32:])
+    else:
+        q,product,d,truth,groups=esci_inputs(o,cfg)
+        fit=groups["fit"]
     folder=o.cache/"models"/(o.model+"-"+cfg["revision"][:8])
     lev=2**(o.bits-1)-1
     quant=qat.unit(qat.round_rows(d,lev))
@@ -67,7 +79,8 @@ def run(o):
             print(f"Checked {counts['eligible_fit_queries']} training queries",flush=True)
     out={"scope":"Fit queries only. Mirror the candidate requirements used by the boundary-pair trainer, then replace the 500th retrieval item with each judged Exact miss and score all items once with a shared frozen cross-encoder map. Measures target scarcity, not performance on test queries.",
          "retriever":o.model,"index_bits":o.bits,"fit_queries":len(fit),
-         "requested_split":{"fit":o.esci_fit,"validation":o.esci_val,"test":o.esci_test,"offset":o.esci_offset},
+         **({"requested_split":{"fit":o.esci_fit,"validation":o.esci_val,"test":o.esci_test,"offset":o.esci_offset}}
+            if o.dataset=="esci" else {"dataset":"wands"}),
          "cross_encoder_batching":"singleton" if o.singleton else "shared length-sorted batches",
          "counts":dict(counts),"cases":outcomes}
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
@@ -79,6 +92,7 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--model",choices=("e5","bge","minilm"),default="minilm")
+    p.add_argument("--dataset",choices=("esci","wands"),default="esci")
     p.add_argument("--bits",choices=(6,8,10),type=int,default=8)
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--esci-fit",type=int,default=512)
