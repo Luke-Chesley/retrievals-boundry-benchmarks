@@ -85,3 +85,12 @@ class MultilingualCutoffTests(unittest.TestCase):
         self.assertEqual(r["interaction"],4.)
         self.assertEqual(r["both_minus_identity"],0.)
         self.assertEqual(r["by_arm"]["title_only"]["margin_to_actual_cutoff"],-1.)
+
+    def test_fresh_projection_requires_known_exact_and_two_judgments_on_frozen_index(self):
+        from experiments.quantized_weight_edit.esci_multilingual_scalar_fresh import project
+        fresh={"idx":np.array([[0,1,2],[0,1,2],[1,2,0]]),
+               "labels":np.array([[3,0,2],[0,2,3],[1,3,-1]])}
+        ix,t,counts=project(fresh,["a","b","c"],["b","a"])
+        self.assertEqual(ix,[0])
+        self.assertEqual(t,[{1:3,0:0}])
+        self.assertEqual(counts,[(3,2,1,1)])

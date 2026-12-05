@@ -503,3 +503,17 @@ PYTHONPATH=. python "$P/esci_multilingual_scalar_reindex.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-reindex.json" \
   --head-out "$P/esci-multilingual-scalar-reindex-heads.json"
 ```
+
+### Fresh Spanish queries on the same index
+
+Use the next **384** official test queries after the locked 192 and verify no normalized query overlaps fit, validation, or the previous test. Keep exactly the same candidate pools' source index of **14,817** titles, and project the fresh judgments to it. Eligibility requires two in-index judgments including at least one known Exact, with no use of ranks, scores, or edit outcomes. **59** queries qualify. Only **491/1,899** known judgments and **216/895** known Exact pairs on the eligible rows are in that index, so this tests a conditional subset, not the full new query distribution. Recall denominators here include only judged products present in the index.
+
+All four physical arms tied in Exact and Substitute recall@500 and mean known Irrelevant. The both-tower edit still changed **57 of 59** top-500 sets and **345 slots** (query only: 50 and 209; title only: 56 and 221). Judged nDCG@500 changes are small with intervals crossing zero. This independently sampled query slice did not confirm the original small candidate recall gain. The next confirmation should add judgment coverage while freezing the same expanded index across all comparison arms.
+
+[Fresh fixed-index four-arm results](esci-multilingual-scalar-fresh.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-fresh.json"
+```
