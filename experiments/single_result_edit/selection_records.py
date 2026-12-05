@@ -122,7 +122,8 @@ def export():
                    "target_rule": "preselected inversion", "shortlist": a["tested_quantized_candidates"],
                    "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
     for artifact in ("token-embedding-edit.json", "token-embedding-rare-target.json",
-                     "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json", "token-embedding-esci-both-sides-local.json"):
+                     "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json", "token-embedding-esci-both-sides-local.json",
+                     "token-embedding-esci-both-sides-buffered.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)

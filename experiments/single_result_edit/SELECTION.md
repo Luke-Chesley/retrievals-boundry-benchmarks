@@ -142,3 +142,12 @@ The two-sided guarantee is conditional on the **actual indexed fields and tokeni
 PYTHONPATH=. python experiments/single_result_edit/token_two_sided_eligibility.py --cache cache --model e5 --dataset esci --out experiments/single_result_edit/token-two-sided-eligibility-esci.json
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model e5 --dataset esci --target-rule rare --require-absent-doc-token --near-only --allow-all-fit-targets --tokens 2 --out experiments/single_result_edit/token-embedding-esci-both-sides-local.json
 ```
+
+**Reindex and external checks for the 518 → 500 case.** The edited token was absent from all **17,324 indexed titles** at the exact tokenizer settings used by the index. I re-encoded 128 sampled titles with both checkpoints and got bitwise-identical document embeddings in all 128. Across **7,676** ESCI test queries outside the fitting and guard pools, only **two** read that token row, and both changed candidate membership. The target query itself made three candidate replacements, with one judged Exact admitted. [Title and fresh-query audit](esci-two-sided-token-audit.json).
+
+Prespecifying a **490** buffer kept the same rare token row, but selected coordinate **232** instead of 359. One stored change of **−0.06367435** moved the same target **518 → 490** while keeping all 1,887 guard and 1,500 reserved-query embeddings unchanged. The standalone replay also reached 490. It made **eight** candidate replacements for the target and changed the same number of external candidate sets (**two**); the title exposure stays zero because the row and tokenizer are the same. [Buffered two-sided edit](token-embedding-esci-both-sides-buffered.json) · [buffered audit](esci-two-sided-token-audit-buffered.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/esci_two_sided_token_audit.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model e5 --dataset esci --target-rule rare --require-absent-doc-token --near-only --allow-all-fit-targets --tokens 2 --target-cut 490 --out experiments/single_result_edit/token-embedding-esci-both-sides-buffered.json
+```
