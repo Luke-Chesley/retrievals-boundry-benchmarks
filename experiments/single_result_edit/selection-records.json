@@ -5983,6 +5983,550 @@
           8
         ]
       ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 10,
+      "case": 2,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3282,
+          134,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 10,
+      "case": 2,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2594,
+          374,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 23,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 7,
+      "case": 3,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          10513,
+          199,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 20,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 7,
+      "case": 3,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          10513,
+          51,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 17,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 10,
+      "case": 4,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3089,
+          290,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 10,
+      "case": 4,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          6178,
+          382,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 8,
+      "case": 7,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2991,
+          272,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-batch-repair.json",
+      "before": 8,
+      "case": 7,
+      "method": "WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2991,
+          79,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 0,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          24604,
+          154,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 0,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18008,
+          41,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 27,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 8,
+      "case": 1,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2327,
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 27,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 8,
+      "case": 1,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2327,
+          254,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 2,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7037,
+          269,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 2,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3313,
+          29,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 3,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          29416,
+          368,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 3,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          29416,
+          172,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 31,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 4,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7905,
+          242,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 29,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 4,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7905,
+          125,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 5,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23068,
+          142,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 5,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23068,
+          133,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 6,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          13617,
+          55,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 6,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          13617,
+          150,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 7,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          4724,
+          136,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 7,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          4724,
+          197,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 24,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 8,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3829,
+          39,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 17,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 8,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3829,
+          359,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 22,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 9,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          22082,
+          329,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 21,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 9,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          16167,
+          107,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 10,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2480,
+          30,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 10,
+      "case": 10,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2480,
+          153,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 8,
+      "case": 11,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          17338,
+          266,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-batch-pair-keyed.json",
+      "before": 8,
+      "case": 11,
+      "method": "Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed \u00b11 then \u00b18, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          17338,
+          329,
+          1
+        ]
+      ]
     }
   ],
   "retrieval": [

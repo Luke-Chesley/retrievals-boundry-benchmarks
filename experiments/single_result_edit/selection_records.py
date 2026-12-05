@@ -356,6 +356,18 @@ def export():
                            "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                            "weights_in_stored_byte_steps":[[a["parameter"][0],*pair] for pair in stage["steps"]],
                            "physical_by_fit_wording":{k:v[key] for k,v in a["cases"].items() if v.get("fitting")}})
+    for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json"):
+        if not (ROOT/name).exists():
+            continue
+        a=load(name)
+        for index,c in enumerate(a["cases"]):
+            for t in c["physical"]:
+                rerank.append({"artifact":name,"method":a["scope"],"case":index,
+                               "target_rule":"same upfront cutoff and relevance rules for every query in enriched cohort",
+                               "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                               "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_step"]]],
+                               "before":c["matched_rank"],"after":t["after"],
+                               "other_pair_scores_changed":t["other_scores_changed"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

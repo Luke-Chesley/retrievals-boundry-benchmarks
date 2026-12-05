@@ -161,3 +161,14 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(case["proposals"], 3)
         self.assertEqual(case["steps"], ((0,8),(1,8)))
         self.assertEqual(case["fit_minimum_margin"], .2)
+
+    def test_wands_cohort_separates_routing_effect_from_a_weight_repair(self):
+        import json
+
+        r = p.parent
+        raw = json.loads((r / "wands-reranker-batch-repair.json").read_text())["counts"]
+        keyed = json.loads((r / "wands-reranker-batch-pair-keyed.json").read_text())["counts"]
+        self.assertEqual(raw["has_exclusive_title_row"], raw["routing_alone_already_demotes"] + raw["tested_weight_search"])
+        self.assertEqual(raw["within_prespecified_gap"], raw["has_exclusive_title_row"] + keyed["tested_weight_search"])
+        self.assertEqual(raw["physically_repaired_with_zero_collateral"], 4)
+        self.assertEqual(keyed["physically_repaired_with_zero_collateral"], 12)

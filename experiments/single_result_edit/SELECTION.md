@@ -4,6 +4,13 @@ The goal was to find **an existing weight that can change a particular ranking d
 
 [Selected coordinates and exact stored deltas](selection-records.json) (rebuild with `python experiments/single_result_edit/selection_records.py`) · [Results](STATUS.md) · [Activation-based mask selection](../activation_ablation/README.md#how-the-ablation-targets-were-picked)
 
+## Results in brief
+
+- **Pick the error first, then the weights.** For a known mistake, freeze the baseline list, measure the gap to the real cutoff, and use that margin to rank signed perturbations. For a low-count support, rerun the combined edits rather than assuming scores add. Write the chosen values into the checkpoint and test the actual graph with the same batching before and after.
+- **Many coordinates can fix an isolated error.** In one WANDS demotion, 243 of 768 signed one-step changes passed the initial margin screen. None passed all three fitted phrasings together. Exhausting both signs and every coordinate through amplitude 24 found one shared passing edit at that smallest magnitude; it fixed two of five held-out wording failures, versus three for the larger +47 edit. [Original screen](wands-reranker-coordinate-control-down.json) · [joint minimum](wands-reranker-robust-coordinate-gated-2.json) · [held-out replays](wands-reranker-robust-coordinate-heldout-2.json).
+- **Protecting one ranking is not the same as protecting the model.** Title-token exposure and matched batches can make a hit local to one list, yet other queries may retrieve titles with that token. In WANDS only eight of 74 enriched cases had both a unique row on the target list and a cutoff gap of at most 0.30 logits. Exact pair routing offers stricter protection at serving time; it is a separate mechanism. [Opportunity count](wands-reranker-opportunity.json) · [same byte, three serving policies](wands-reranker-promotion-scoped-dose-7.json).
+- **First-stage recall and final relevance are different outcomes.** All seven tested near-cutoff ESCI edits retrieved the judged Exact, but none put that item in the frozen reranker's top ten. Test with the downstream ranker and measure set membership, order, scores and known labels separately. [Downstream replay](esci-near-token-rerank-census.json).
+
 ## First fix the error and the split
 
 - **Target-first retrieval tests:** Before proposing a weight, rank all products with the unchanged model and choose a publicly judged Exact that missed the top 500. The original E5 tests used rank bands 501–520, 555–590, and 700–850; within each band the closest qualifying baseline miss wins, with a stable query/item tie-break. The float and FFN runs used 32 deterministic design guards and separately audited 352 WANDS queries that did not select the weight. The first quantized case searches qualifying near misses in 501–520.
@@ -506,4 +513,13 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --
 
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_opportunity.py --cache cache
+```
+
+**Apply one declared search protocol to every eligible error.** In all eight of the enriched WANDS cases with a cutoff gap at most 0.30 and an exclusive title row, I first matched the batching policy with the original checkpoint. In **four**, the bad result already fell out of the head when routing changed, so there was no weight repair to claim. In the remaining **four**, a signed ±1/±8 search over up to two target-only rows found a physical one-byte edit that demoted the selected result with **zero** other score changes relative to the matched baseline.
+
+I used the same directional budget on the other **12** near-cutoff cases with shared rows, but applied the physically measured singleton score difference only to the known query–product pair, against the original standard-batch list. All **12** moved outside the top ten. The other scores are held fixed by the serving policy, not by a globally harmless checkpoint. These are repairs to selected judged Irrelevants; they do not establish better aggregate relevance for the replacement candidates. [Unkeyed matched-routing cohort](wands-reranker-batch-repair.json) · [explicitly pair-keyed cohort](wands-reranker-batch-pair-keyed.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache --pair-keyed --out experiments/single_result_edit/wands-reranker-batch-pair-keyed.json
 ```
