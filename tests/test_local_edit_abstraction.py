@@ -412,3 +412,14 @@ assert np.abs(d).sum()<=.08+1e-6 and np.all(G@d>=-.25*g-1e-6)
 d,meta=fit_crossings(m,a,np.array([.08]),G,np.array([0,1]),.08)
 assert meta["solver_crossings"]==1 and d[0]<=.020001 and d[1]>=.035
 """)
+
+    def test_explanation_distinguishes_new_retrieval_from_head_reordering(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/activation_ablation")
+from esci_matched_catalog import explain_transition
+r=explain_transition([1,2,3],[4,2,3],{1:2.,2:1.,3:0.,4:3.},{1:0,4:3},head_size=2)
+assert r["arrivals"]==[{"grade":3,"before_retrieval_rank":None,"after_retrieval_rank":1,"shared_reranker_score":3.}]
+assert r["departures"][0]["after_retrieval_rank"] is None
+assert r["exact_candidate_entries"]==1 and r["exact_candidate_exits"]==0
+""")

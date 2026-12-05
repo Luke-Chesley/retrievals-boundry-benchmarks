@@ -34,7 +34,27 @@ def join_index(old_ids, old_docs, fresh_ids, fresh_titles, encode_missing):
     return ids,index,len(new)
 
 
-def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, cohort="fresh"):
+def explain_transition(original, edited, scores, labels, head_size=10):
+    """Explain a paired head change without recording query strings or product IDs."""
+    before={int(j):i+1 for i,j in enumerate(original)}
+    after={int(j):i+1 for i,j in enumerate(edited)}
+    head=lambda ranks:sorted(ranks,key=lambda j:-scores[j])[:head_size]
+    a,b=head(before),head(after)
+    ah,bh=set(a),set(b)
+    def item(j):
+        return {"grade":labels.get(j),"before_retrieval_rank":before.get(j),
+                "after_retrieval_rank":after.get(j),"shared_reranker_score":scores[j]}
+    return {
+        "candidate_replacements":len(before.keys()-after.keys()),
+        "arrivals":[item(j) for j in b if j not in ah],
+        "departures":[item(j) for j in a if j not in bh],
+        "exact_candidate_entries":sum(labels.get(j)==3 for j in after.keys()-before.keys()),
+        "exact_candidate_exits":sum(labels.get(j)==3 for j in before.keys()-after.keys()),
+        "old_head_cutoff_score":scores[a[-1]],"new_head_cutoff_score":scores[b[-1]]
+    }
+
+
+def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, cohort="fresh", explain=False):
     """Score one common union per query; preserve rank order on score ties."""
     scorer,tokenizer=assets(cache)
     key=replay_key(states,texts,titles,truth,scorer,tokenizer,threads)
@@ -75,7 +95,30 @@ def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, c
         report[name]={"known_exact":int(values[:,0].sum()),"known_irrelevant":int(values[:,1].sum()),
                       "heads_changed":int(values[:,2].sum()),"mean_delta_per_query":dif.mean(0).tolist(),
                       "paired_interval":np.quantile(dif[boot].mean(1),[.025,.975],axis=0).tolist()}
-    return {"queries":len(texts),"statistics_order":["known Exact","known Irrelevant"],"by_arm":report}
+    out={"queries":len(texts),"statistics_order":["known Exact","known Irrelevant"],"by_arm":report}
+    if explain:
+        changed=[i for i in range(len(texts)) if any(r[i][2] for r in rows.values())]
+        details={k:[] for k in states}
+        if changed and prepared is None:
+            prepared=prepare(scorer,tokenizer,threads,want_hidden=False)
+        for i in changed:
+            candidates=sorted({int(j) for s in states.values() for j in s[i]})
+            logits,_=rerank([(texts[i],titles[j]) for j in candidates],scorer,tokenizer,threads,
+                            want_hidden=False,prepared=prepared)
+            scores=dict(zip(candidates,map(float,logits)))
+            for arm,r in rows.items():
+                if not r[i][2]:
+                    continue
+                d=explain_transition(states["identity"][i],states[arm][i],scores,truth[i])
+                if not d["arrivals"] or not d["departures"]:
+                    raise ValueError("Changed head did not reproduce")
+                counts=[sum(x["grade"]==g for x in d["arrivals"])-sum(x["grade"]==g for x in d["departures"])
+                        for g in (3,0)]
+                if counts!=[r[i][k]-rows["identity"][i][k] for k in range(2)]:
+                    raise ValueError("Explained grade change differs from matched replay")
+                details[arm].append({"cohort_query_ordinal":i+1,**d})
+        out["changed_head_attribution"]=details
+    return out
 
 
 def run(o):
@@ -199,7 +242,7 @@ def run(o):
             if progress and sum(enabled for _,enabled in head_actions)>1:
                 progress=progress.with_name(progress.stem+"-"+cohort+progress.suffix)
             out[cohort+"_heads"]=replay_fresh_heads(o.cache,o.threads,states[cohort],queries[cohort],
-                                                   titles,labels[cohort],progress,cohort)
+                                                   titles,labels[cohort],progress,cohort,o.explain_changed_heads)
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
 
 
@@ -220,6 +263,7 @@ if __name__=="__main__":
     p.add_argument("--audit-window",type=int,default=1024)
     p.add_argument("--audit-queries",type=int,default=192)
     p.add_argument("--replay-audit-heads",action="store_true")
+    p.add_argument("--explain-changed-heads",action="store_true")
     p.add_argument("--progress",type=Path)
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())
