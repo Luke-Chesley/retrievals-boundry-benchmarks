@@ -44,6 +44,8 @@ def run(o):
                "titles_reading_row": counts(titles), "design_queries_reading_row": counts(q),
                "test_queries_reading_row": counts(test),
                "scope": "Untruncated independent tokenizer counts include the target title and do not equal serving frequencies. Full-list ranking changes are not measured."}
+    if o.guard_dose and not o.audit_patch:
+        raise ValueError("Specify the passing-dose artifact with --audit-patch")
     if o.audit_patch and not o.served:
         raise ValueError("A score audit requires the served retrieval replay")
     if o.served:
@@ -51,7 +53,8 @@ def run(o):
         patch_query_keys = []
         patch_row = None
         if o.audit_patch:
-            dosage = json.loads(o.audit_patch.read_text())["dose_sweep"]["best_absolute_steps"][0]
+            dose_artifact = json.loads(o.audit_patch.read_text())["dose_sweep"]
+            dosage = dose_artifact["best_absolute_steps"][0]
             patch_row, col = dosage["parameter"]
             step = dosage["stored_integer_step"]
             if patch_row not in rows.values():
@@ -138,6 +141,9 @@ def run(o):
                              "largest_increase": float(np.max(delta)), "largest_decrease": float(np.min(delta)),
                              "queries_with_any_changed_pair": len({q for q, d in zip(patch_query_keys, delta) if d != 0})})
             payload["physical_external_score_audit"] = data
+            if o.guard_dose and patch_pairs:
+                from reranker_guard_dose import compare
+                payload["external_guard_dose_choice"] = compare(o, ranker, path, patch_pairs, patch_query_keys, dose_artifact, delta, before)
         else:
             payload["scope"] += ", but are not re-scored."
     o.out.write_text(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
@@ -152,4 +158,6 @@ if __name__ == "__main__":
     p.add_argument("--served", action="store_true")
     p.add_argument("--extra-row", action="append", default=[])
     p.add_argument("--audit-patch", type=Path)
+    p.add_argument("--guard-dose", action="store_true")
+    p.add_argument("--guard-margin-record", type=Path)
     run(p.parse_args())

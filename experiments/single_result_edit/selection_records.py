@@ -183,13 +183,17 @@ def export():
                      "esci-reranker-near-demote-full-byte-1.json",
                      "esci-reranker-near-demote-shrink-1.json",
                      "esci-reranker-near-demote-dose-1.json",
-                     "esci-reranker-near-demote-serving-limit-1.json"):
+                     "esci-reranker-near-demote-serving-limit-1.json",
+                     "esci-reranker-guarded-dose-target-1.json",
+                     "esci-reranker-guarded-dose-alternatives-target-1.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
         if "skip" in a:
             continue
-        if "dose_sweep" in a:
+        if a.get("physical_replay_source") in {"esci-reranker-guarded-dose-1.json", "esci-reranker-guarded-dose-alternatives-1.json"}:
+            method = "pass the target first, then minimize fit guard score movement and replay physical byte"
+        elif "dose_sweep" in a:
             method = "sweep the entire stored byte at a fixed successful coordinate and minimize absolute step"
         elif "shrink_search" in a:
             method = "two-byte amplitude grid and refinement against the routed cutoff, then minimize total step"
@@ -224,7 +228,7 @@ def export():
                    "other_pair_scores_changed": t["other_pair_scores_changed"]}
             for field in ("other_candidate_inputs_reading_row", "physical_batch_size", "physical_replay_source",
                           "catalog_titles_reading_row", "partial_isolation", "near_census_index",
-                          "initial_signed_step", "row_index_by_exposure", "screen_token_limit"):
+                          "initial_signed_step", "row_index_by_exposure", "screen_token_limit", "guard_replay_keys"):
                 if field in a:
                     row[field] = a[field]
             rerank.append(row)
@@ -238,6 +242,19 @@ def export():
                            "weights": [[f["parameter"], r["stored_float_delta"]]],
                            "before": f["float_standard_rank"], "after": r["target_new_rank"],
                            "other_pair_scores_changed": r["other_scores_changed"]})
+    for i in (4, 6):
+        name = f"esci-reranker-near-demote-float-search-{i}.json"
+        if not (ROOT / name).exists():
+            continue
+        a = load(name)
+        f = a.get("float_search", {})
+        for t in f.get("physical", []):
+            rerank.append({"artifact": name,
+                           "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+                           "target_rule": a["target_rule"], "near_census_index": i,
+                           "tensor": "bert.embeddings.word_embeddings.weight",
+                           "weights": [[t["parameter"], t["stored_delta"]]], "before": f["initial_rank"],
+                           "after": t["actual_rank"], "other_pair_scores_changed": t["other_scores_changed"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

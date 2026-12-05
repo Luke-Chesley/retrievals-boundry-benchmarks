@@ -28,7 +28,7 @@ def key_order(q):
     return hashlib.sha256(("esci-semrel-v1:"+q).encode()).digest()
 
 
-def sample(cache,fit_n,val_n,test_n,test_offset=0):
+def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False):
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -78,7 +78,8 @@ def sample(cache,fit_n,val_n,test_n,test_offset=0):
             ix[i,:len(row)],label[i,:len(row)]=map(np.asarray,zip(*row))
         padded[part]={"titles":[queries[q] for q,_ in examples],"qkeys":[q for q,_ in examples],
                       "idx":ix,"labels":label}
-    return padded,[products[d] for d in ids],len(overlap)
+    result = (padded,[products[d] for d in ids],len(overlap))
+    return (*result, ids) if return_ids else result
 
 
 def query_metrics(scores,lab):

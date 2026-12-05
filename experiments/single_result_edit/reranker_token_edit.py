@@ -320,7 +320,15 @@ def run(o):
         given = json.loads(Path(o.replay_weights_from).read_text())
         output["physical_replay_source"] = Path(o.replay_weights_from).name
         shortlist = []
-        for t in given["physical"][:o.physical]:
+        if "external_guard_dose_choice" in given:
+            picked = given["external_guard_dose_choice"]
+            keys = o.guard_replay_keys or ["guard_selected"]
+            source_rows = [{"parameter":picked["coordinate"],"stored_integer_step":picked[k]["step"]} for k in keys]
+            if o.guard_replay_keys:
+                output["guard_replay_keys"] = keys
+        else:
+            source_rows = given["physical"]
+        for t in source_rows[:o.physical]:
             row, c = t["parameter"]
             if row != wrow:
                 raise ValueError("Replay source uses a different row")
@@ -428,6 +436,11 @@ def run(o):
         if row != wrow:
             raise ValueError("Float control refers to a different token row")
         output["float_control"] = compare(o, pairs, at, tokenizer, scale, int(table[wrow,col]), col, wrow, evaluate)
+    if o.float_search:
+        from reranker_float_search import run as float_search
+        if not o.demote or not o.document_row or readers != 0:
+            raise ValueError("Float search scope requires a selected demotion target and zero other row readers")
+        output["float_search"] = float_search(o, pairs, at, tokenizer, wrow)
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
 
 
@@ -445,6 +458,7 @@ if __name__ == "__main__":
     p.add_argument("--demote", action="store_true")
     p.add_argument("--batch-size", type=int)
     p.add_argument("--replay-weights-from", type=Path)
+    p.add_argument("--guard-replay-keys", action="append")
     p.add_argument("--isolate-row-readers", action="store_true")
     p.add_argument("--catalog-guard", action="store_true")
     p.add_argument("--near-index", type=int, choices=range(7))
@@ -454,5 +468,7 @@ if __name__ == "__main__":
     p.add_argument("--shrink-beam-from", type=Path)
     p.add_argument("--dose-from", type=Path)
     p.add_argument("--float-from", type=Path)
+    p.add_argument("--float-search", action="store_true")
+    p.add_argument("--float-beam", action="store_true")
     p.add_argument("--screen-token-limit", type=int, choices=[96,128], default=128)
     run(p.parse_args())

@@ -2900,6 +2900,104 @@
       ]
     },
     {
+      "after": 11,
+      "artifact": "esci-reranker-guarded-dose-target-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 8,
+      "method": "pass the target first, then minimize fit guard score movement and replay physical byte",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "physical_replay_source": "esci-reranker-guarded-dose-1.json",
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          117
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-guarded-dose-alternatives-target-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "guard_replay_keys": [
+        "target_margin_003_then_mean",
+        "minimax_fit"
+      ],
+      "initial_signed_step": 8,
+      "method": "pass the target first, then minimize fit guard score movement and replay physical byte",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "physical_replay_source": "esci-reranker-guarded-dose-alternatives-1.json",
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          98
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-guarded-dose-alternatives-target-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "guard_replay_keys": [
+        "target_margin_003_then_mean",
+        "minimax_fit"
+      ],
+      "initial_signed_step": 8,
+      "method": "pass the target first, then minimize fit guard score movement and replay physical byte",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "physical_replay_source": "esci-reranker-guarded-dose-alternatives-1.json",
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          115
+        ]
+      ]
+    },
+    {
       "after": 10,
       "artifact": "esci-reranker-near-demote-float-1.json",
       "before": 5,
@@ -2950,6 +3048,158 @@
             46
           ],
           0.7675419449806213
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-search-4.json",
+      "before": 9,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 4,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-search-4.json",
+      "before": 9,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 4,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.5
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-search-4.json",
+      "before": 9,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 4,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            35
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-search-4.json",
+      "before": 9,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 4,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            341
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-search-6.json",
+      "before": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 6,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            362
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-search-6.json",
+      "before": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 6,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            325
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-search-6.json",
+      "before": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 6,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-search-6.json",
+      "before": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "near_census_index": 6,
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            325
+          ],
+          0.5
         ]
       ]
     }

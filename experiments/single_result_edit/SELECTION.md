@@ -314,3 +314,31 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cach
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_document_exposure.py --cache cache --served --extra-row replica1=18808 --extra-row replica4=12081 --audit-patch experiments/single_result_edit/esci-reranker-near-demote-dose-1.json --out experiments/single_result_edit/esci-reranker-document-replica-physical-exposure.json
 ```
+
+**Try selecting the dose to protect other queries.** I hashed the 119 exposed external queries into **59 fit guards** and **60 untouched audit queries**. Of the ten doses that passed the target’s cutoff test, the selector minimized fit mean absolute score movement; worst fit movement and absolute step broke ties. It picked **+117** instead of the minimum passing **+93**. Both physically demoted the target to #11 with all 499 same-list neighbors unchanged. The larger step reduced fit mean absolute drift **0.0408 → 0.0382** and held-out *maximum* drift **0.179 → 0.162**, but held-out *mean* drift **increased from 0.0325 to 0.0360**. No external scores stayed exact among the exposed pairs. The human-readable result reports physical ONNX measurements rather than assuming the instrumentation matches every off-target score. Fit-guard selection did not generalize on its own objective. [Guard selections and held-out comparisons](esci-reranker-guarded-dose-1.json) · [physical target check](esci-reranker-guarded-dose-target-1.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_document_exposure.py --cache cache --served --extra-row replica1=18808 --extra-row replica4=12081 --audit-patch experiments/single_result_edit/esci-reranker-near-demote-dose-1.json --guard-dose --out experiments/single_result_edit/esci-reranker-guarded-dose-1.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --screen-token-limit 96 --physical 1 --near-index 1 --replay-weights-from experiments/single_result_edit/esci-reranker-guarded-dose-1.json --out experiments/single_result_edit/esci-reranker-guarded-dose-target-1.json
+```
+
+**Carry the off-target score replay through the served list.** For the +93 edit, the head audit reconstructs the frozen E5 top-500 of each exposed official-test query. It scores the original MiniLM with just the edited-row readers isolated, then physically scores those reader pairs with the edited checkpoint under the same singleton rule. The other batches cannot read the edited row, so their scores can be carried through exactly. This compares the complete 500-item reranking lists under a matched serving policy. Across **all 119** exposed lists, **two** top-ten lists changed order and **zero** changed membership. The patched title was already in the top ten for both lists and remained there. This sounds much smaller than “119 scores changed” because most of the score movement happened well below the head cutoff. Only **three** of the 1,190 served slots had ESCI judgments, so this is useful evidence on list stability, not a meaningful judgment of off-target relevance. [Full exposed-list replay](esci-reranker-document-replica-head-audit.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_exposure_head.py --cache cache
+```
+
+Two alternative guard objectives gave the same lesson. A post-hoc **0.03 target margin floor** plus minimum fit mean picked **+98** (target margin **+0.0353**), with held-out mean/worst changes **0.0331 / 0.1794**, versus **0.0325 / 0.1786** for +93. Fit minimax picked **+115** (target margin about **+0.0017**), improving fit max **0.554 → 0.308** but worsening held-out max to **0.196**. The mean, tail and target buffer are different objectives. These thresholds were exploratory, not an independent replication. [Alternative guard objectives](esci-reranker-guarded-dose-alternatives-1.json) · [physical alternative target replays](esci-reranker-guarded-dose-alternatives-target-1.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_document_exposure.py --cache cache --served --extra-row replica1=18808 --extra-row replica4=12081 --audit-patch experiments/single_result_edit/esci-reranker-near-demote-dose-1.json --guard-dose --guard-margin-record experiments/single_result_edit/esci-reranker-near-demote-float-1.json --out experiments/single_result_edit/esci-reranker-guarded-dose-alternatives-1.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --screen-token-limit 96 --physical 2 --near-index 1 --replay-weights-from experiments/single_result_edit/esci-reranker-guarded-dose-alternatives-1.json --guard-replay-keys target_margin_003_then_mean --guard-replay-keys minimax_fit --out experiments/single_result_edit/esci-reranker-guarded-dose-alternatives-target-1.json
+```
+
+**Try the float model on the other two reranker misses.** I preserved the same already chosen bad result and rare title row. I screened both signs at 0.125 on all 384 float coordinates, tested four magnitudes (up to 0.75) on the best 16 distinct columns, then materialized the top four proposals. Replica 4 remained **#9**; replica 6 went **#4 → #7**, still inside the top ten. Eight physical trials preserved every other score under standard batching. Switching from quantized to float scoring did not turn these harder cases into one-weight repairs on this budget. [Float replica 4](esci-reranker-near-demote-float-search-4.json) · [float replica 6](esci-reranker-near-demote-float-search-6.json).
+
+```sh
+for i in 4 6; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --near-index "$i" --float-search --out "experiments/single_result_edit/esci-reranker-near-demote-float-search-$i.json"
+done
+```

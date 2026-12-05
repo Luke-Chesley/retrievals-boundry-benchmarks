@@ -83,3 +83,13 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(abs(best["stored_integer_step"]), min(map(abs, passing)))
         self.assertEqual(best["actual_rank"], 11)
         self.assertEqual(best["other_pair_scores_changed"], 0)
+
+    def test_external_head_exposure_counts_order_and_membership_separately(self):
+        import json
+
+        result = json.loads((p.parent / "esci-reranker-document-replica-head-audit.json").read_text())
+        self.assertEqual(result["eligible_lists"], result["audited_lists"])
+        self.assertEqual(result["audited_lists"], len(result["cases"]))
+        for key in ("ordered_head_changes", "head_membership_changes", "judged_top10_before"):
+            self.assertEqual(result["totals"][key], sum(row[key] for row in result["cases"]))
+        self.assertGreater(result["totals"]["ordered_head_changes"], result["totals"]["head_membership_changes"])
