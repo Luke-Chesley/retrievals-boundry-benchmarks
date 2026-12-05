@@ -495,3 +495,15 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py --cache cache --joint-from 17 --joint-to 46 --out experiments/single_result_edit/wands-reranker-robust-coordinate-gated-2.json
 ```
+
+**The smaller fitted dose did not retain the larger dose's held-out advantage.** With coordinate 176 at −24 locked, I repeated exactly the same 13 wording checks and 74 exposed-list comparisons used for coordinate 110. It corrected **two of the five** held-out phrasings that still had the bad item in the original top ten, matching +1 and trailing +47 (**three of five**). None of the eight already-correct checks regressed past the cutoff. The 74-list audit was identical at the aggregate level (147 changed scores, one reordered top ten, no membership changes, unchanged judgment totals); three high-exposure lists remained outside the replay. Minimum fitted dose and wording generalization are different selection objectives. [Locked comparison](wands-reranker-robust-coordinate-heldout-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --head --variants --variants-extended --robust-dose-record experiments/single_result_edit/wands-reranker-robust-coordinate-gated-2.json --out experiments/single_result_edit/wands-reranker-robust-coordinate-heldout-2.json
+```
+
+**Count the opportunities before searching for weights.** I screened the entire 74-query WANDS cohort pre-enriched by a judged Irrelevant in E5's top ten, not just the first four. In the frozen MiniLM reranking stage, 53 of those lists still had a judged Irrelevant in the head. The lowest-ranked judged Irrelevant had at least one title-only row read by no other list item in 30 cases. Only **8 of the 74** met both this lexical isolation requirement and a predeclared margin of at most **0.30** logits above the original #11 (3 at most 0.10). This is the opportunity count before editing, not a success rate. [WANDS opportunity census](wands-reranker-opportunity.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_opportunity.py --cache cache
+```
