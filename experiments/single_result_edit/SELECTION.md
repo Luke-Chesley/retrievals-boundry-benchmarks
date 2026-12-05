@@ -870,3 +870,46 @@ for r in 894 1004; do
     --wording --probes 64 --recipes "$recipe" --out "/tmp/minilm-wording-$r.json"
 done
 ```
+
+**Choose BGE weights for final head quality, then fix the scoring context.** I widened the retriever screen to four rows and up to 24 signed directions per row at magnitude at most 0.45. Of each target's feasible edits I rescored the union of the top 500s from up to 24 proposals. I selected only edits that put the chosen item in the head, increased known Exact and did not increase known Irrelevant. I rechecked those conditions after writing the scalars. The #700 stored change **[6212, 255] −0.39760521054267883** and #571 change **[6212, 364] +0.10483260452747345** each added one known Exact on separate standard-batch physical replays; two earlier #571 proposals failed the physical head check. In the independent query audit both changed two of 7,676 query lists, with 23 and 11 candidate replacements respectively. Five titles read the shared row. [Head-aware physical search](esci-downstream-selected-edit-bge-head-aware.json) · [External audit](esci-downstream-selected-edit-bge-head-audit.json).
+
+The quantized cross-encoder's output depends on what it batches together, so exact head counts from two different score maps are not directly comparable. For #700, rescoring the same 577-pair union for both old and new weights showed **2 → 4** known Exact with standard batches, and **3 → 4** with one pair per inference. The new weight reduced candidate replacements **44 → 41** relative to the earlier weight, but did **not** improve the known Exact count beyond it on either shared map. For #571, none of 24 proposals passed the downstream grade-and-head screen when using singleton inference, although 21 passed the standard-batch screen. [Shared-map comparison](esci-downstream-selected-edit-bge-head-context.json) · [Singleton selection control](esci-downstream-selected-edit-bge-head-singletons.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model bge \
+  --admission-source "$X/esci-reranker-wide-admission-bge.json" --structural-probe \
+  --tokens 4 --shortlist 24 --cap .45 --targets-per-band 8 --reranker-shortlist 24 \
+  --out "$X/esci-downstream-selected-edit-bge-head-aware.json"
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model bge \
+  --admission-source "$X/esci-reranker-wide-admission-bge.json" --admission-rank 571 --structural-probe \
+  --tokens 4 --shortlist 24 --cap .45 --reranker-shortlist 24 --reranker-singletons \
+  --out "$X/esci-downstream-selected-edit-bge-head-singletons.json"
+for policy in batch singleton; do
+  mode=''
+  probes='32 48 64'
+  if [ "$policy" = singleton ]; then mode=--singleton-scorer; probes=64; fi
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model bge --target-rank 700 \
+    --admission "$X/esci-reranker-wide-admission-bge.json" --shared-exact $mode \
+    --recipes "$X/esci-downstream-selected-edit-bge.json" "$X/esci-downstream-selected-edit-bge-head-aware.json" \
+    --probes $probes --out "/tmp/bge-700-$policy.json"
+done
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model bge \
+  --membership-histogram --source esci-downstream-selected-edit-bge-head-aware.json \
+  --out "$X/esci-downstream-selected-edit-bge-head-audit.json"
+```
+
+**Do the two BGE repairs add up?** On the same query and a single context-independent cross-encoder score map, the #700 scalar alone increased known Exact **3 → 4**. The #571 scalar alone left the count at three. Applying both stored scalars moved the two candidates from **#700/#571 to #442/#358**, but still left the head at four known Exact, with 46 candidate replacements versus 41 for the #700 scalar alone. Both candidates were already at reranker #3 and #6 with the #700 scalar alone, and kept exactly those ranks when composed. The second scalar did not buy another Exact slot. [Composed physical replay](esci-downstream-selected-edit-bge-composed.json).
+
+I then required both items to enter the exact top 500 and explicitly targeted **two additional known Exact slots** in the singleton-scored head. I estimated both signed item-versus-cutoff slopes on five token rows and bounded the absolute scalar change at 0.65. **23** candidates cleared both retrieval margins; **none** passed the downstream requirement on the common 841-pair score map. This tests one-scalar directions in the stated bounded shortlist, not the existence of a larger effective edit. [Joint target search](esci-downstream-selected-edit-bge-joint.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_compose_siblings.py" --cache cache --model bge \
+  --admission "$X/esci-reranker-wide-admission-bge.json" --recipe "$X/esci-downstream-selected-edit-bge-head-aware.json" \
+  --ranks 700 571 --out "$X/esci-downstream-selected-edit-bge-composed.json"
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model bge \
+  --admission-source "$X/esci-reranker-wide-admission-bge.json" --admission-rank 700 --admission-sibling-rank 571 \
+  --structural-probe --tokens 5 --shortlist 32 --cap .65 --reranker-shortlist 24 --reranker-singletons \
+  --min-exact-gain 2 --out "$X/esci-downstream-selected-edit-bge-joint.json"
+```

@@ -48,6 +48,12 @@ def instrument(model, width):
 def run(o):
     if o.model == "minilm" and o.dataset != "esci":
         raise ValueError("MiniLM item vectors are configured for ESCI only")
+    if (o.reranker_shortlist or o.reranker_singletons) and not o.admission_source:
+        raise ValueError("The downstream selection requires oracle admission evidence")
+    if o.reranker_singletons and not o.reranker_shortlist:
+        raise ValueError("--reranker-singletons requires a downstream shortlist")
+    if o.admission_sibling_rank is not None and (not o.admission_source or o.admission_rank is None or o.ivf_probes):
+        raise ValueError("A two-item exact search requires both oracle ranks and no IVF budget")
     if not 1 <= o.target_cut <= K:
         raise ValueError("The target cutoff must be between 1 and 500")
     import onnx
@@ -145,6 +151,7 @@ def run(o):
             picked.append(selected)
 
     selected_from_admission = None
+    siblings={}
     if o.admission_source:
         if o.dataset != "esci":
             raise ValueError("The pinned admission evidence is for ESCI")
@@ -178,6 +185,12 @@ def run(o):
                 if support_ids[qi]-prefix_ids-corpus_tokens and (o.admission_rank is None or before==o.admission_rank)]
         if o.admission_rank is not None:
             selected_from_admission["requested_baseline_rank"]=o.admission_rank
+        if o.admission_sibling_rank is not None:
+            if o.admission_sibling_rank == o.admission_rank:
+                raise ValueError("Pick two different original ranks")
+            siblings={qi:item for _,before,qi,item in candidates if before==o.admission_sibling_rank}
+            viable=[row for row in viable if row[2] in siblings]
+            selected_from_admission["requested_sibling_baseline_rank"]=o.admission_sibling_rank
         selected_from_admission["eligible_targets_with_any_token_row"]=len(viable)
         picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
 
@@ -287,10 +300,16 @@ def run(o):
 
         tail = int(stable_top(base_scores[i], o.target_cut)[-1])
         do = d[item] - d[tail]
+        same_query_item=siblings.get(i)
+        sibling_delta=None if same_query_item is None else d[same_query_item]-d[tail]
+        def required_rank(scores):
+            primary=rank(scores,item)
+            return primary if same_query_item is None else max(primary,rank(scores,same_query_item))
         original = forward(-1, [(0, 0.)])[0]
         if np.max(np.abs(original - baseline[i])) > 2e-5:
             raise ValueError("Instrumented no-op does not preserve target")
         margin = float(do @ original)
+        sibling_margin=None if sibling_delta is None else float(sibling_delta@original)
         center_margin=None
         additional=[]
         if centroids is not None:
@@ -348,7 +367,16 @@ def run(o):
             pooled = forward(token, perturb)
             der = ((pooled[width:] - pooled[:width]) @ do) / (2 * radius)
             guess = np.divide(-margin, der, out=np.full_like(der, np.inf), where=np.abs(der) > 1e-8)
-            if centroids is None:
+            if centroids is None and same_query_item is not None:
+                sibling_der=((pooled[width:]-pooled[:width])@sibling_delta)/(2*radius)
+                estimates=[]
+                for j in range(width):
+                    for sign in (-1,1):
+                        needs=[0. if m>=0 else (-m/(sign*f) if sign*f>1e-8 else float("inf"))
+                               for m,f in ((margin,der[j]),(sibling_margin,sibling_der[j]))]
+                        estimates.append((max(needs),j,sign))
+                candidates=[(j,sign,need) for need,j,sign in sorted(estimates)[:o.shortlist] if np.isfinite(need)]
+            elif centroids is None:
                 candidates=[(int(j),np.sign(guess[j]),abs(guess[j])) for j in np.argsort(np.abs(guess),kind="stable")[:o.shortlist]
                             if np.isfinite(guess[j])]
             else:
@@ -373,7 +401,7 @@ def run(o):
                     z = unit(forward(token, [(j, sign * mag)]))[0]
                     if not passes_cells(z):
                         return K+1
-                    return rank(z @ d.T, item)
+                    return required_rank(z @ d.T)
 
                 while dv < o.cap and r(dv) > o.target_cut:
                     dv = min(o.cap, dv * 1.6)
@@ -430,7 +458,37 @@ def run(o):
             reported["selector"] = "Least guard token exposure, then target membership churn, then fewest survivor order changes."
         elif o.target_swaps_first:
             reported["selector"] = "Least guard token exposure, then least target top-500 set churn, then smallest change."
-        for support, _, token, j, delta in sorted(feasible, key=precedence)[:3]:
+        candidates=sorted(feasible, key=precedence)
+        if o.reranker_shortlist and candidates:
+            from verifier_cache import assets, run as rerank
+            candidates=candidates[:o.reranker_shortlist]
+            proposed=[stable_top(unit(forward(t,[(j,v)]))[0]@d.T,K) for _,_,t,j,v in candidates]
+            union=list(dict.fromkeys(int(j) for order in (original_target_order,*proposed) for j in order))
+            model,tpath=assets(o.cache)
+            logits,_=rerank([(q[i],docs[j]) for j in union],model,tpath,o.threads,want_hidden=False,
+                            isolate_indices=range(len(union)) if o.reranker_singletons else ())
+            by_doc=dict(zip(union,map(float,logits)))
+
+            def head(order):
+                return sorted(map(int,order),key=lambda j:-by_doc[j])[:10]
+
+            before_head=head(original_target_order)
+            known_exact_before=sum(rel[i].get(j)==3 for j in before_head)
+            known_bad_before=sum(rel[i].get(j)==0 for j in before_head)
+            selected=[]
+            for c,order in zip(candidates, proposed):
+                after_head=head(order)
+                gain=sum(rel[i].get(j)==3 for j in after_head)-known_exact_before
+                bad_change=sum(rel[i].get(j)==0 for j in after_head)-known_bad_before
+                if (gain>=o.min_exact_gain and bad_change<=0 and item in after_head and
+                    (same_query_item is None or same_query_item in after_head)):
+                    selected.append((-gain, bad_change, c))
+            reported["downstream_weight_screen"]={"proposals":len(candidates),"scored_union":len(union),
+                                                  "passed_known_grade_and_target_head":len(selected),
+                                                  "batch_policy":"one pair per inference" if o.reranker_singletons else "standard length-sorted batches"}
+            reported["selector"]="Prefer actual known Exact head gain with no increase in known Irrelevant on a common reranker score map, then least exposure and amplitude."
+            candidates=[c for _,_,c in sorted(selected)]
+        for support, _, token, j, delta in candidates[:3]:
             m = onnx.ModelProto()
             m.CopyFrom(src)
             init = next(p for p in m.graph.initializer if p.name == WORD)
@@ -464,7 +522,7 @@ def run(o):
                 equal = np.all(physical == baseline, axis=1)
                 independent_rows = independent
             verified_vec=unit(physical[i][None])[0]
-            if rank(verified_vec @ d.T, item) > o.target_cut:
+            if required_rank(verified_vec @ d.T) > o.target_cut:
                 continue
             if not passes_cells(verified_vec):
                 continue
@@ -497,7 +555,8 @@ def run(o):
                 new_order=stable_top(score,K)
                 union=list(dict.fromkeys([*map(int,original_target_order),*map(int,new_order)]))
                 model,tpath=assets(o.cache)
-                logits,_=rerank([(q[i],docs[j]) for j in union],model,tpath,o.threads,want_hidden=False)
+                logits,_=rerank([(q[i],docs[j]) for j in union],model,tpath,o.threads,want_hidden=False,
+                            isolate_indices=range(len(union)) if o.reranker_singletons else ())
                 lookup=dict(zip(union,map(float,logits)))
                 old_head=sorted(map(int,original_target_order),key=lambda j:-lookup[j])[:10]
                 new_head=sorted(map(int,new_order),key=lambda j:-lookup[j])[:10]
@@ -508,6 +567,16 @@ def run(o):
                     "known_irrelevant_before":sum(rel[i].get(j)==0 for j in old_head),
                     "known_irrelevant_after":sum(rel[i].get(j)==0 for j in new_head),
                     "head_membership_replacements":len(set(new_head)-set(old_head))}
+                replay=reported["physical"][-1]["frozen_reranker_replay"]
+                if same_query_item is not None:
+                    replay["sibling_exact_retrieval_rank"]=rank(score,same_query_item)
+                    replay["sibling_reranker_rank"]=new_ranks.index(same_query_item)+1
+                if o.reranker_shortlist and (replay["known_exact_after"]-replay["known_exact_before"]<o.min_exact_gain or
+                                            replay["known_irrelevant_after"]>replay["known_irrelevant_before"] or item not in new_head or
+                                            (same_query_item is not None and same_query_item not in new_head)):
+                    reported["physical"].pop()
+                    reported["physical_head_rejections"]=reported.get("physical_head_rejections",0)+1
+                    continue
             if centroids is not None:
                 from approximate_index_replay import query_ivf
 
@@ -572,6 +641,10 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--admission-source",type=Path)
     p.add_argument("--admission-rank",type=int,help="Optionally restrict to oracle misses at this exact original rank.")
+    p.add_argument("--admission-sibling-rank",type=int,help="Require a second oracle miss on the same query to also enter.")
+    p.add_argument("--min-exact-gain",type=int,default=1,choices=range(1,11),help="Minimum known Exact head gain when selecting with the reranker.")
+    p.add_argument("--reranker-shortlist",type=int,default=0,help="Among this many retriever-feasible edits, physically check ones with known head gain.")
+    p.add_argument("--reranker-singletons",action="store_true",help="Use one pair per inference for downstream selection and physical replay.")
     p.add_argument("--ivf-probes",type=int,choices=range(1,65))
     p.add_argument("--ivf-seeds",type=int,nargs="+",help="Require cell admission on each of these frozen index builds.")
     p.add_argument("--ivf-grid-steps",type=int,choices=range(1,33),help="Fixed nonzero signed amplitudes per coordinate up to the cap.")

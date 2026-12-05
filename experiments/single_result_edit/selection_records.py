@@ -135,7 +135,8 @@ def export():
                      "esci-downstream-selected-edit-minilm-deep.json", "esci-downstream-selected-edit-minilm-894-aware-24.json",
                      "esci-downstream-selected-edit-minilm-894-aware-32.json",
                      "esci-downstream-selected-edit-minilm-894-aware-48.json",
-                     "esci-downstream-selected-edit-bge-head-aware.json"):
+                     "esci-downstream-selected-edit-bge-head-aware.json", "esci-downstream-selected-edit-bge-head-singletons.json",
+                     "esci-downstream-selected-edit-bge-joint.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
@@ -150,6 +151,10 @@ def export():
                 metadata.update({k: a[k] for k in ("ivf_selection_seeds", "ivf_grid_nonzero_steps_per_sign") if k in a})
                 if "approximate_replay" in r:
                     metadata["approximate_replay"] = r["approximate_replay"]
+                sibling=a.get("downstream_selected_target",{}).get("requested_sibling_baseline_rank")
+                if sibling is not None:
+                    metadata["joint_sibling_baseline_rank"]=sibling
+                    method = "screen signed coordinates against both same-query item cutoffs; require known head gain in physical replay"
                 if "downstream_weight_screen" in t:
                     method = "guard-token and exact margin shortlist, then known-grade head screen with a common frozen reranker score map"
                 edits = [[r["token_row_and_coordinate"], r["stored_delta"]]]

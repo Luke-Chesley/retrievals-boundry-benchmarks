@@ -11875,6 +11875,62 @@
       ]
     },
     {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-bge-head-aware.json",
+      "before": 700,
+      "dataset": "esci",
+      "downstream_weight_screen": {
+        "passed_known_grade_and_target_head": 9,
+        "proposals": 9,
+        "scored_union": 699
+      },
+      "method": "guard-token and exact margin shortlist, then known-grade head screen with a common frozen reranker score map",
+      "model": "bge",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "Prefer actual known Exact head gain with no increase in known Irrelevant on a common reranker score map, then least exposure and amplitude.",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            6212,
+            255
+          ],
+          -0.39760521054267883
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-bge-head-aware.json",
+      "before": 571,
+      "dataset": "esci",
+      "downstream_weight_screen": {
+        "passed_known_grade_and_target_head": 21,
+        "proposals": 24,
+        "scored_union": 678
+      },
+      "method": "guard-token and exact margin shortlist, then known-grade head screen with a common frozen reranker score map",
+      "model": "bge",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "Prefer actual known Exact head gain with no increase in known Irrelevant on a common reranker score map, then least exposure and amplitude.",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            6212,
+            364
+          ],
+          0.10483260452747345
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,

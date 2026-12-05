@@ -172,6 +172,9 @@ def run(o):
                           "known_irrelevant_top10":sum(y.get(j)==0 for j in head),
                           "target_rerank":served.index(item)+1 if item in served else None,
                           "candidate_replacements":500-len(set(order)&set(exact))}
+            if o.siblings:
+                states[name]["rerank_positions_by_original_rank"]={
+                    str(r):served.index(j)+1 if j in served else None for r,j in sibling_items.items()}
         out["shared_exact_reranker"]={"scored_union":len(ids),"states":states,
                                       "batch_policy":"one pair per inference" if o.singleton_scorer else "standard length-sorted batches"}
     if o.model != "e5":
