@@ -26723,6 +26723,256 @@
           "tensor": "encoder.layer.5.output.LayerNorm.weight"
         }
       ]
+    },
+    {
+      "arm": "hinge_near_zero",
+      "artifact": "../quantized_weight_edit/minilm-cutoff-reserve-sensitivity.json",
+      "method": "optimize mean hinge or number of predicted crossings with 1e-6 margin, protect old incumbent margins, and validate physically",
+      "support_budget": 64,
+      "target_rule": "judged Exact at baseline ranks 501\u20131000 versus grade-free score at rank 500",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 3,
+          "stored_delta": -0.012243211269378662,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 9,
+          "stored_delta": 0.00036787986755371094,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 62,
+          "stored_delta": 0.01177266240119934,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 67,
+          "stored_delta": -0.015459537506103516,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 80,
+          "stored_delta": -0.0003515481948852539,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 91,
+          "stored_delta": 0.05221140384674072,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 98,
+          "stored_delta": -0.01874321699142456,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 120,
+          "stored_delta": 0.006149470806121826,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 126,
+          "stored_delta": 0.01222681999206543,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 136,
+          "stored_delta": 0.011438310146331787,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 157,
+          "stored_delta": -0.011808335781097412,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 160,
+          "stored_delta": -0.03121429681777954,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 165,
+          "stored_delta": 0.0009260177612304688,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 177,
+          "stored_delta": 0.0072647929191589355,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 183,
+          "stored_delta": -0.0077391862869262695,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 198,
+          "stored_delta": 0.037181973457336426,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 200,
+          "stored_delta": -0.001293957233428955,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 207,
+          "stored_delta": -0.04711705446243286,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 215,
+          "stored_delta": 0.0026190876960754395,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 220,
+          "stored_delta": -0.009710729122161865,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 224,
+          "stored_delta": -0.0054261088371276855,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 227,
+          "stored_delta": -0.0146942138671875,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 234,
+          "stored_delta": 0.021968424320220947,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 236,
+          "stored_delta": 0.044981420040130615,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 238,
+          "stored_delta": -0.010979413986206055,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 240,
+          "stored_delta": -0.02862250804901123,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 259,
+          "stored_delta": -0.0036267638206481934,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 261,
+          "stored_delta": -0.00924527645111084,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 270,
+          "stored_delta": -0.01140671968460083,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": -0.018287301063537598,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 296,
+          "stored_delta": 0.00032466650009155273,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 352,
+          "stored_delta": 0.005465984344482422,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 377,
+          "stored_delta": 0.007131516933441162,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
+      "arm": "count_near_zero",
+      "artifact": "../quantized_weight_edit/minilm-cutoff-reserve-sensitivity.json",
+      "method": "optimize mean hinge or number of predicted crossings with 1e-6 margin, protect old incumbent margins, and validate physically",
+      "support_budget": 16,
+      "target_rule": "judged Exact at baseline ranks 501\u20131000 versus grade-free score at rank 500",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 53,
+          "stored_delta": 0.0016044974327087402,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 98,
+          "stored_delta": 0.0020224452018737793,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 99,
+          "stored_delta": -0.0006922483444213867,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 103,
+          "stored_delta": -0.0050095319747924805,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 179,
+          "stored_delta": -0.00945347547531128,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 198,
+          "stored_delta": 0.007077574729919434,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 200,
+          "stored_delta": 0.0015844106674194336,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 224,
+          "stored_delta": 0.002741992473602295,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 236,
+          "stored_delta": -0.009491026401519775,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 240,
+          "stored_delta": -0.012843728065490723,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 249,
+          "stored_delta": -0.013357147574424744,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 276,
+          "stored_delta": -0.0033777356147766113,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": -0.005905210971832275,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
     }
   ]
 }

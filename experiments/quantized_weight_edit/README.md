@@ -178,3 +178,12 @@ PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache --count-crossin
 ```
 
 **Result.** The full-bank hinge controls reproduced their selected stored weights and candidate metrics. The mixed-integer arm found up to **six** protected predicted fit crossings, versus zero at the same 64-coordinate and L1 0.48 hinge setting. Its optimistic screening bound at that setting was 210 before incumbent guard constraints, not an estimate of how many can jointly cross. The largest proposals ran out of time with large reported gaps. Every simulated validation Exact gain was +0.087 points but admitted one additional known Irrelevant, and the one crossing achieved at the smaller 64-coordinate/L1 0.08 menu point did not improve validation Exact. The unchanged guardrails selected identity, so there was no alternative checkpoint to promote or test on held-out queries. [Full solver diagnostics and matched controls](minilm-count-crossings-lp.json).
+
+**Margin sensitivity.** Repeat paired hinge and crossing-count arms on the same full bank at 0.000001 rather than 0.001. The relaxed hinge chose 33 weights under L1 0.48; it gained no held-out Exact and added two original / one fresh known Irrelevant. The relaxed count arm chose **13 stored scales** under L1 0.08 and a 16-coordinate proposal. Its local fit solution predicted eight crossings (solver reported 2.2% relative gap), and it physically gained the same +0.087 validation Exact points with 92 replacements instead of 280 for the original full-bank hinge. On the original held-out cohort, count yielded **+0.056 Exact points** (95% paired interval **[0.000,+0.167]**), the same aggregate gain as the original full-bank hinge, with **214** instead of 525 replacements. Fresh Exact and both Substitute recalls stayed flat; no additional known Irrelevant appeared on either cohort. This is lower collateral at a small, uncertain candidate gain, not a proven final-head lift. [All exact weights, controls, solver gaps and replay metrics](minilm-cutoff-reserve-sensitivity.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache --count-crossings --near-zero-crossing \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-cutoff-reserve-sensitivity.json"
+```

@@ -509,6 +509,17 @@ def export():
                              "target_rule":"judged Exact at baseline ranks 501–1000 versus grade-free score at rank 500",
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
+    near_zero = ROOT.parent/"quantized_weight_edit"/"minilm-cutoff-reserve-sensitivity.json"
+    if near_zero.exists():
+        a = json.loads(near_zero.read_text())
+        for label in ("hinge_near_zero","count_near_zero"):
+            trial = a["methods"][label]
+            if trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+near_zero.name,
+                             "method":"optimize mean hinge or number of predicted crossings with 1e-6 margin, protect old incumbent margins, and validate physically",
+                             "target_rule":"judged Exact at baseline ranks 501–1000 versus grade-free score at rank 500",
+                             "arm":label,"support_budget":trial["chosen"]["support"],
+                             "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue

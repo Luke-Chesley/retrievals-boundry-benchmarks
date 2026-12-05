@@ -30,7 +30,7 @@ def margin_gradient(rounded, direction, normalized_hidden, positive_minus_negati
     return margin,jac
 
 
-def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,preserve):
+def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,preserve,goal=.001):
     """Minimize mean positive hinge slack under an L1 budget and guard floors."""
     a=np.asarray(repair_jac)[:,indices]
     g=np.asarray(protect_jac)[:,indices]
@@ -41,7 +41,7 @@ def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,
     cap=sparse.csr_matrix(np.r_[np.ones(2*k),np.zeros(n)][None,:])
     # Each known incumbent must retain a fraction of its original positive margin.
     weights=np.r_[np.full(2*k,1e-5),np.full(n,1/n)]
-    b=np.r_[repair_margin-.001,(1-preserve)*np.maximum(protect_margin,0.),budget]
+    b=np.r_[repair_margin-goal,(1-preserve)*np.maximum(protect_margin,0.),budget]
     result=linprog(weights,A_ub=sparse.vstack((repair,guard,cap),format="csr"),b_ub=b,
                    bounds=[(0.,.08)]*(2*k)+[(0.,None)]*n,method="highs")
     if not result.success:

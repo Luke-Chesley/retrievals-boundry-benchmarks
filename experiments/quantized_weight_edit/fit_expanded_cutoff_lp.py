@@ -77,7 +77,12 @@ def run(o):
     if o.count_crossings:
         banks["count_crossings_full"]=banks["plus_all"]
         result["scope"] += " A mixed-integer full-bank arm maximizes the number of predicted cutoff crossings, not mean hinge slack."
+    if o.near_zero_crossing:
+        banks["hinge_near_zero"]=banks["plus_all"]
+        banks["count_near_zero"]=banks["plus_all"]
+        result["scope"] += " Repeat both full-bank objectives at the near-zero score margin of 0.000001 with the same budgets and guards."
     for label,positives in banks.items():
+        goal=1e-6 if label.endswith("near_zero") else .001
         print(label,len(positives),sum(map(len,positives.values())),flush=True)
         comp=cutoff_negatives(combined,positives)
         rm,rj=linearize(qat,x,h,docs,levels,pack(positives,comp))
@@ -86,12 +91,12 @@ def run(o):
         for dim in (16,32,64):
             for budget in (.08,.24,.48):
                 diag={}
-                if label=="count_crossings_full":
-                    change,diag=fit_crossings(rm,rj,gm,gj,support[:dim],budget)
+                if label.startswith("count_"):
+                    change,diag=fit_crossings(rm,rj,gm,gj,support[:dim],budget,reserve=goal)
                 else:
-                    change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75)
-                    if o.count_crossings:
-                        diag["solver_crossings"]=int(np.sum(rm+rj@change>=.001-2e-7))
+                    change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75,goal=goal)
+                    if o.count_crossings or o.near_zero_crossing:
+                        diag["solver_crossings"]=int(np.sum(rm+rj@change>=goal-2e-7))
                 sim=qat.score_ranks(raw["val"]+hidden["val"]*change,docs,levels,500)
                 trials.append(({"support":dim,"l1_budget":budget,"nonzero_proposal":int(np.count_nonzero(change)),**stats(sim),**diag},change))
         shortlist=sorted((t for t in trials if eligible(t[0])),
@@ -142,5 +147,6 @@ if __name__=="__main__":
     p.add_argument("--fresh-queries",type=int,default=96)
     p.add_argument("--extra-fit",type=int,default=4096)
     p.add_argument("--count-crossings",action="store_true",help="Add a time-bounded mixed-integer full-bank arm")
+    p.add_argument("--near-zero-crossing",action="store_true",help="Add matched near-zero margin hinge and count arms")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())
