@@ -656,3 +656,11 @@ Moving the same coordinate farther (**âˆ’0.122013**) gave a rank buffer **#538 â
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --dataset esci --admission-source experiments/single_result_edit/esci-reranker-wide-admission.json --structural-probe --tokens 2 --shortlist 8 --target-cut 490 --out experiments/single_result_edit/esci-downstream-selected-edit-buffered.json
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_full_retail.py --cache cache --dataset esci --source esci-downstream-selected-edit-query.json --out experiments/single_result_edit/esci-downstream-selected-audit.json
 ```
+
+**The downstream-selected repair survives a moderate IVF budget, not a tight one.** I froze the same 64-cell sampled ESCI index and reran both physical query-side edits. Neither admitted the target at **2, 4, 8 or 16** probed cells. At **32, 48 and 64**, both admitted it, MiniLM placed it **#7**, and the head gained one known Exact under matched union scores. Explicit candidate admission worked even at the smaller probe budgets; that control changes the candidate set, not the model. These are measurements of this frozen index and one chosen error.
+
+I also re-encoded all **144** title readers in matched batches. Doing so moved the smaller edit from exact rank 500 to **484**, and the buffered edit from 490 to **466**, keeping the target at reranker #7. But the document-side score change then reached **all 256** ESCI test query rows, before any matched query-side updates to those other queries. Reindexing improved this target's admission while defeating the broader isolation goal. [IVF and title re-encoding comparisons](esci-downstream-selected-ann.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/esci_downstream_selected_ann.py --cache cache --recipes experiments/single_result_edit/esci-downstream-selected-edit-query.json experiments/single_result_edit/esci-downstream-selected-edit-buffered.json --reindex
+```

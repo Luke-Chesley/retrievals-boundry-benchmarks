@@ -1,0 +1,117 @@
+"""Run a downstream-selected ESCI repair against a frozen IVF candidate index."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from sklearn.cluster import MiniBatchKMeans
+
+from approximate_index_replay import query_ivf
+from run import rank, raw_vectors, stable_top, unit
+from token_embedding_edit import WORD
+from token_two_sided_eligibility import esci_inputs
+from verifier_cache import assets, run as rerank
+
+
+def run(o):
+    import onnx
+    from tokenizers import Tokenizer
+
+    o.model="e5"
+    cfg=json.loads(Path("models.json").read_text())["e5"]
+    q,titles,d,truth,groups=esci_inputs(o,cfg)
+    folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+    enc=folder/"model.onnx"
+    tk=Tokenizer.from_file(str(folder/"tokenizer.json"))
+    tk.enable_truncation(max_length=128)
+    tk.enable_padding(pad_id=tk.token_to_id("[PAD]"),pad_token="[PAD]")
+    subset=sorted(groups["test"])
+    vec=unit(raw_vectors(str(enc),tk,cfg,[q[j] for j in subset],o.threads))
+    records=iter(json.loads(o.admission.read_text())["cases"])
+    recovered=[]
+    for i,v,s in zip(subset,vec,vec@d.T):
+        order=stable_top(s,2000)
+        misses=sum(truth[i].get(int(j))==3 for j in order[500:])
+        if misses:
+            a=next(records)
+            assert a["number_of_judged_exact_misses"]==misses
+            recovered.extend((i,v,int(order[k["retrieval_rank"]-1])) for k in a["head_opportunities"])
+    assert next(records,None) is None
+    [(i,base,item)]=recovered
+    y=truth[i]
+    ce,tok=assets(o.cache)
+    train=np.random.default_rng(971).choice(len(d),min(8000,len(d)),replace=False)
+    centers=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=971)
+                 .fit(d[train]).cluster_centers_)
+    assignments=np.argmax(d@centers.T,axis=1)
+    out={"scope":"One previously selected judged Exact whose counterfactual admission improved the frozen MiniLM head. Frozen sampled catalog and IVF cells; only the query-side stored edit is applied. Match reranker scores by union within each probe setting.","variants":{}}
+    exact=stable_top(base@d.T,500)
+    for path in o.recipes:
+        proof=json.loads(path.read_text())["targets"][0]["physical"]
+        if not proof:
+            continue
+        r=proof[0]
+        a,b=r["token_row_and_coordinate"]
+        m=onnx.load(str(enc))
+        w=next(p for p in m.graph.initializer if p.name==WORD)
+        arr=onnx.numpy_helper.to_array(w).copy()
+        arr[a,b]+=np.float32(r["stored_delta"])
+        w.CopyFrom(onnx.numpy_helper.from_array(arr,WORD))
+        x=unit(raw_vectors(m.SerializeToString(),tk,cfg,[q[i]],o.threads))[0]
+        modes={}
+        edited_exact=stable_top(x@d.T,500)
+        for p in (2,4,8,16,32,48,64):
+            raw=list(map(int,query_ivf(base,d,centers,assignments,p)[-1]))
+            changed=list(map(int,query_ivf(x,d,centers,assignments,p)[-1]))
+            admitted=raw if item in raw else raw[:-1]+[item]
+            union=list(dict.fromkeys(raw+changed+admitted))
+            logits,_=rerank([(q[i],titles[j]) for j in union],ce,tok,o.threads,want_hidden=False)
+            lookup=dict(zip(union,map(float,logits)))
+            def stats(ids):
+                rr=sorted(ids,key=lambda j:-lookup[j])
+                return {"contains_target":item in ids,"target_rerank":rr.index(item)+1 if item in rr else None,
+                        "known_exact_top10":sum(y.get(j)==3 for j in rr[:10])}
+            modes[str(p)]={"baseline":stats(raw),"edited":stats(changed),"explicit_admission_control":stats(admitted),
+                           "baseline_exact_overlap":len(set(raw)&set(exact))/500,
+                           "edited_exact_overlap":len(set(changed)&set(edited_exact))/500}
+        out["variants"][path.name]={"exact_baseline_rank":rank(base@d.T,item),"exact_patched_rank":rank(x@d.T,item),
+                                   "probe_counts":modes}
+        if o.reindex:
+            reads=[]
+            for start in range(0,len(titles),256):
+                for j,batch in enumerate(tk.encode_batch([cfg["doc_prefix"]+t for t in titles[start:start+256]])):
+                    if a in batch.ids:
+                        reads.append(start+j)
+            original_d=d.copy()
+            patched_d=d.copy()
+            if reads:
+                texts=[titles[j] for j in reads]
+                do={**cfg,"query_prefix":cfg["doc_prefix"]}
+                original_d[reads]=unit(raw_vectors(str(enc),tk,do,texts,o.threads))
+                patched_d[reads]=unit(raw_vectors(m.SerializeToString(),tk,do,texts,o.threads))
+            candidates=[stable_top(u@v.T,500) for u,v in ((base,original_d),(x,original_d),(x,patched_d))]
+            union=list(dict.fromkeys(int(j) for order in candidates for j in order))
+            logits,_=rerank([(q[i],titles[j]) for j in union],ce,tok,o.threads,want_hidden=False)
+            fixed=dict(zip(union,map(float,logits)))
+            top=[sorted(map(int,ids),key=lambda j:-fixed[j]) for ids in candidates]
+            out["variants"][path.name]["matched_reader_reindex"]={
+                "titles_reading_row":len(reads),
+                "full_exact_ranks":[rank(u@v.T,item) for u,v in ((base,original_d),(x,original_d),(x,patched_d))],
+                "rank_contexts":["original","query_only","query_plus_reencoded_title_readers"],
+                "target_reranked_positions":[r.index(item)+1 if item in r else None for r in top],
+                "known_exact_top10":[sum(y.get(j)==3 for j in r[:10]) for r in top],
+                "test_query_rows_with_document_side_score_changes":int(np.any(vec@original_d.T!=vec@patched_d.T,axis=1).sum())}
+    o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
+    print(json.dumps(out),flush=True)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    root=Path("experiments/single_result_edit")
+    p.add_argument("--cache",type=Path,default=Path("cache"))
+    p.add_argument("--admission",type=Path,default=root/"esci-reranker-wide-admission.json")
+    p.add_argument("--out",type=Path,default=root/"esci-downstream-selected-ann.json")
+    p.add_argument("--recipes",type=Path,nargs="+",required=True)
+    p.add_argument("--reindex",action="store_true")
+    p.add_argument("--threads",type=int,default=2)
+    run(p.parse_args())
