@@ -4,6 +4,8 @@ Can a relevance model improve **which documents** reach a downstream ranker, not
 
 [Trained retriever results](results/ADAPTER_RESULTS.md) · [Fixed-pool swap results and plot](results/RESULTS.md) · [Run manifest](results/manifest.json)
 
+For the newer product-search thread, start with the [public retail results and reproduction guide](experiments/RETAIL_STATUS.md), covering exact weight selection, final reranker replay, catalog transfer, and physical ablations.
+
 ## Main result
 
 Missed-pair training alone did **not** improve full-corpus retrieval reliably. On NFCorpus it lowered normalized top-500 set gain by 8.69 percentage points for BGE and 15.58 points for E5, versus their frozen baselines. Ordinary pairwise training improved BGE by 2.89 points. On SciFact, the missed-pair deltas versus frozen baselines were small and uncertain, and there were far fewer usable train pairs.

@@ -54,9 +54,8 @@ def pair_batches(indices, isolated=()):
                     yield [i]
 
 
-def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=()):
-    if cache is not None and isolate_indices:
-        raise ValueError("Isolated pair outputs cannot reuse the standard-batching cache")
+def prepare(model,tokpath,threads,want_hidden=True):
+    """Load the pinned scorer once to reuse across independently batched lists."""
     import onnx
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -76,6 +75,16 @@ def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=
     if pad is None:
         raise ValueError("No supported padding token in the cross-encoder tokenizer")
     tk.enable_padding(pad_id=tk.token_to_id(pad),pad_token=pad)
+    return runtime,tk,names
+
+
+def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=(),prepared=None):
+    if cache is not None and isolate_indices:
+        raise ValueError("Isolated pair outputs cannot reuse the standard-batching cache")
+    runtime,tk,names=prepare(model,tokpath,threads,want_hidden) if prepared is None else prepared
+    if len(names)!=1+want_hidden:
+        raise ValueError("Prepared runtime and requested hidden-output mode disagree")
+    feed_names=[i.name for i in runtime.get_inputs()]
     logits=np.empty(len(pairs),np.float32)
     hidden=np.empty((len(pairs),384),np.float32) if want_hidden else None
     tag=signature(pairs,model) if cache else None
@@ -96,7 +105,7 @@ def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=
             input_={"input_ids":np.array([x.ids for x in rows],np.int64),
                     "attention_mask":np.array([x.attention_mask for x in rows],np.int64),
                     "token_type_ids":np.array([x.type_ids for x in rows],np.int64)}
-            result=runtime.run(names,{i.name:input_[i.name] for i in runtime.get_inputs()})
+            result=runtime.run(names,{name:input_[name] for name in feed_names})
             logits[ix]=result[0].reshape(-1)
             if want_hidden:
                 hidden[ix]=result[1]

@@ -136,3 +136,15 @@ With the original indexes intact, bypassing E5’s whole final block reduced fir
 These are **diagnostic masks**, not repairs of preselected ranking errors. The 24 classifier coordinates were ranked by absolute same-query acceptable-minus-Complement activation contrast **times the corresponding classifier weight** on fit queries. Large fit activations alone and large static weights alone were separate controls. The FFN masks ranked fit contrasts multiplied by outgoing weight norms; attention heads ranked the norm of the fit contrast after applying their output projection. Same-size, norm-matched alternatives were fixed controls, not weights discovered from the held-out test.
 
 The dense E5 channel selection used the average signed per-query coordinate contribution `q[j] × (mean Exact document coordinate[j] − mean Irrelevant document coordinate[j])`, then ranked absolute values. Random, energy-band, high-energy and low-energy masks separate relevance contrast from raw embedding energy. Whole-block removals and query/item token interventions use fixed architectural positions or matched token changes; they are distinct from discovering a privileged model weight. [Code and results for diagnostic masks](subspace.py) · [dense channel method](dense_geometry.py) · [methods for choosing targeted repairs](../single_result_edit/SELECTION.md).
+
+### Which part of a learned sparse edit caused the candidate changes?
+
+For the 128-coordinate guarded MiniLM patch on the 47,084-title ESCI index, rebuild four physical checkpoints: original, full edit, only its **13 LayerNorm scale** updates, and only its **115 bias** updates. Rolling back a family restores the pretrained value; it does not zero the weight or fine-tune the other family. Membership events refer to known Exact products, and the item index stays frozen.
+
+On the original 256 queries, the scale-only arm changed **2,343** candidate slots vs **12,711** for the full patch, giving **+0.165** Exact and **+0.309** Substitute recall points. The bias-only arm changed **12,076** slots and gained **+0.348** Exact and **+0.020** Substitute points. The full edit gave **+0.285** and **−0.103**. Bias alone reproduced eight of the full patch's 12 known Exact admissions that scale alone did not, and six of its seven Exact evictions. Three admissions appeared under either family alone, and one appeared only with both. The aggregate effects do not add: changing rank thresholds changes which items compete. The scale-only interval excludes zero on this exploratory replay, which is not an independent confirmation or a final-reranker improvement. [Physical rollback and paired intervals](minilm-sparse-protected-rollback.json) · [Original weight-selection and fit](../single_result_edit/SELECTION.md).
+
+```sh
+PYTHONPATH=. python experiments/activation_ablation/sparse_group_rollback.py --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected.json \
+  --out experiments/activation_ablation/minilm-sparse-protected-rollback.json
+```

@@ -84,6 +84,13 @@ best = [r for r in record["retrieval"] if r["artifact"] == "guard-scaling-bge-ph
 assert any(r["weights"][0][0] == 25 and r["target_rule"] == "retrospective judged-event mining" for r in best)
 """)
 
+    def test_fixed_catalog_translates_product_identity_not_row_position(self):
+        self.check("""
+from esci_layernorm_select_served import project_judgments
+part = {"idx": [[0, 1, 2, 0], [0, 0, 0, 0]], "labels": [[3, 0, 2, -1], [3, -1, -1, -1]]}
+assert project_judgments(part, ["b", "d", "f"], ["a", "d", "f", "g"]) == [{1: 0, 2: 2}, {}]
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

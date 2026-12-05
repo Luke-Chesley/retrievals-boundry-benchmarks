@@ -9,8 +9,16 @@ import tempfile
 import numpy as np
 
 from token_two_sided_eligibility import esci_inputs
-from verifier_cache import assets, run as rerank
+from verifier_cache import assets, prepare, run as rerank
 from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
+
+
+def project_judgments(fresh, fresh_ids, reference_ids):
+    """Translate label IDs into the frozen index; never promote an absent item."""
+    mapping={key:j for j,key in enumerate(reference_ids)}
+    return [{mapping[fresh_ids[j]]:int(y) for j,y in zip(ix,labels)
+             if y>=0 and fresh_ids[j] in mapping}
+            for ix,labels in zip(fresh["idx"],fresh["labels"])]
 
 
 def run(o):
@@ -25,9 +33,11 @@ def run(o):
     if any(r["model"]!="minilm" or r["bits"]!=8 or r["requested_esci_split"]!=split for r in recipes):
         raise ValueError("Use MiniLM 8-bit recipes from the same catalog split")
     offset=split["test_offset"] if o.heldout_offset is None else o.heldout_offset
-    opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads,esci_offset=offset,
+    catalog_offset=split["test_offset"] if o.freeze_catalog else offset
+    opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads,esci_offset=catalog_offset,
                             esci_fit=split["fit"],esci_val=split["val"],esci_test=split["test"])
     q,titles,docs,truth,groups=esci_inputs(opts,cfg)
+    coverage=None
     if o.test_original:
         valid=groups["test"]
     elif o.heldout_offset is None:
@@ -37,35 +47,61 @@ def run(o):
         from wands_transfer import normalized_query
         if abs(offset-split["test_offset"])<split["test"]:
             raise ValueError("Use an offset disjoint from the original test split")
-        old,_,_=sample(o.cache,split["fit"],split["val"],split["test"],test_offset=split["test_offset"])
+        old,_,_,reference_ids=sample(o.cache,split["fit"],split["val"],split["test"],
+                                      test_offset=split["test_offset"],return_ids=True)
         seen={normalized_query(t) for part in old.values() for t in part["titles"]}
+        if o.freeze_catalog:
+            new,_,_,fresh_ids=sample(o.cache,split["fit"],split["val"],split["test"],
+                                      test_offset=offset,return_ids=True)
+            fresh=new["test"]
+            q=list(fresh["titles"])
+            if len(reference_ids)!=len(titles):
+                raise ValueError("Reference product IDs do not match the physical index size")
+            truth=project_judgments(fresh,fresh_ids,reference_ids)
+            groups={"test":range(len(q))}
         candidates=[j for j in groups["test"] if normalized_query(q[j]) not in seen]
         valid=sorted(np.random.default_rng(546).choice(candidates,min(o.heldout_queries,len(candidates)),replace=False))
+        if o.freeze_catalog:
+            coverage={"known_exact_in_index":sum(sum(y==3 for y in truth[i].values()) for i in valid),
+                      "all_known_exact":sum(int(np.sum(fresh["labels"][i]==3)) for i in valid),
+                      "queries_with_any_known_exact_in_index":sum(3 in truth[i].values() for i in valid)}
     texts=[q[i] for i in valid]
     folder=o.cache/"models"/("minilm-"+cfg["revision"][:8])
     ckpt,tok=folder/"model.onnx",folder/"tokenizer.json"
     quant_docs=qat.unit(qat.round_rows(docs,127))
     states={"identity":qat.score_ranks(forward_raw(ckpt,tok,cfg,texts,o.threads),quant_docs,127,500)}
     arms={}
-    for f,recipe,mode in zip(o.recipe,recipes,o.mode):
+    arms_parts=o.parts or ["both"]*len(o.recipe)
+    for f,recipe,mode,part in zip(o.recipe,recipes,o.mode,arms_parts):
         model,_,orig=model_info(ckpt,allow_zero=True)
         rows=dict(zip(layer_norm_parameters(model),[x.copy() for x in orig]))
         del model
         edits=recipe["float_and_quant_fit"][mode]["stored_edits"]
+        if part!="both":
+            suffix=".weight" if part=="scale_only" else ".bias"
+            edits=[x for x in edits if x["tensor"].endswith(suffix)]
         for x in edits:
             dst=rows[x["tensor"]]
             dst[x["coordinate"]]+=np.float32(x["stored_delta"])
         key=f.name+":"+mode
+        if part!="both":
+            key+=":"+part
+        if key in states:
+            raise ValueError("Duplicate physical arm")
         with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
             path=Path(tmp)/"edited.onnx"
             assert materialize(ckpt,path,*rows.values())==len(edits)
             states[key]=qat.score_ranks(forward_raw(path,tok,cfg,texts,o.threads),quant_docs,127,500)
         arms[key]={"artifact":f.name,"mode":mode,"stored_weights":len(edits)}
+        if part!="both":
+            arms[key]["retained_family"]=part
     scorer,sp=assets(o.cache)
+    prepared=prepare(scorer,sp,o.threads,want_hidden=False)
     metrics={k:Counter({f:0 for f in ("known_exact","known_irrelevant","head_memberships_changed","candidate_replacements")}) for k in states}
+    paired={k:[] for k in states}
     for n,i in enumerate(valid):
         ids=sorted({int(j) for sets in states.values() for j in sets[n]})
-        score,_=rerank([(q[i],titles[j]) for j in ids],scorer,sp,o.threads,want_hidden=False)
+        score,_=rerank([(q[i],titles[j]) for j in ids],scorer,sp,o.threads,want_hidden=False,prepared=prepared)
         index=dict(zip(ids,map(float,score)))
         reference=list(map(int,states["identity"][n]))
         base_head=set(sorted(reference,key=lambda j:-index[j])[:10])
@@ -75,8 +111,11 @@ def run(o):
             met=metrics[name]
             met["head_memberships_changed"]+=top!=base_head
             met["candidate_replacements"]+=500-len(set(current)&set(reference))
-            met["known_exact"]+=sum(truth[i].get(j)==3 for j in top)
-            met["known_irrelevant"]+=sum(truth[i].get(j)==0 for j in top)
+            exact=sum(truth[i].get(j)==3 for j in top)
+            irrelevant=sum(truth[i].get(j)==0 for j in top)
+            met["known_exact"]+=exact
+            met["known_irrelevant"]+=irrelevant
+            paired[name].append((exact,irrelevant))
         if (n+1)%16==0:
             print(f"Reranked {n+1}/{len(valid)} {'validation' if o.heldout_offset is None and not o.test_original else 'test'} queries",flush=True)
     eligible=[k for k,m in metrics.items() if m["known_irrelevant"]<=metrics["identity"]["known_irrelevant"]]
@@ -94,6 +133,17 @@ def run(o):
         out.update({"heldout_queries":len(valid),"heldout_offset":offset})
         if not o.test_original:
             out["sample_seed"]=546
+    if o.freeze_catalog:
+        out.update({"catalog_offset":catalog_offset,"catalog_size":len(titles),"judgment_coverage":coverage})
+    if o.with_intervals:
+        boot=np.random.default_rng(229).integers(len(valid),size=(1000,len(valid)))
+        baseline=np.asarray(paired["identity"])
+        out["paired_head_per_query"]={}
+        for name, rows in paired.items():
+            diff=np.asarray(rows)-baseline
+            out["paired_head_per_query"][name]=dict(zip(("known_exact","known_irrelevant"),(
+                {"delta":float(col.mean()),"interval":np.quantile(col[boot].mean(1),[.025,.975]).tolist()}
+                for col in diff.T)))
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -106,10 +156,17 @@ if __name__=="__main__":
     split.add_argument("--heldout-offset",type=int,help="Compare the locked models on a disjoint test slice, without selecting a new model.")
     split.add_argument("--test-original",action="store_true",help="Compare the locked models on the original test split and catalog; do not select a winner.")
     p.add_argument("--heldout-queries",type=int,default=96)
+    p.add_argument("--freeze-catalog",action="store_true",help="Keep the original product index on a fresh offset; remap labels by product ID.")
+    p.add_argument("--with-intervals",action="store_true",help="Add paired query bootstrap intervals for final known slot counts.")
     p.add_argument("--recipe",type=Path,nargs="+",required=True)
     p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
+    p.add_argument("--parts",nargs="+",choices=("both","scale_only","bias_only"),help="Optionally hold fixed a family of stored weights per recipe.")
     p.add_argument("--out",type=Path,required=True)
     o=p.parse_args()
     if len(o.mode)!=len(o.recipe):
         p.error("Give a training mode for each recipe.")
+    if o.parts is not None and len(o.parts)!=len(o.recipe):
+        p.error("Give a retained family for each recipe.")
+    if o.freeze_catalog and o.heldout_offset is None:
+        p.error("--freeze-catalog requires --heldout-offset")
     run(o)
