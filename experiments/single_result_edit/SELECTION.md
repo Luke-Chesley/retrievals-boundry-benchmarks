@@ -933,3 +933,52 @@ for m in bge minilm; do
     --out "/tmp/esci-shared-admission-$m.json"
 done
 ```
+
+### Can a second retriever choose the tail swaps without the answer?
+
+To move beyond the known-item control, I froze E5, BGE and MiniLM on the same ESCI catalog and chose up to two replacements from **primary ranks 501–2,000**, using another retriever's top ranks or reciprocal-rank fusion. The candidates replace only the bottom of the fixed 500. I shortlisted policies on 512 fit queries, chose on 96 validation queries, and scored 256 test queries using no test labels in the selection.
+
+| Primary | Alternate | Test replacements | Net judged Exact | Net judged Irrelevant |
+| --- | --- | ---: | ---: | ---: |
+| E5 | BGE | 317 across 181 queries | +4 | +3 |
+| BGE | E5 | 365 across 200 queries | +2 | +1 |
+| MiniLM | BGE | 317 across 181 queries | +6 | +6 |
+
+These are first-stage known-label counts, not a final relevance or quality win. Most replacements are unjudged. The selection uses no model edit and is meant as an operational alternative to weight changes when candidate supply is the issue. [Frozen-encoder tail substitution](esci-complementary-tails-risk.json).
+
+I repeated policy selection with a conservative objective (net known Exact minus net known Irrelevant minus a per-swap cost) and allowed abstention. Both tested costs picked no swaps for BGE and MiniLM. E5 picked 115 swaps on test, with **one** additional known Exact and **three** additional known Irrelevant. Across the held-out set this conservative rule did not rescue the precision tradeoff. [Risk-aware validation and abstention controls](esci-complementary-tails-risk.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --out "$X/esci-complementary-tails-risk.json"
+```
+
+**What did the simple swaps do to the final head?** In a deterministic sample of 64 held-out E5 queries, the validation-selected policy changed 44 top-500 sets. Paired reranking of each changed list and its baseline on a common score map changed **zero** top-ten sets. The first-stage grade counts alone would have been misleading. [E5-to-BGE frozen reranker probe](esci-complementary-tails-reranked-e5.json).
+
+**Fit a pairwise gate on the tails.** I trained a seven-feature logistic preference model from two same-query candidates' rank and token-overlap feature difference, using only unequal, observed grades and balancing each fit query's total weight. At inference it only sees model ranks and texts, not judgments. Limiting training to the actual deployment pool supplied **14** preference pairs from five E5 queries and **34** from 12 MiniLM queries. E5's validation choice replaced 39 candidates on test (zero net Exact, one extra known Irrelevant); MiniLM chose to abstain. Expanding the training pool to both encoders' top 2,000 while retaining the primary's rank 501–2,000 restriction raised this to **294** E5 training pairs and **452** MiniLM pairs without expanding the test candidate pool. The reserve-trained E5 gate abstained. The MiniLM gate replaced **123** candidates on **75/256** test queries, gaining **four** known Exact and **zero net** known Irrelevant at the first stage, compared with **317** replacements and **+6 Exact/+6 Irrelevant** for its simple heuristic. This is not yet a final-head gain. [E5 narrow fit](esci-pairwise-tail-gate-e5.json) · [MiniLM narrow fit](esci-pairwise-tail-gate-minilm.json) · [E5 reserve fit](esci-pairwise-tail-gate-e5-reserve-only.json) · [MiniLM reserve fit](esci-pairwise-tail-gate-minilm-reserve-only.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --rerank-model e5 --rerank-queries 64 \
+  --out "$X/esci-complementary-tails-reranked-e5.json"
+for m in e5 minilm; do
+  for pool in eligible reserve-only; do
+    PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary "$m" --alternate bge \
+      --fit-pool "$pool" --out "/tmp/pairwise-$m-$pool.json"
+  done
+done
+```
+
+**More pairs did not automatically help.** Allowing pairs from anywhere in both encoders' top 2,000, including easy already-retrieved items, supplied **54,565** E5 and **55,007** MiniLM pairs. On the unchanged deployment pool, E5 added **two** known Exact and **three** known Irrelevant across 242 swaps; MiniLM abstained. More labels did not compensate for training on a different candidate distribution. [E5 unrestricted fit](esci-pairwise-tail-gate-e5-all-ranked.json) · [MiniLM unrestricted fit](esci-pairwise-tail-gate-minilm-all-ranked.json).
+
+**Repeat the simple selector on Wayfair WANDS.** Using a separate fit/validation split and **352** held-out queries, the E5 primary gained 14 known Exact and removed one known Irrelevant over 459 changes. With BGE primary, ten known Exact and 35 known Irrelevant were added over 479 changes. Both conservative policies selected abstention on validation, before seeing these test results. A different catalog and retrieval direction changed the tradeoff. [Independent WANDS candidate-stage test](wands-complementary-tails-risk.json).
+
+```sh
+X=experiments/single_result_edit
+for m in e5 minilm; do
+  PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary "$m" --alternate bge \
+    --fit-pool all-ranked --out "$X/esci-pairwise-tail-gate-$m-all-ranked.json"
+done
+PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --dataset wands \
+  --out "$X/wands-complementary-tails-risk.json"
+```

@@ -119,3 +119,17 @@ for cell in range(scores.shape[1]):
     for probes in range(1, scores.shape[1]+1):
         assert cell_probe_mask(scores, cell, probes).tolist() == [rank(row, cell)<=probes for row in scores]
 """)
+
+    def test_complementary_tail_stays_within_reserve_and_budget(self):
+        self.check("""
+import numpy as np
+from esci_complementary_tails import evaluate, policies
+primary = np.arange(510)[None,:]
+other = np.array([[509, 7, 501, 500, 502]])
+baseline,picks = policies(0,primary,other,"alternate",5,503,2,0.)
+assert baseline == list(range(500)) and picks == [501, 500]
+assert policies(0,primary,other,"alternate",0,503,2,0.)[1] == []
+metrics = evaluate([0],primary,other,[{501:3,499:0}],("alternate",5,503,2,0.))
+assert metrics["net_known_exact"] == 1 and metrics["net_known_irrelevant"] == -1
+assert metrics["candidates_replaced"] == 2 and metrics["queries"] == 1
+""")
