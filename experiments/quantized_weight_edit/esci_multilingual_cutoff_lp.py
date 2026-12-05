@@ -163,7 +163,9 @@ def run(o):
     download(url+"tokenizer.json",tok)
     check_asset(ckpt,ENCODER_SHA[0])
     check_asset(tok,ENCODER_SHA[1])
-    items={locale:catalogue(o,locale) for locale in ("es","jp")}
+    if o.locale and not o.locked_report:
+        raise ValueError("Locale selection is for locked head replays only")
+    items={locale:catalogue(o,locale) for locale in ((o.locale,) if o.locale else ("es","jp"))}
     mdl,params,(gamma,beta)=model_info(ckpt,allow_zero=True)
     tensor,_=layer_norm_parameters(mdl)
     del mdl,params
@@ -228,6 +230,7 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--locked-report",type=Path,help="Replay matched multilingual heads without refitting")
+    p.add_argument("--locale",choices=("es","jp"),help="Replay one locale with the same locked weight arms")
     p.add_argument("--heads-all",action="store_true",help="Score every query, including exactly unchanged candidates")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

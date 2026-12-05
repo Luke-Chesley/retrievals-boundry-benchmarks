@@ -384,6 +384,10 @@ PYTHONPATH=. python "$P/esci_multilingual_cutoff_lp.py" --cache cache \
 ```
 
 
+**Spanish final-head replay (192/192).** The unmodified retriever and both physical patches were reranked by one frozen [multilingual mMARCO MiniLM cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825), scoring a matched candidate union per query. Every arm had **782 known Exact and 62 known Irrelevant**. Each edit changed three heads, all changes involving unjudged products. Across both edits there were **four** arm-query instances where a retrieval eviction let an existing candidate enter the head and **two** where a newly admitted item entered. One eviction was common to both patches. There was no net or per-query Exact/Irrelevant head change. This does not imply unchanged relevance, preferences, or user outcomes for the unjudged products. Japanese replay remains pending.
+
+[Spanish matched heads, candidates and attribution](esci-multilingual-cutoff-lp-heads-es.json). To replay only Spanish, add `--locale es` to the locked head command and use the Spanish output filename.
+
 ### Shared fit with two locale guards
 
 Train on the same Spanish and Japanese fit pairs, with **half the repair objective weight per locale** and all protected incumbent constraints. Compare two support rankings at width 12, 24 and 48 and an L1 budget of 0.08, 0.24 or 0.48. The mean variant ranks absolute pooled mean gradient after normalizing each locale's mean vector. The agreement variant discards coordinates with opposite or zero signs, then ranks each survivor by the smaller absolute mean across locales. The pooled fitted directions had cosine **−0.040** with **201/384** same-sign coordinates; this is descriptive on the collected pairs, not a claim that the two languages intrinsically oppose each other. Each locale keeps its original document index.
