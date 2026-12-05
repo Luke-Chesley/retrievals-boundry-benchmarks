@@ -105,6 +105,29 @@ def run(o):
     fresh_labels=project_judgments(fresh,fresh_ids,ids)
     labels={"original":[{index[old_ids[k]]:v for k,v in old_truth[i].items()} for i in indices["original"]],
             "fresh":[fresh_labels[j] for j in picked]}
+    audit_info=None
+    if o.audit_offset is not None:
+        lo,hi=o.audit_offset,o.audit_offset+o.audit_window
+        if o.audit_window<1 or o.audit_queries<1 or any(
+            lo < offset+split["test"] and offset < hi for offset in (split["test_offset"],o.fresh_offset)
+        ):
+            raise ValueError("Audit window must be nonempty and disjoint from both benchmark offsets")
+        obj,_,_,audit_ids=sample(o.cache,split["fit"],split["val"],o.audit_window,
+                                  test_offset=lo,return_ids=True)
+        audit=obj["test"]
+        audit_truth=project_judgments(audit,audit_ids,ids)
+        seen.update(normalized_query(t) for t in fresh["titles"])
+        eligible=[i for i,t in enumerate(audit["titles"]) if normalized_query(t) not in seen
+                  and len(audit_truth[i])>=3 and 3 in audit_truth[i].values()]
+        chosen=sorted(np.random.default_rng(2849).choice(eligible,min(len(eligible),o.audit_queries),replace=False))
+        if not chosen:
+            raise ValueError("No audit query met the fixed-index coverage rule")
+        queries["audit"]=[audit["titles"][i] for i in chosen]
+        labels["audit"]=[audit_truth[i] for i in chosen]
+        audit_info={"offset":lo,"window":o.audit_window,"coverage_eligible_queries":len(eligible),
+                    "seed":2849,"unchanged_catalog":True,
+                    "selection":"At least three in-index judgments including one Exact; no retrieval outcomes used.",
+                    "selected_total_known_exact":sum(int(np.sum(audit["labels"][i]==3)) for i in chosen)}
     levels=(1<<(r["bits"]-1))-1
     docs=qat.unit(qat.round_rows(d_union,levels))
     del d_union
@@ -155,20 +178,25 @@ def run(o):
         out["query_cohorts"][cohort]={"queries":count,"known_exact_in_index":sum(sum(y==3 for y in row.values()) for row in truth),
            "queries_with_any_known_exact_in_index":sum(3 in row.values() for row in truth),
            "candidate_metrics":candidate_report(qat,states[cohort],truth,range(count))}
+    if audit_info is not None:
+        out["audit_sampling"]=audit_info
     if fit_report is not None:
         out["locked_fit_report"]=o.fit_report.name
-        for cohort in labels:
+        for cohort in ("original","fresh"):
             if out["query_cohorts"][cohort]["candidate_metrics"]!=fit_report["held_out"][cohort]["metrics"]:
                 raise ValueError(f"Candidate replay differs from the locked fit report: {cohort}")
-    if o.replay_fresh_heads or o.replay_original_heads:
+    head_actions=(("original",o.replay_original_heads),("fresh",o.replay_fresh_heads),("audit",o.replay_audit_heads))
+    if o.replay_audit_heads and audit_info is None:
+        raise ValueError("Audit heads require an audit offset")
+    if any(enabled for _,enabled in head_actions):
         title_by_id=dict(zip(fresh_ids,fresh_titles))
         title_by_id.update(zip(old_ids,old_titles))
         titles=[title_by_id[j] for j in ids]
-        for cohort,enabled in (("original",o.replay_original_heads),("fresh",o.replay_fresh_heads)):
+        for cohort,enabled in head_actions:
             if not enabled:
                 continue
             progress=o.progress
-            if progress and o.replay_original_heads and o.replay_fresh_heads:
+            if progress and sum(enabled for _,enabled in head_actions)>1:
                 progress=progress.with_name(progress.stem+"-"+cohort+progress.suffix)
             out[cohort+"_heads"]=replay_fresh_heads(o.cache,o.threads,states[cohort],queries[cohort],
                                                    titles,labels[cohort],progress,cohort)
@@ -188,6 +216,10 @@ if __name__=="__main__":
     p.add_argument("--fresh-queries",type=int,default=96)
     p.add_argument("--replay-fresh-heads",action="store_true")
     p.add_argument("--replay-original-heads",action="store_true")
+    p.add_argument("--audit-offset",type=int)
+    p.add_argument("--audit-window",type=int,default=1024)
+    p.add_argument("--audit-queries",type=int,default=192)
+    p.add_argument("--replay-audit-heads",action="store_true")
     p.add_argument("--progress",type=Path)
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

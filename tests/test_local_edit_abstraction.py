@@ -396,3 +396,19 @@ truth=[{499:3,500:3,501:2,510:3,550:3,999:3},{3:0,990:2}]
 assert all_targets(ranks,truth)=={0:[500,510,550]}
 assert targets(ranks,truth)==({}, {})
 """)
+
+    def test_count_crossing_mip_protects_guard_and_reports_unreachable(self):
+        self.check("""
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from count_crossing_milp import fit_crossings
+m=np.array([-.03,-.035,-.20])
+a=np.array([[1.,0.],[0.,1.],[1.,0.]])
+g=np.array([.4])
+G=np.array([[-1.,0.]])
+d,meta=fit_crossings(m,a,g,G,np.array([0,1]),.08)
+assert meta["solver_status"]==0 and meta["fit_reachable_bound"]==2 and meta["solver_crossings"]==2
+assert np.abs(d).sum()<=.08+1e-6 and np.all(G@d>=-.25*g-1e-6)
+d,meta=fit_crossings(m,a,np.array([.08]),G,np.array([0,1]),.08)
+assert meta["solver_crossings"]==1 and d[0]<=.020001 and d[1]>=.035
+""")

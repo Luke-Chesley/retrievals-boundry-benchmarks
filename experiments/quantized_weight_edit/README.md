@@ -153,4 +153,28 @@ PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache \
   --extra-fit 4096 --out "$P/minilm-expanded-fit-bank-lp.json"
 ```
 
-**Result.** The judged-eligible control reproduced the prior actual-cutoff weights and held-out metrics exactly. Banks yielded **134, 504, 538, and 575** pairs across **86, 352, 381, and 413** fit queries, respectively. Of the 4,096 new queries, 61 provided a qualifying Exact miss after fixed-index projection and ranking. The original-only broader bank chose identity. The half and full expansions chose 35 and 34 stored scales under L1 0.48, versus eight at L1 0.08 for the control. All nonidentity winners gained the same **+0.087 Exact recall points** in physical validation. The full expansion moved 525 original / 196 fresh slots, admitted two more known Irrelevant on original and one on fresh, gained **+0.056 original Exact points** (paired 95% interval **[0.000,+0.167]**), and gained neither Exact on fresh nor Substitute on either. The half expansion gained no Exact on either cohort. This is not a robust improvement, and the full reranker and third-window audit are in progress. [First-stage results and all stored weights](minilm-expanded-fit-bank-lp.json).
+**Result.** The judged-eligible control reproduced the prior actual-cutoff weights and held-out metrics exactly. Banks yielded **134, 504, 538, and 575** pairs across **86, 352, 381, and 413** fit queries, respectively. Of the 4,096 new queries, 61 provided a qualifying Exact miss after fixed-index projection and ranking. The original-only broader bank chose identity. The half and full expansions chose 35 and 34 stored scales under L1 0.48, versus eight at L1 0.08 for the control. All nonidentity winners gained the same **+0.087 Exact recall points** in physical validation. The full expansion moved 525 original / 196 fresh slots, admitted two more known Irrelevant on original and one on fresh, gained **+0.056 original Exact points** (paired 95% interval **[0.000,+0.167]**), and gained neither Exact on fresh nor Substitute on either. The half expansion gained no Exact on either cohort. This is not a robust improvement, and original/fresh full reranking is in progress. [First-stage results and all stored weights](minilm-expanded-fit-bank-lp.json).
+
+**Third-window audit, with fits locked.** Use a disjoint official test window at sorted offset 2,750 and width 1,024. Keep the original physical catalog and filter the cohort by coverage alone: at least three projected judgments including one Exact. All **115** qualifying queries were evaluated. They had **315 in-index Exact judgments out of 1,418** across their full labels, so the recall result is conditional on matching products present in the index. All arms tied baseline at candidate Exact and Substitute recall, and at **105 known Exact / 16 known Irrelevant** final slots after the full cross-encoder pass. Both expansion arms changed two top-ten memberships each; the full expansion changed 230 candidate slots. This confirms no observed transfer in this frozen-index audit, not an upper bound for a fully covered fresh catalog. [Third-window replay and paired intervals](minilm-expanded-fit-bank-lp-audit.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python experiments/activation_ablation/esci_matched_catalog.py --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --fit-report "$P/minilm-expanded-fit-bank-lp.json" --audit-offset 2750 --audit-window 1024 \
+  --audit-queries 192 --replay-audit-heads --progress cache/expanded-audit-progress.json \
+  --out "$P/minilm-expanded-fit-bank-lp-audit.json"
+```
+
+### Count predicted rank crossings instead of reducing mean slack
+
+The paired control above minimizes average hinge deficit. The additional mixed-integer arm gives each of the same 575 Exact fit targets a binary reward for clearing its requested linearized cutoff margin. It uses the same target margin of 0.001, support order, coordinate cap, total L1 caps, incumbent floors and physical validation. An optimistic bound from the coordinate and L1 limits screens out a target only when it cannot clear the predicted margin even without incumbent constraints. The solver reports the measured predicted crossing count, screening bound, termination status and available relative optimality gap; each trial has a four-second limit, so a feasible incumbent need not be optimal. This optimizes the local approximation, never the measured test rank directly. [SciPy solver and status definitions](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache --count-crossings \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-count-crossings-lp.json"
+```
+
+**Result.** The full-bank hinge controls reproduced their selected stored weights and candidate metrics. The mixed-integer arm found up to **six** protected predicted fit crossings, versus zero at the same 64-coordinate and L1 0.48 hinge setting. Its optimistic screening bound at that setting was 210 before incumbent guard constraints, not an estimate of how many can jointly cross. The largest proposals ran out of time with large reported gaps. Every simulated validation Exact gain was +0.087 points but admitted one additional known Irrelevant, and the one crossing achieved at the smaller 64-coordinate/L1 0.08 menu point did not improve validation Exact. The unchanged guardrails selected identity, so there was no alternative checkpoint to promote or test on held-out queries. [Full solver diagnostics and matched controls](minilm-count-crossings-lp.json).

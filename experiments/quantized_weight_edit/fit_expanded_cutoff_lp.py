@@ -10,6 +10,7 @@ from fit_boundary_margin_lp import (
     candidate_report, fit_step, forward_raw, materialize, prepare,
 )
 from fit_refreshed_margin_lp import cutoff_negatives, linearize, pack, targets
+from count_crossing_milp import fit_crossings
 
 
 def all_targets(ranks, truth):
@@ -73,6 +74,9 @@ def run(o):
         "plus_half":{**plain,**{n+i:p for i,p in additional.items() if i<len(more)//2}},
         "plus_all":{**plain,**{n+i:p for i,p in additional.items()}},
     }
+    if o.count_crossings:
+        banks["count_crossings_full"]=banks["plus_all"]
+        result["scope"] += " A mixed-integer full-bank arm maximizes the number of predicted cutoff crossings, not mean hinge slack."
     for label,positives in banks.items():
         print(label,len(positives),sum(map(len,positives.values())),flush=True)
         comp=cutoff_negatives(combined,positives)
@@ -81,9 +85,15 @@ def run(o):
         trials=[(identity,np.zeros_like(gamma))]
         for dim in (16,32,64):
             for budget in (.08,.24,.48):
-                change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75)
+                diag={}
+                if label=="count_crossings_full":
+                    change,diag=fit_crossings(rm,rj,gm,gj,support[:dim],budget)
+                else:
+                    change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75)
+                    if o.count_crossings:
+                        diag["solver_crossings"]=int(np.sum(rm+rj@change>=.001-2e-7))
                 sim=qat.score_ranks(raw["val"]+hidden["val"]*change,docs,levels,500)
-                trials.append(({"support":dim,"l1_budget":budget,"nonzero_proposal":int(np.count_nonzero(change)),**stats(sim)},change))
+                trials.append(({"support":dim,"l1_budget":budget,"nonzero_proposal":int(np.count_nonzero(change)),**stats(sim),**diag},change))
         shortlist=sorted((t for t in trials if eligible(t[0])),
                          key=lambda t:(-t[0]["delta"][0],t[0]["candidate_replacements"],t[0]["nonzero_proposal"]))
         audits=[]
@@ -131,5 +141,6 @@ if __name__=="__main__":
     p.add_argument("--fresh-offset",type=int,default=5500)
     p.add_argument("--fresh-queries",type=int,default=96)
     p.add_argument("--extra-fit",type=int,default=4096)
+    p.add_argument("--count-crossings",action="store_true",help="Add a time-bounded mixed-integer full-bank arm")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())
