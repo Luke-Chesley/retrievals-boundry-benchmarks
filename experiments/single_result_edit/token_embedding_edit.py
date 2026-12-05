@@ -240,7 +240,7 @@ def run(o):
             common = initial_top500.intersection(order)
             kept_before = [j for j in original_target_order if j in common]
             kept_after = [j for j in order if j in common]
-            return K - len(common), sum(a != b for a, b in zip(kept_before, kept_after))
+            return K - len(common), sum(int(a != b) for a, b in zip(kept_before, kept_after))
         def precedence(candidate):
             n, magnitude, token, j, delta = candidate
             if o.target_swaps_first or o.target_order_first:

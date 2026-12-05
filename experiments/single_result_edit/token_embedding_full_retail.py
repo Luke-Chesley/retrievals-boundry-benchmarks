@@ -67,7 +67,7 @@ def run(o):
             for x in t["physical"]:
                 row, col = x["token_row_and_coordinate"]
                 text = [s for s, tokens in zip(audit, token_lists) if row in tokens]
-                scores_changed = membership_changed = 0
+                scores_changed = membership_changed = full_order_changed = head_order_changed = 0
                 if text:
                     patched = onnx.load(str(ckpt))
                     w = next(a for a in patched.graph.initializer if a.name == WORD)
@@ -79,11 +79,15 @@ def run(o):
                     s0, s1 = top500(r0), top500(r1)
                     scores_changed = int(np.any(r0 != r1, axis=1).sum())
                     membership_changed = sum(set(a) != set(b) for a, b in zip(s0, s1))
+                    full_order_changed = int(np.any(s0 != s1, axis=1).sum())
+                    head_order_changed = int(np.any(s0[:, :10] != s1[:, :10], axis=1).sum())
                 r = {"recipe": name, "target_rank_before": t["rank_before"], "target_rank_after": x["rank_after"],
                      "token_row_and_coordinate": [row, col], "queries_reading_row": len(text),
                      "rows_with_changed_scores": scores_changed, "top500_memberships_changed": membership_changed}
                 if doc_ids is not None:
                     r["titles_reading_row"] = doc_ids[row]
+                    r["top500_orders_changed"] = full_order_changed
+                    r["top10_orders_changed"] = head_order_changed
                 print(json.dumps(r), flush=True)
                 out["cases"].append(r)
     o.out.write_text(json.dumps(out, sort_keys=True, separators=(",", ":")) + "\n")

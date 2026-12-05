@@ -87,7 +87,7 @@ def run(o):
               "official_test_queries": total, "excluded_train_design_overlaps": removed, "external_queries": len(unexplored),
               "external_queries_reading_row": len(observed), "external_top500_sets_changed": changed_lists,
               "external_top500_orders_changed": changed_orders,
-              "target_surviving_candidates_with_changed_relative_positions": sum(j != k for j, k in zip(order0, order1)),
+              "target_surviving_candidates_with_changed_relative_positions": sum(int(j != k) for j, k in zip(order0, order1)),
               "scope": "Sampled 17,324-title ESCI catalog, fixed tokenizer; reserved probe is included in full external audit."}
     print(json.dumps(output), flush=True)
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
