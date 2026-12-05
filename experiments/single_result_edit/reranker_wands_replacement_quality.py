@@ -20,10 +20,26 @@ def main(o):
 
     root=Path(__file__).parent
     split={"exclusive":root/"wands-reranker-batch-repair.json","pair_keyed":root/"wands-reranker-batch-pair-keyed.json"}
+    if o.esci:
+        from run import raw_vectors, unit
+        from token_two_sided_eligibility import esci_inputs
+
+        split={"exclusive":root/"esci-reranker-batch-repair.json"}
+        o.model="e5"
+        cfg=json.loads(Path("models.json").read_text())["e5"]
+        q,titles,dv,labels,groups=esci_inputs(o,cfg)
+        held=sorted(groups["test"])
+        folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+        qtok=Tokenizer.from_file(str(folder/"tokenizer.json"))
+        qtok.enable_truncation(max_length=128)
+        qtok.enable_padding(pad_id=qtok.token_to_id("[PAD]"),pad_token="[PAD]")
+        qv=unit(raw_vectors(str(folder/"model.onnx"),qtok,cfg,[q[i] for i in held],o.threads))
+    else:
+        q,titles,_,labels,_,_=data(o.cache)
+        allq,dv=wands_embeddings(o.cache,q,titles,o.threads)
+        held=[i for i,s in enumerate(q) if held_out(s)]
+        qv=allq[held]
     saved={k:iter(json.loads(p.read_text())["cases"]) for k,p in split.items()}
-    q,titles,_,labels,_,_=data(o.cache)
-    qv,dv=wands_embeddings(o.cache,q,titles,o.threads)
-    held=[i for i,s in enumerate(q) if held_out(s)]
     model,tokenizer=assets(o.cache)
     tk=Tokenizer.from_file(str(tokenizer))
     tk.enable_truncation(max_length=TOKENS,strategy="longest_first")
@@ -32,7 +48,7 @@ def main(o):
     totals={k:Counter() for k in ("exclusive","pair_keyed","routing_only")}
     d=np.log2(np.arange(2,12))
     gain=lambda g:3. if g==3 else (1. if g==2 else 0.)
-    name={-1:"unjudged",0:"irrelevant",2:"partial",3:"exact"}
+    name={-1:"unjudged",0:"irrelevant",1:"complement",2:"partial",3:"exact"}
 
     def collect(kind,before,after,order,y):
         a,b=stable_top(before,10),stable_top(after,10)
@@ -47,7 +63,7 @@ def main(o):
             totals[kind]["removed_"+name[label(j)]]+=1
         totals[kind]["judged_dcg_delta_sum"]+=float(sum((gain(label(y))-gain(label(x)))/z for x,y,z in zip(a,b,d)))
 
-    for i,score in zip(held,qv[held]@dv.T):
+    for i,score in zip(held,qv@dv.T):
         order=stable_top(score,500)
         if not any(labels[i].get(int(j))==0 for j in order[:10]):
             continue
@@ -67,6 +83,8 @@ def main(o):
         counts=Counter(t for j,rs in enumerate(rows) if j!=at for t in rs)
         exclusive=any(counts[t]==0 for t in candidates)
         kind="exclusive" if exclusive else "pair_keyed"
+        if kind not in saved:
+            continue
         case=next(saved[kind])
         assert case["original_rank"]==int(np.flatnonzero(h==at)[0])+1
         if exclusive:
@@ -100,6 +118,8 @@ def main(o):
     assert all(next(v,None) is None for v in saved.values())
     out={"totals":{k:dict(v) for k,v in totals.items()},
          "scope":"Replay first physically successful saved recipe per case, preserving each protocol's baseline. Count published WANDS labels only (unjudged is not irrelevant). DCG sums use Exact=3, Partial=1, and other=0. Routing-only separately compares ordinary and isolated inference before editing, over all eight cases."}
+    if o.esci:
+        out["scope"]="Replay the first verified one-byte recipe in each held-out ESCI isolated-row case. Labels are Exact=3, Partial=1, Complement=0, Irrelevant=0 and unjudged=0 for the displayed DCG. Unjudged and Complement are counted separately from known Irrelevant."
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -109,4 +129,5 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-replacement-quality.json"))
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--esci",action="store_true")
     main(p.parse_args())

@@ -627,3 +627,9 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_esci_rerank_opportun
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache --esci --out experiments/single_result_edit/esci-reranker-batch-repair.json
 ```
+
+**Replacement quality also differs across benchmark slices.** On the seven verified isolated-row ESCI demotions, the entrants were **three Exact, one Complement, one judged Irrelevant and two unjudged**. Known Irrelevant slots fell **18 to 12** and known Exact rose **34 to 37** under the matched baseline. The two unjudged entrants are not counted as wins. The separate routing-only comparison was made across all 14 eligible lists. These held-out cases exercise a fixed selection protocol, but the actual coordinates still use the selected errors. [ESCI labeled replacement replay](esci-reranker-replacement-quality.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_replacement_quality.py --cache cache --esci --out experiments/single_result_edit/esci-reranker-replacement-quality.json
+```
