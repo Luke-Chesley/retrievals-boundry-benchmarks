@@ -1,4 +1,4 @@
-"""Counterfactual head benefit of known Exact candidates from E5 ranks 501–2000."""
+"""Counterfactual head benefit of known Exact candidates from dense retrieval ranks 501–2000."""
 import argparse
 from collections import Counter
 import json
@@ -14,10 +14,9 @@ from verifier_cache import assets, run as rerank
 def run(o):
     from tokenizers import Tokenizer
 
-    o.model="e5"
-    cfg=json.loads(Path("models.json").read_text())["e5"]
+    cfg=json.loads(Path("models.json").read_text())[o.model]
     q,titles,docs,truth,groups=esci_inputs(o,cfg)
-    folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+    folder=o.cache/"models"/(o.model+"-"+cfg["revision"][:8])
     qtok=Tokenizer.from_file(str(folder/"tokenizer.json"))
     qtok.enable_truncation(max_length=128)
     qtok.enable_padding(pad_id=qtok.token_to_id("[PAD]"),pad_token="[PAD]")
@@ -66,6 +65,9 @@ def run(o):
     out={"heldout_queries":len(test),"totals":dict(totals),"retrieval_bands":{k:dict(v) for k,v in bands.items()},
          "scope":"Held-out ESCI with fixed sampled catalog. Every judged Exact at exact E5 ranks 501–2000 is injected one at a time for baseline position 500. Scores for the original list and all judged misses are computed once as a union and reused to match inference context. Counterfactual opportunity, no edited parameters and no claim about unknown labels.",
          "cases":cases}
+    if o.model != "e5":
+        out["retriever"]=o.model
+        out["scope"]=out["scope"].replace("exact E5",f"exact {o.model}")
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps({"totals":out["totals"],"retrieval_bands":out["retrieval_bands"]}),flush=True)
 
@@ -75,4 +77,5 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/esci-reranker-wide-admission.json"))
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--model",choices=("e5","bge","minilm"),default="e5")
     run(p.parse_args())

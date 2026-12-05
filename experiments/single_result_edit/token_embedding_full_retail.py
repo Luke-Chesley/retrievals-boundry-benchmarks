@@ -15,6 +15,8 @@ from wands_transfer import data, wands_embeddings
 
 
 def run(o):
+    if o.model == "minilm" and o.dataset != "esci":
+        raise ValueError("MiniLM item vectors are configured for ESCI only")
     import onnx
     from tokenizers import Tokenizer
 
@@ -108,7 +110,7 @@ def run(o):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
-    p.add_argument("--model", choices=["e5", "bge"], default="e5")
+    p.add_argument("--model", choices=["e5", "bge", "minilm"], default="e5")
     p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
     p.add_argument("--source", action="append", default=[])
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-full-retail.json"))

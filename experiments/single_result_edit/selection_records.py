@@ -129,7 +129,9 @@ def export():
                      "esci-downstream-selected-edit-query.json", "esci-downstream-selected-edit-buffered.json",
                      "esci-downstream-selected-ann-aware-16.json", "esci-downstream-selected-ann-aware-24.json",
                      "esci-downstream-selected-ann-aware-28.json", "esci-downstream-selected-ann-grid-24.json",
-                     "esci-downstream-selected-ann-grid-28.json", "esci-downstream-selected-ann-anchored-pair-24.json"):
+                     "esci-downstream-selected-ann-grid-28.json", "esci-downstream-selected-ann-anchored-pair-24.json",
+                     "esci-downstream-selected-edit-minilm.json", "esci-downstream-selected-edit-minilm-both.json",
+                     "esci-downstream-selected-edit-bge.json", "esci-downstream-selected-edit-bge-both.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)

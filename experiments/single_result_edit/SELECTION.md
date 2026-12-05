@@ -768,3 +768,42 @@ done
 PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --membership-histogram \
   --source esci-downstream-selected-ann-grid-28.json --out "$X/esci-downstream-selected-ann-grid-audit.json"
 ```
+
+### A different retriever leaves different repair opportunities
+
+I kept the 256 ESCI test queries, sampled catalog and frozen cross-encoder reranker fixed, then repeated the rank-501–2,000 admission test using the MiniLM **bi-encoder** as the retriever. Of its **55** judged Exact misses, eight entered the cross-encoder top ten on oracle admission; **seven** actually increased its known Exact count. E5 yielded one increase among 51 judged misses. These are opportunities conditional on each retriever's missed candidates, not a comparison of their overall quality.
+
+I attempted all seven MiniLM cases with a single stored word-table float: up to three least-exposed rows, up to 12 signed directions per row chosen by finite difference to the exact #500 cutoff, with absolute changes capped at 0.35. Six physically crossed into the top 500 and increased the reranker's known Exact count. Five of the six left all **1,887** other design queries and **1,500** reserved queries unchanged on the frozen index. The main exception changed 11 reserved candidate sets. The deepest successful target went from **#894 to #500**, then to **#1** in the frozen cross-encoder, after changing **[20099, 31] by −0.3376198709011078**. The **#1004** miss failed this bounded search. No target had an eligible row absent from all sampled item titles, so the strict query-plus-document isolation screen did not attempt any. [Oracle comparison](esci-reranker-wide-admission-minilm.json) · [Physical MiniLM replays](esci-downstream-selected-edit-minilm.json) · [Strict title-exclusion gate](esci-downstream-selected-edit-minilm-both.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/reranker_esci_wide_admission.py" --cache cache --model minilm \
+  --out "$X/esci-reranker-wide-admission-minilm.json"
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model minilm \
+  --admission-source "$X/esci-reranker-wide-admission-minilm.json" --structural-probe \
+  --tokens 3 --shortlist 12 --cap .35 --targets-per-band 8 --out "$X/esci-downstream-selected-edit-minilm.json"
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model minilm \
+  --admission-source "$X/esci-reranker-wide-admission-minilm.json" --structural-probe --require-absent-doc-token \
+  --tokens 3 --shortlist 12 --cap .35 --targets-per-band 8 --out "$X/esci-downstream-selected-edit-minilm-both.json"
+```
+
+| Retriever | Known Exact misses at 501–2,000 | Reach cross-encoder top ten with oracle admission | Increase known Exact count |
+| --- | ---: | ---: | ---: |
+| [E5](esci-reranker-wide-admission.json) | 51 | 1 | 1 |
+| [BGE](esci-reranker-wide-admission-bge.json) | 53 | 3 | 3 |
+| [MiniLM bi-encoder](esci-reranker-wide-admission-minilm.json) | 55 | 8 | 7 |
+
+The independent **7,676-query** MiniLM audit found that the #894 repair reached one other query at the fixed index (63 of its 500 candidates replaced). Two smaller edits, for targets at #511 and #595, changed **zero** other query lists in that audit. However, their rows were read by six and 16 indexed titles respectively. The #894 row was read by only one title, but re-encoding that title changed at least one document-side score for all 256 benchmark query rows. The repaired item stayed at exact #500 and cross-encoder #1. In the 64-cell IVF query-only replay, the #894 edit did not admit the target at 8, 16, 24, 32 or 48 probes; it worked at 64. The candidate-admission control found the right reranker result even at eight probes. [Full query audit](esci-downstream-selected-edit-minilm-audit.json) · [Approximate and document-side replay](esci-downstream-selected-edit-minilm-894-ann.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/reranker_esci_wide_admission.py" --cache cache --model bge \
+  --out "$X/esci-reranker-wide-admission-bge.json"
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model minilm \
+  --membership-histogram --source esci-downstream-selected-edit-minilm.json \
+  --out "$X/esci-downstream-selected-edit-minilm-audit.json"
+PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model minilm --target-rank 894 \
+  --admission "$X/esci-reranker-wide-admission-minilm.json" --probes 8 16 24 32 48 64 \
+  --recipes "$X/esci-downstream-selected-edit-minilm.json" --reindex \
+  --out "$X/esci-downstream-selected-edit-minilm-894-ann.json"
+```

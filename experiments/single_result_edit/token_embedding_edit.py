@@ -46,6 +46,8 @@ def instrument(model, width):
 
 
 def run(o):
+    if o.model == "minilm" and o.dataset != "esci":
+        raise ValueError("MiniLM item vectors are configured for ESCI only")
     if not 1 <= o.target_cut <= K:
         raise ValueError("The target cutoff must be between 1 and 500")
     import onnx
@@ -163,6 +165,8 @@ def run(o):
             if judged_misses!=rec["number_of_judged_exact_misses"]:
                 raise ValueError("Could not reconstruct frozen admission cases")
             for hit in rec["head_opportunities"]:
+                if hit["net_known_exact"] <= 0 and hit["net_known_irrelevant"] >= 0:
+                    continue
                 before=hit["retrieval_rank"]
                 item=int(order[before-1])
                 assert rel[qi].get(item)==3
@@ -171,7 +175,9 @@ def run(o):
         selected_from_admission={"source":o.admission_source.name,"candidate_count":len(candidates),
                                  "scope":"Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights."}
         viable=[(rerank_rank,before,qi,item) for rerank_rank,before,qi,item in sorted(candidates)
-                if support_ids[qi]-prefix_ids-corpus_tokens]
+                if support_ids[qi]-prefix_ids-corpus_tokens and (o.admission_rank is None or before==o.admission_rank)]
+        if o.admission_rank is not None:
+            selected_from_admission["requested_baseline_rank"]=o.admission_rank
         selected_from_admission["eligible_targets_with_any_token_row"]=len(viable)
         picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
 
@@ -543,7 +549,7 @@ def run(o):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
-    p.add_argument("--model", choices=["e5", "bge"], default="e5")
+    p.add_argument("--model", choices=["e5", "bge", "minilm"], default="e5")
     p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-edit.json"))
     p.add_argument("--guard", type=int, default=1024)
@@ -565,6 +571,7 @@ if __name__ == "__main__":
     p.add_argument("--cap", type=float, default=.25)
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--admission-source",type=Path)
+    p.add_argument("--admission-rank",type=int,help="Optionally restrict to oracle misses at this exact original rank.")
     p.add_argument("--ivf-probes",type=int,choices=range(1,65))
     p.add_argument("--ivf-seeds",type=int,nargs="+",help="Require cell admission on each of these frozen index builds.")
     p.add_argument("--ivf-grid-steps",type=int,choices=range(1,33),help="Fixed nonzero signed amplitudes per coordinate up to the cap.")

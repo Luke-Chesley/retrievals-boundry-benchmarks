@@ -17,17 +17,19 @@ def run(o):
     import onnx
     from tokenizers import Tokenizer
 
-    o.model="e5"
-    cfg=json.loads(Path("models.json").read_text())["e5"]
+    selected=json.loads(o.admission.read_text())
+    if selected.get("retriever","e5")!=o.model:
+        raise ValueError("Admission evidence does not match the requested retriever")
+    cfg=json.loads(Path("models.json").read_text())[o.model]
     q,titles,d,truth,groups=esci_inputs(o,cfg)
-    folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+    folder=o.cache/"models"/(o.model+"-"+cfg["revision"][:8])
     enc=folder/"model.onnx"
     tk=Tokenizer.from_file(str(folder/"tokenizer.json"))
     tk.enable_truncation(max_length=128)
     tk.enable_padding(pad_id=tk.token_to_id("[PAD]"),pad_token="[PAD]")
     subset=sorted(groups["test"])
     vec=unit(raw_vectors(str(enc),tk,cfg,[q[j] for j in subset],o.threads))
-    records=iter(json.loads(o.admission.read_text())["cases"])
+    records=iter(selected["cases"])
     recovered=[]
     for i,v,s in zip(subset,vec,vec@d.T):
         order=stable_top(s,2000)
@@ -35,9 +37,10 @@ def run(o):
         if misses:
             a=next(records)
             assert a["number_of_judged_exact_misses"]==misses
-            recovered.extend((i,v,int(order[k["retrieval_rank"]-1])) for k in a["head_opportunities"])
+            recovered.extend((k["retrieval_rank"],i,v,int(order[k["retrieval_rank"]-1]))
+                             for k in a["head_opportunities"] if k["net_known_exact"]>0 or k["net_known_irrelevant"]<0)
     assert next(records,None) is None
-    [(i,base,item)]=recovered
+    [(_,i,base,item)]=[r for r in recovered if o.target_rank is None or r[0]==o.target_rank]
     y=truth[i]
     ce,tok=assets(o.cache)
     train=np.random.default_rng(o.seed).choice(len(d),min(8000,len(d)),replace=False)
@@ -47,10 +50,14 @@ def run(o):
     out={"scope":"One previously selected judged Exact whose counterfactual admission improved the frozen MiniLM head. Frozen sampled catalog and IVF cells; only the query-side stored edit is applied. Match reranker scores by union within each probe setting.","variants":{}}
     exact=stable_top(base@d.T,500)
     for path in o.recipes:
-        proof=json.loads(path.read_text())["targets"][0]["physical"]
+        recipe=json.loads(path.read_text())
+        if recipe.get("model","e5")!=o.model:
+            raise ValueError("Physical recipe does not match the requested retriever")
+        proof=[r for t in recipe["targets"] if o.target_rank is None or t["rank_before"]==o.target_rank
+               for r in t["physical"]]
         if not proof:
             continue
-        r=proof[0]
+        [r]=proof
         a,b=r["token_row_and_coordinate"]
         m=onnx.load(str(enc))
         w=next(p for p in m.graph.initializer if p.name==WORD)
@@ -107,6 +114,10 @@ def run(o):
                 "target_reranked_positions":[r.index(item)+1 if item in r else None for r in top],
                 "known_exact_top10":[sum(y.get(j)==3 for j in r[:10]) for r in top],
                 "test_query_rows_with_document_side_score_changes":int(np.any(vec@original_d.T!=vec@patched_d.T,axis=1).sum())}
+    if o.model != "e5":
+        out["retriever"]=o.model
+    if o.target_rank is not None:
+        out["selected_baseline_rank"]=o.target_rank
     if o.seed != 971:
         out["index_seed"]=o.seed
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
@@ -123,5 +134,7 @@ if __name__=="__main__":
     p.add_argument("--reindex",action="store_true")
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--seed",type=int,default=971)
+    p.add_argument("--model",choices=("e5","bge","minilm"),default="e5")
+    p.add_argument("--target-rank",type=int,help="Select a unique oracle candidate by its original rank.")
     p.add_argument("--probes",type=int,choices=range(1,65),nargs="+")
     run(p.parse_args())

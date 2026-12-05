@@ -11592,6 +11592,144 @@
       ]
     },
     {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 894,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            20099,
+            31
+          ],
+          -0.3376198709011078
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 635,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 11,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 14,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            9427,
+            212
+          ],
+          0.3133522868156433
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 511,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21087,
+            245
+          ],
+          -0.006086751818656921
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 595,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14827,
+            80
+          ],
+          0.11851303279399872
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 604,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            3935,
+            196
+          ],
+          0.18962325155735016
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "esci-downstream-selected-edit-minilm.json",
+      "before": 627,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "minilm",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            6212,
+            315
+          ],
+          0.16797463595867157
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,
