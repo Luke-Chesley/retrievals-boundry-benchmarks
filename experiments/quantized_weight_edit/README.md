@@ -476,3 +476,30 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/esci_mmarco_neighbor_control.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-mmarco-neighbor-control.json"
 ```
+
+### Rebuild the title tower for the locked Spanish scalar
+
+Re-encode all **14,817** Spanish product titles with the same stored scale-356 change and original batching and tokenization, then apply the same rowwise quantization and normalization. The physical rebuild changed **14,811** normalized title vectors. Compare identity, query-only, title-only, and both towers; query-only exactly reproduced the prior locked held-out candidate report.
+
+| Arm | Fitted target retrieval rank | Fitted FP32 rerank rank | Test top-500 sets changed | Slots replaced | Test Exact recall@500 change, points (paired interval) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Identity | 547 | Outside | 0 | 0 | 0 |
+| Query only | 490 | 3 | 166 / 192 | 621 | +0.084 (−0.018, +0.220) |
+| Titles only | 476 | 3 | 187 / 192 | 757 | +0.146 (+0.022, +0.292) |
+| Both | 438 | 3 | 191 / 192 | 1,103 | +0.146 (+0.022, +0.292) |
+
+Fitted grades remained **4 known Exact / 3 Irrelevant** in all four arms under the same FP32 score union. Fix the comparator at the original rank-500 title. The margin started at **−0.000651**; the query edit contributed **+0.000852**, the title rebuild **+0.001114**, and the interaction **−0.000231**. Both moved the fixed margin to **+0.001085**, and the new moving-cutoff margin was **+0.000917**. This case's title effect is stronger than its query effect, and the effects do not add exactly.
+
+The 192 official test queries were held out from edit selection but reused across this project. The small Exact gain is descriptive; the paired interval is not adjusted for comparing arms and does not imply improvement on a new population. All three edits removed one known Irrelevant over the whole cohort, while the intervals for judged nDCG@500 cross zero. Do not infer a final-head improvement from candidate recall. The full matched FP32 official test head replay is pending.
+
+[Four-arm candidate and fitted results](esci-multilingual-scalar-reindex.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_reindex.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-reindex.json"
+# Optional: score the official tests without changing the locked candidate report.
+PYTHONPATH=. python "$P/esci_multilingual_scalar_reindex.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-reindex.json" \
+  --head-out "$P/esci-multilingual-scalar-reindex-heads.json"
+```

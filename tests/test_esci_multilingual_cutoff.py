@@ -56,3 +56,32 @@ class MultilingualCutoffTests(unittest.TestCase):
         self.assertEqual(d["focal_code_changed_rows"],0)
         self.assertEqual(d["other_raw_dimensions_changed_rows"],0)
         self.assertEqual(d["other_codes_changed_rows"],1)
+
+    def test_fp32_selection_keeps_fixed_and_stress_groups_distinct(self):
+        from experiments.quantized_weight_edit.esci_multilingual_fp32_replay import subsets,aggregate
+        x={"queries_scored":4,"matched":{"changed_head_attribution":{"fit_es":[{"cohort_query_ordinal":2}]}}}
+        q=["uno","dos","tres","cuatro"]
+        got=subsets(q,x,2)
+        self.assertEqual(len(got["fixed_hash"]),2)
+        self.assertEqual(got["changed_int8_stress"],[1])
+        r=aggregate({"identity":[[4,0,0],[4,1,0]],"x":[[4,1,1],[4,0,1]]},[1])
+        self.assertEqual(r["by_arm"]["x"]["net_grade_delta"],[0,-1])
+
+    def test_all_four_physical_tower_combinations_use_matching_directions(self):
+        from experiments.quantized_weight_edit.esci_multilingual_scalar_reindex import evaluate_towers
+        before=np.array([[1.,0.]],np.float32)
+        after=np.array([[0.,1.]],np.float32)
+        a=np.eye(2,dtype=np.float32)
+        result=evaluate_towers(before,after,a,a[::-1].copy(),k=1)
+        self.assertEqual({k:r.tolist() for k,r in result.items()},
+                         {"identity":[[0]],"query_only":[[1]],"title_only":[[1]],"both":[[0]]})
+
+    def test_fixed_margin_decomposition_sums_with_both_tower_interaction(self):
+        from experiments.quantized_weight_edit.esci_multilingual_scalar_reindex import target_margins
+        a=np.eye(2,dtype=np.float32)
+        r=target_margins(a[:1],a[1:],a,a[::-1].copy(),0,1,k=1)
+        self.assertEqual(r["query_contribution"],-2.)
+        self.assertEqual(r["title_contribution"],-2.)
+        self.assertEqual(r["interaction"],4.)
+        self.assertEqual(r["both_minus_identity"],0.)
+        self.assertEqual(r["by_arm"]["title_only"]["margin_to_actual_cutoff"],-1.)
