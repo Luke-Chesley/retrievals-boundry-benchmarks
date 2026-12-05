@@ -46,6 +46,13 @@ def aggregate(bundle, members):
     return {"queries":len(a),"by_arm":stats}
 
 
+def diagnostic_arms(bundle):
+    """Only explain FP32 test rows with a known-grade difference; never tune on them."""
+    base=np.asarray(bundle["identity"],dtype=int)[:,:2]
+    return {j:[a for a,v in bundle.items() if list(v[j][:2])!=list(base[j])]
+            for j in range(len(base)) if any(list(v[j][:2])!=list(base[j]) for v in bundle.values())}
+
+
 def run(o):
     from fit_boundary_margin_lp import candidate_report
     from esci_matched_catalog import replay_fresh_heads
@@ -65,6 +72,7 @@ def run(o):
     flt=quant.with_name("ranker-float.onnx")
     download(f"https://huggingface.co/{RANKER}/resolve/{RANKER_REV}/onnx/model.onnx",flt)
     check_asset(flt,FLOAT_SHA)
+    diagnostic={}
     out={"scope":"Match the same frozen per-query candidate unions for both official mMARCO cross-encoder exports. The fixed-hash official test subset is chosen without rank or grade outcomes; the separate stress subset contains all queries with int8 head membership changes from a previously completed full audit. Stress rows are selected on observed int8 membership, not representative. No weight refitting or test label selection in the fixed subset.",
          "candidate_report":o.locked.name,"source_int8_heads":o.quantized_heads.name,
          "model":RANKER,"revision":RANKER_REV,"float_sha256":FLOAT_SHA,"by_locale":{}}
@@ -87,6 +95,7 @@ def run(o):
         pos={j:i for i,j in enumerate(ix)}
         per={"queries_total":len(texts),"queries_scored":len(ix),"both_groups_overlap":
              len(set(groups["fixed_hash"])&set(groups["changed_int8_stress"])),"by_scorer":{}}
+        cached={}
         for kind,ckpt in (("int8",quant),("float32",flt)):
             progress=o.cache/f"esci-multilingual-fp32-replay-{locale}-{kind}-{o.sample}.json"
             replay_fresh_heads(o.cache,o.threads,{k:v[ix] for k,v in ranks.items()},
@@ -94,7 +103,42 @@ def run(o):
                               "locale_precision_"+locale+"_"+kind,False,(ckpt,cet))
             raw=json.loads(progress.read_text())["rows"]
             per["by_scorer"][kind]={k:aggregate(raw,[pos[j] for j in group]) for k,group in groups.items()}
+            cached[kind]=raw
+        if o.explain_grade_out:
+            from esci_matched_catalog import explain_transition, prepare, rerank
+            changes=diagnostic_arms(cached["float32"])
+            diagnostic[locale]=[]
+            if changes:
+                runners={kind:prepare(ckpt,cet,o.threads,want_hidden=False) for kind,ckpt in (("int8",quant),("float32",flt))}
+                for j,arm_names in changes.items():
+                    i=ix[j]
+                    slate={k:v[i] for k,v in ranks.items()}
+                    items=sorted({int(x) for row in slate.values() for x in row})
+                    pairs=[(texts[i],titles[x]) for x in items]
+                    info={"cohort_query_ordinal":i+1,"fixed_hash":i in groups["fixed_hash"],
+                          "changed_int8_stress":i in groups["changed_int8_stress"],"by_scorer":{}}
+                    for kind,ckpt in (("int8",quant),("float32",flt)):
+                        logits,_=rerank(pairs,ckpt,cet,o.threads,want_hidden=False,prepared=runners[kind])
+                        shared=dict(zip(items,map(float,logits)))
+                        base=list(map(int,slate["identity"]))
+                        arms={}
+                        for arm in arm_names:
+                            edited=list(map(int,slate[arm]))
+                            diff=explain_transition(base,edited,shared,truth[i])
+                            d=[sum(x["grade"]==g for x in diff["arrivals"])-sum(x["grade"]==g for x in diff["departures"]) for g in (3,0)]
+                            delta=(np.asarray(cached[kind][arm][j][:2])-np.asarray(cached[kind]["identity"][j][:2])).tolist()
+                            if d!=delta or bool(diff["arrivals"])!=bool(cached[kind][arm][j][2]):
+                                raise ValueError("Attribution differs from the checkpoint")
+                            arms[arm]=diff
+                        info["by_scorer"][kind]=arms
+                    diagnostic[locale].append(info)
         out["by_locale"][locale]=per
+    if o.explain_grade_out:
+        if out!=json.loads(o.out.read_text()):
+            raise ValueError("Replayed report differs from locked precision report")
+        out={"scope":"Explain observed known-grade changes under FP32 on the fixed and stress rows. Reuse the common candidate union for both scorer exports. Selected on test outcomes for mechanism analysis only.",
+             "precision_report":o.out.name,"by_locale":diagnostic}
+        o.out=o.explain_grade_out
     temp=o.out.with_suffix(".tmp")
     temp.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     temp.replace(o.out)
@@ -108,4 +152,5 @@ if __name__=="__main__":
     p.add_argument("--locked",type=Path,required=True)
     p.add_argument("--quantized-heads",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--explain-grade-out",type=Path,help="Verify the locked --out report and diagnose the rare FP32 known-grade changes")
     run(p.parse_args())

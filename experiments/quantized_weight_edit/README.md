@@ -537,3 +537,12 @@ PYTHONPATH=. python "$P/esci_multilingual_fp32_replay.py" --cache cache \
   --locked "$P/esci-multilingual-cutoff-lp.json" --quantized-heads "$P/esci-multilingual-cutoff-lp-heads.json" \
   --out "$P/esci-multilingual-fp32-replay.json"
 ```
+
+**What created the isolated FP32 gain?** The Spanish-fit patch did not retrieve any additional Exact on that Japanese query. It swapped two candidates, including the original rank-500 unjudged item that both scorers had placed in the original head. FP32 filled the vacated slot with a known Exact that was already at retrieval rank **8** before and after the edit. Int8 instead promoted an unjudged incumbent (retrieval rank **442 → 456**). Same eviction, different replacement. This is a post-hoc explanation of the lone observed grade change, not a new effectiveness estimate. [Matched attribution](esci-multilingual-fp32-attribution.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_fp32_replay.py" --cache cache \
+  --locked "$P/esci-multilingual-cutoff-lp.json" --quantized-heads "$P/esci-multilingual-cutoff-lp-heads.json" \
+  --out "$P/esci-multilingual-fp32-replay.json" --explain-grade-out "$P/esci-multilingual-fp32-attribution.json"
+```
