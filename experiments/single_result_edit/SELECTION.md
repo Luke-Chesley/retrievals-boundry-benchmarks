@@ -1207,3 +1207,27 @@ X=experiments/single_result_edit
 PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate bge \
   --fit-pool reserve-only --rerank --cross-encoder bge --out "$X/esci-pairwise-tail-gate-minilm-reranked-bge.json"
 ```
+
+### Check the trained patch behind the serving index and scorer
+
+**Same learned weights, different IVF builds.** I physically re-encoded both MiniLM checkpoints with eight-bit vectors behind three fixed 64-cell indexes per split. At 32 probed cells, all three original builds gained Exact recall (**+0.188 to +0.352 points**) but lost graded nDCG@500 (**−0.264 to −0.199**). The fresh slice showed **+0.142 to +0.436 Exact** and **+0.285 to +0.342 nDCG** points under the same budget; at eight or 16 cells the outcomes varied more by seed. These are offline candidate stage effects and the signs differ across splits, not a claim of serving benefit. [Original-build grid](esci-minilm-8-pairwise-ivf-6750.json) · [Fresh-build grid](esci-minilm-8-pairwise-ivf-5500.json).
+
+**The learned locations beat three same-count, same-dose shuffles on Exact recall.** I permuted the same signed deltas to distinct, previously unused coordinates of the same LayerNorm tensors. On the original held-out split the random controls changed Exact recall by **+0.220**, **−0.016**, and **−0.049** points, versus **+0.543** for the learned locations. They still replaced 7,605–8,057 candidates, so a small coordinate budget by itself did not make the edit local. This is a small matched control set, not proof that the learned coordinates are unique. [Coordinate shuffle control](esci-minilm-8-pairwise-coordinate-control.json).
+
+**Pick by the served head on validation.** I compared identity with four previously fitted patches on the same 96 validation queries and one common frozen cross-encoder score map per query. I required no increase in known Irrelevant and tried to maximize known Exact in the top ten, with fewer candidate changes breaking a tie. All five scored **388** known Exact and **71** known Irrelevant. The four patches moved between 1,766 and 4,461 candidates and changed three to six heads, so the validation rule picked **identity**. This is a selection outcome, not a test-set claim. [Head-aligned validation of physical recipes](esci-minilm-8-pairwise-select-head.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+for offset in 6750 5500; do
+  PYTHONPATH=. python "$X/esci_layernorm_ivf_transfer.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --offset "$offset" --out "$X/esci-minilm-8-pairwise-ivf-$offset.json"
+done
+PYTHONPATH=. python "$X/esci_layernorm_coordinate_control.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+  --out "$X/esci-minilm-8-pairwise-coordinate-control.json"
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise.json" "$P/esci-minilm-8-pairwise-guard-p8.json" \
+    "$P/esci-minilm-8-pairwise-select-graded500.json" "$P/esci-minilm-8-pairwise-graded500-loss.json" \
+  --mode float_query_training quantized_query_training quantized_query_training quantized_query_training \
+  --out "$X/esci-minilm-8-pairwise-select-head.json"
+```

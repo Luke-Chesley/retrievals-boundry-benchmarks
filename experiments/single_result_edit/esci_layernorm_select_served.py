@@ -1,0 +1,86 @@
+"""Choose an already fitted sparse patch by validation cross-encoder head quality."""
+import argparse
+from collections import Counter
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+
+import numpy as np
+
+from token_two_sided_eligibility import esci_inputs
+from verifier_cache import assets, run as rerank
+from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
+
+
+def run(o):
+    qpath=Path(__file__).resolve().parents[1]/"quantized_weight_edit"/"run.py"
+    spec=importlib.util.spec_from_file_location("qat_experiment",qpath)
+    qat=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qat)
+    configs=json.loads(Path("models.json").read_text())
+    cfg=configs["minilm"]
+    opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads)
+    q,titles,docs,truth,groups=esci_inputs(opts,cfg)
+    valid=groups["val"]
+    texts=[q[i] for i in valid]
+    folder=o.cache/"models"/("minilm-"+cfg["revision"][:8])
+    ckpt,tok=folder/"model.onnx",folder/"tokenizer.json"
+    quant_docs=qat.unit(qat.round_rows(docs,127))
+    states={"identity":qat.score_ranks(forward_raw(ckpt,tok,cfg,texts,o.threads),quant_docs,127,500)}
+    arms={}
+    for f,mode in zip(o.recipe,o.mode):
+        recipe=json.loads(f.read_text())
+        assert recipe["model"]=="minilm" and recipe["bits"]==8
+        assert recipe["requested_esci_split"]=={"fit":512,"val":96,"test":256,"test_offset":6750}
+        model,_,orig=model_info(ckpt,allow_zero=True)
+        rows=dict(zip(layer_norm_parameters(model),[x.copy() for x in orig]))
+        del model
+        edits=recipe["float_and_quant_fit"][mode]["stored_edits"]
+        for x in edits:
+            dst=rows[x["tensor"]]
+            dst[x["coordinate"]]+=np.float32(x["stored_delta"])
+        key=f.name+":"+mode
+        with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
+            path=Path(tmp)/"edited.onnx"
+            assert materialize(ckpt,path,*rows.values())==len(edits)
+            states[key]=qat.score_ranks(forward_raw(path,tok,cfg,texts,o.threads),quant_docs,127,500)
+        arms[key]={"artifact":f.name,"mode":mode,"stored_weights":len(edits)}
+    scorer,sp=assets(o.cache)
+    metrics={k:Counter({f:0 for f in ("known_exact","known_irrelevant","head_memberships_changed","candidate_replacements")}) for k in states}
+    for n,i in enumerate(valid):
+        ids=sorted({int(j) for sets in states.values() for j in sets[n]})
+        score,_=rerank([(q[i],titles[j]) for j in ids],scorer,sp,o.threads,want_hidden=False)
+        index=dict(zip(ids,map(float,score)))
+        reference=list(map(int,states["identity"][n]))
+        base_head=set(sorted(reference,key=lambda j:-index[j])[:10])
+        for name,ranks in states.items():
+            current=list(map(int,ranks[n]))
+            top=set(sorted(current,key=lambda j:-index[j])[:10])
+            met=metrics[name]
+            met["head_memberships_changed"]+=top!=base_head
+            met["candidate_replacements"]+=500-len(set(current)&set(reference))
+            met["known_exact"]+=sum(truth[i].get(j)==3 for j in top)
+            met["known_irrelevant"]+=sum(truth[i].get(j)==0 for j in top)
+        if (n+1)%16==0:
+            print(f"Reranked {n+1}/{len(valid)} validation queries",flush=True)
+    eligible=[k for k,m in metrics.items() if m["known_irrelevant"]<=metrics["identity"]["known_irrelevant"]]
+    # Prefer identity on a tie; among alternative patches prefer fewer disturbed candidates.
+    winner=max(eligible,key=lambda k:(metrics[k]["known_exact"],-metrics[k]["candidate_replacements"]))
+    out={"selection_scope":"Use the original validation queries only, not either test slice. Rescore a shared union of all fixed physical candidate lists. Require no increase in known Irrelevant, choose by known Exact slots with less candidate churn as tie-break.",
+         "validation_queries":len(valid),"arms":arms,"metrics":{k:dict(v) for k,v in metrics.items()},"selected":winner}
+    o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
+    print(json.dumps(out),flush=True)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--cache",type=Path,default=Path("cache"))
+    p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--recipe",type=Path,nargs="+",required=True)
+    p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
+    p.add_argument("--out",type=Path,required=True)
+    o=p.parse_args()
+    if len(o.mode)!=len(o.recipe):
+        p.error("Give a training mode for each recipe.")
+    run(o)
