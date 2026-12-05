@@ -10,7 +10,7 @@ from reranker_float_control import FLOAT
 from verifier_cache import TOKENS, run as rerank
 
 
-def run(o, pairs, at, tokenizer, row):
+def run(o, pairs, at, tokenizer, row, labels=None):
     import onnx
     import onnxruntime as ort
     from onnx import TensorProto, helper
@@ -47,9 +47,11 @@ def run(o, pairs, at, tokenizer, row):
     base,_=rerank(pairs,fpath,tokenizer,o.threads,want_hidden=False)
     ids=np.argsort(-base,kind="stable")
     before=int(np.where(ids==at)[0][0]+1)
-    cutoff=float(base[ids[10]])
-    if before>10:
+    cutoff=float(base[ids[10 if o.demote else 9]])
+    if o.demote and before>10:
         return {"skip":"The frozen quantized target was not in the float top ten","float_rank":before}
+    if not o.demote and before<=10:
+        return {"skip":"The frozen quantized target is already in the float top ten","float_rank":before}
 
     def evaluate(specs):
         margins=[]
@@ -65,7 +67,7 @@ def run(o, pairs, at, tokenizer, row):
                     delta[i,where,col]=step
             a["word_delta"]=delta
             y=s.run(["logits"],{i.name:a[i.name] for i in s.get_inputs()})[0].reshape(-1)
-            margins.extend(float(cutoff-v) for v in y)
+            margins.extend(float(cutoff-v if o.demote else v-cutoff) for v in y)
         return margins
 
     directions=[(col,step) for col in range(width) for step in (-.125,.125)]
@@ -94,10 +96,15 @@ def run(o, pairs, at, tokenizer, row):
             onnx.save(edit,str(f))
             logits,_=rerank(pairs,f,tokenizer,o.threads,want_hidden=False)
         ranks=np.argsort(-logits,kind="stable")
+        metrics={}
+        if not o.demote and labels is not None:
+            for name,grade in (("Exact",3),("Irrelevant",0)):
+                metrics[f"{name}_top10_before"]=sum(labels[j]==grade for j in ids[:10])
+                metrics[f"{name}_top10_after"]=sum(labels[j]==grade for j in ranks[:10])
         return {"weights":[[row,col,float(arr[row,col]-old[row,col])] for col,_ in changes],
-                "actual_margin":float(cutoff-logits[at]),
+                "actual_margin":float(cutoff-logits[at] if o.demote else logits[at]-cutoff),
                 "actual_rank":int(np.where(ranks==at)[0][0]+1),
-                "other_scores_changed":int(np.count_nonzero(np.delete(logits!=base,at)))}
+                "other_scores_changed":int(np.count_nonzero(np.delete(logits!=base,at))),**metrics}
 
     for margin,(col,v) in ordered[:4]:
         record=physical([(col,v)])

@@ -20,5 +20,12 @@ def collect(folder):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--folder",type=Path,default=Path(__file__).parent)
+    p.add_argument("--promotion",action="store_true")
     a=p.parse_args()
-    (a.folder/"wands-reranker-float-census.json").write_text(json.dumps(collect(a.folder),sort_keys=True,separators=(",",":"))+"\n")
+    if a.promotion:
+        base=[json.loads((a.folder/f"wands-reranker-promotion-{i}.json").read_text()) for i in range(4)]
+        wide=[json.loads((a.folder/f"wands-reranker-promotion-wide-{i}.json").read_text()) for i in range(8)]
+        out={"initial":base,"expanded":wide,"scope":"Same enriched WANDS cohort; promotion targets are preselected from the fixed reranker list. No weight searches are claimed on skipped cases."}
+        (a.folder/"wands-reranker-promotion-census.json").write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
+    else:
+        (a.folder/"wands-reranker-float-census.json").write_text(json.dumps(collect(a.folder),sort_keys=True,separators=(",",":"))+"\n")

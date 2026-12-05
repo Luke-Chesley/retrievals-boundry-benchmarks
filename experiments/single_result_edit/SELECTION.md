@@ -404,3 +404,42 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py --cache cache
 ```
+
+Physically replaying **+47** on the same **74** exposed WANDS lists gave the same *aggregate* head stability as +1: **147** changed pair scores, **one** reordered top ten, **zero** membership changes, and the same known judgment totals. This is a matched comparison of the two doses, not a claim that their individual score changes or head orderings were identical. The same three high-exposure lists were excluded. [External replay of jointly selected dose](wands-reranker-robust-exposure-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --head --robust-dose-record experiments/single_result_edit/wands-reranker-robust-dose-2.json --out experiments/single_result_edit/wands-reranker-robust-exposure-2.json
+```
+
+**Promotion is a distinct target-selection problem.** I preselected the highest-ranked judged Exact outside the frozen top ten, not a result with a favorable discovered weight effect. In the first four enriched WANDS queries, none had a judged Exact at ranks 11–40. I broadened the diagnostic to ranks 11–100 and allowed judged Partial or Irrelevant in the original head. Seven of the first eight queries still had no eligible Exact, and the remaining target's best title-token row was also read by one other candidate. An unscoped weight trial therefore did not meet the same-list locality bar. This is target scarcity in the sampled slice, not eight failed weight searches. [Promotion opportunity census](wands-reranker-promotion-census.json).
+
+```sh
+for i in 0 1 2 3; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 2 --wands-index "$i" --wands-enriched --wands-promote --isolate-row-readers --isolated-screen --float-search --float-beam --out "experiments/single_result_edit/wands-reranker-promotion-$i.json"
+done
+for i in 0 1 2 3 4 5 6 7; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 2 --wands-index "$i" --wands-enriched --wands-promote --wands-promotion-limit 100 --wands-promote-partial --isolate-row-readers --isolated-screen --float-search --float-beam --out "experiments/single_result_edit/wands-reranker-promotion-wide-$i.json"
+done
+PYTHONPATH=. python experiments/single_result_edit/collect_wands_reranker.py --promotion
+```
+
+**Test explicit pair scope when a second candidate reads the row.** For the one eligible Exact at **#11**, I kept the original standard-batch cutoff fixed. I screened how an edited singleton score would differ from its original singleton score and added only that model-derived delta to the original batched score for the nominated pair. The largest shortlisted single-byte proposal was **[23751, 204] +120**, physically giving **#4**. A 256-value sweep at the same coordinate found **+2** as the smallest successful value: **#11 → #7**, one head replacement, known Exact **2 → 3**, no change to known Irrelevant count, and no change to any of the other 499 scores. This was a pair-keyed deployment, not a global checkpoint guarantee.
+
+The identical **+2** weight under unscoped standard batching instead moved **#11 → #12** and changed **47** other scores. Isolating both row readers, but applying the changed checkpoint to both, moved the target **#14 → #11** against that routing's baseline and changed **one** other score. Target-only routing and global checkpoint replacement answer different questions. [Scoped search](wands-reranker-promotion-scoped-7.json) · [dose sweep](wands-reranker-promotion-scoped-dose-7.json) · [standard](wands-reranker-promotion-standard-7.json) · [isolated readers](wands-reranker-promotion-split-7.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 4 --wands-index 7 --wands-enriched --wands-promote --wands-promotion-limit 100 --wands-promote-partial --scoped-pair --isolated-screen --initial-step 32 --cap 255 --beam --out experiments/single_result_edit/wands-reranker-promotion-scoped-7.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 0 --wands-index 7 --wands-enriched --wands-promote --wands-promotion-limit 100 --wands-promote-partial --scoped-pair --isolated-screen --initial-step 32 --dose-from experiments/single_result_edit/wands-reranker-promotion-scoped-7.json --out experiments/single_result_edit/wands-reranker-promotion-scoped-dose-7.json
+for mode in standard split; do
+    extra=""
+    if [ "$mode" = split ]; then extra=--isolate-row-readers; fi
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 1 --wands-index 7 --wands-enriched --wands-promote --wands-promotion-limit 100 --wands-promote-partial $extra --replay-weights-from experiments/single_result_edit/wands-reranker-promotion-scoped-dose-7.json --out "experiments/single_result_edit/wands-reranker-promotion-$mode-7.json"
+done
+```
+
+**A pairwise “swap” did not follow just from fixing one side.** On the same original list I fixed a second target before inspecting parameters: the lowest-ranked judged Irrelevant in the head happened to be **#2**. The one-row singleton demotion search could lower its score by almost **0.9** with one byte and by **1.39** with eight, but it remained #2. I then physically applied the best observed negative single byte **[25213, 165] +128** jointly with the positive **[23751, 204] +2**. The scoped composition changed just the two intended logits, kept the other 498 exact, and narrowed the Exact-minus-Irrelevant score gap **−3.495 → −2.495**. It still did not reverse the pair or expel the bad item. Known Exact in the head rose from two to three, entirely attributable to the promotion. [Negative search](wands-reranker-demotion-scoped-7.json) · [factorial replay, including each edit separately](wands-reranker-pair-swap-7.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 4 --wands-index 7 --wands-enriched --demote --scoped-pair --isolated-screen --initial-step 32 --cap 255 --beam --out experiments/single_result_edit/wands-reranker-demotion-scoped-7.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_pair_swap.py --cache cache
+```

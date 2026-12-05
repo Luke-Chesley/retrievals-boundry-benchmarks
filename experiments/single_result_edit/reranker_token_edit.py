@@ -46,8 +46,8 @@ def run(o):
         from semantic_relevance import normalized_query
         from wands_transfer import data, held_out, wands_embeddings
 
-        if not o.demote or o.near_index is not None:
-            raise ValueError("WANDS mode uses a distinct preselected demotion query")
+        if (o.demote == o.wands_promote) or o.near_index is not None:
+            raise ValueError("WANDS mode requires exactly one promotion or demotion goal")
         queries, titles, _, rel, _, _ = data(o.cache)
         wands_q, docs = wands_embeddings(o.cache, queries, titles, o.threads)
         picked = sorted((k for k,v in enumerate(queries) if held_out(v)),
@@ -153,6 +153,20 @@ def run(o):
             print(result, flush=True)
             return
         at = int(chosen[-1])
+    if o.wands_promote:
+        order = stable_top(baseline, o.wands_promotion_limit)
+        allowed = {0,2} if o.wands_promote_partial else {0}
+        promo_scope = {"promotion_rank_limit": o.wands_promotion_limit, "head_grades_eligible": sorted(allowed)}
+        if not any(rel[i].get(int(retrieved[j])) in allowed for j in order[:10]):
+            result={**wands_scope,**promo_scope,"skip":"No lower-grade judged head result for the promotion design"}
+            o.out.write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
+            return
+        chosen=[int(j) for j in order[10:] if rel[i].get(int(retrieved[j])) == 3]
+        if not chosen:
+            result={**wands_scope,**promo_scope,"skip":"No judged Exact at baseline reranking positions 11-"+str(o.wands_promotion_limit)}
+            o.out.write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
+            return
+        at=chosen[0]
     original_default_batch_rank = rank(baseline, at)
     if o.batch_size is not None:
         import verifier_cache
@@ -186,7 +200,7 @@ def run(o):
             wrow = sorted(eligible, key=lambda r: (counts[r], r))[o.row_index]
         readers = int(counts[wrow])
 
-    if o.isolated_screen and (not o.isolate_row_readers or readers != 0):
+    if o.isolated_screen and not o.scoped_pair and (not o.isolate_row_readers or readers != 0):
         if not o.isolate_row_readers:
             raise ValueError("Singleton screening requires selective isolation")
         result = {"skip": "Selected token row also read by other candidate pairs",
@@ -196,6 +210,8 @@ def run(o):
             result.update(near_census_index=o.near_index, near_rank=rank_before)
         if o.wands_index is not None:
             result.update(wands_scope)
+        if o.wands_promote:
+            result.update(promo_scope)
         o.out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
         print(result, flush=True)
         return
@@ -237,13 +253,18 @@ def run(o):
         input_map = {"input_ids": ids, "attention_mask": am, "token_type_ids": ty, "word_byte_delta": delta}
         return session.run(["logits"], {k: v for k, v in input_map.items() if k in wanted})[0].reshape(-1, len(pair_specs))
 
+    pair_anchor = 0.
+    if o.isolated_screen and o.scoped_pair:
+        original_proxy = float(logits([pairs[at]], [(0,0)])[0,0])
+        pair_anchor = float(baseline[at]) - original_proxy
+
     def evaluate(specs, mixed=False):
         if o.isolated_screen:
             threshold = float(baseline[tenth])
             # Deliberately run each proposal in its own singleton. A larger
             # instrumented batch would couple the proposals via activation scales.
             estimates = np.array([float(logits([pairs[at]], [spec])[0, 0]) for spec in specs])
-            return threshold - estimates if o.demote else estimates - threshold
+            return threshold - (estimates + pair_anchor) if o.demote else (estimates + pair_anchor) - threshold
         if mixed:
             z = logits(contrast, specs)
             return z[:, 0] - z[:, 1]
@@ -281,7 +302,10 @@ def run(o):
         proxy_field = "screened_isolated_margin"
         output["single_pair_proposals_checked"] = output.pop("two_pair_proposals_checked")
         output["initial_signed_step"] = o.initial_step
-        output["selection_screen"] = "Target singleton logit against frozen routed cutoff; exact full-list materialized replay follows."
+        if o.scoped_pair:
+            output["selection_screen"] = "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating."
+        else:
+            output["selection_screen"] = "Target singleton logit against frozen routed cutoff; exact full-list materialized replay follows."
     if o.isolate_row_readers:
         from verifier_cache import BATCH, batches, pair_batches
         original_count = sum((len(x) + BATCH - 1) // BATCH for x in batches(pairs))
@@ -308,7 +332,12 @@ def run(o):
         output["near_census_index"] = o.near_index
         output["near_rank"] = rank_before
     if o.wands_index is not None:
-        output["target_rule"] = "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights"
+        if o.wands_promote:
+            grades = "Partial or Irrelevant" if o.wands_promote_partial else "Irrelevant"
+            output["target_rule"] = f"closest judged Exact at frozen WANDS reranker ranks 11-{o.wands_promotion_limit}, on queries with a judged {grades} in the frozen head; selected before inspecting weights"
+            output.update(promo_scope)
+        else:
+            output["target_rule"] = "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights"
         if o.wands_enriched:
             output["target_rule"] += "; require at least one judged Irrelevant in the original E5 top ten before reranking"
         output.update(wands_scope)
@@ -370,7 +399,7 @@ def run(o):
             if o.guard_replay_keys:
                 output["guard_replay_keys"] = keys
         else:
-            source_rows = given["physical"]
+            source_rows = given.get("dose_sweep", {}).get("best_absolute_steps", given["physical"])
         for t in source_rows[:o.physical]:
             row, c = t["parameter"]
             if row != wrow:
@@ -450,9 +479,9 @@ def run(o):
 
     if o.dose_from:
         if not o.isolated_screen:
-            raise ValueError("A dose search requires the routed singleton cutoff")
+            raise ValueError("A dose search requires the aligned singleton cutoff")
         given = json.loads(Path(o.dose_from).read_text())
-        matches = [t for t in given["physical"] if not t["target_top10"]]
+        matches = [t for t in given["physical"] if t["target_top10"] != o.demote]
         row, col = matches[0]["parameter"]
         if row != wrow:
             raise ValueError("Dose sweep source uses a different row")
@@ -469,6 +498,21 @@ def run(o):
             result.update(replay([(col, dv)]))
             output["dose_sweep"]["best_absolute_steps"].append(result)
             print(json.dumps(result), flush=True)
+    if o.coordinate_control:
+        if not o.isolated_screen:
+            raise ValueError("Coordinate census requires the aligned score path")
+        output["coordinate_control"] = []
+        for magnitude in o.coordinate_control:
+            signs = [(c, sign*magnitude) for c in range(width) for sign in (-1,1)
+                     if 0 <= int(table[wrow,c])+sign*magnitude <= 255]
+            margins = evaluate(signs)
+            winners = [(float(v), c, step) for v,(c,step) in zip(margins,signs) if v>0]
+            proof=[]
+            for margin,c,step in sorted(winners,reverse=True)[:2]:
+                proof.append({"parameter":[wrow,c],"stored_integer_step":step,proxy_field:margin,**replay([(c,step)])})
+            output["coordinate_control"].append({"absolute_step":magnitude,"legal_signed_coordinates":len(signs),
+                   "passing_signed_coordinates":len(winners),"passing_distinct_columns":len({v[1] for v in winners}),
+                   "maximum_fitted_margin":float(np.max(margins)),"replayed_winners":proof})
     if o.float_from:
         from reranker_float_control import compare
 
@@ -481,12 +525,12 @@ def run(o):
         output["float_control"] = compare(o, pairs, at, tokenizer, scale, int(table[wrow,col]), col, wrow, evaluate)
     if o.float_search:
         from reranker_float_search import run as float_search
-        if not o.demote or not o.document_row:
-            raise ValueError("Float search requires a selected product-token demotion target")
+        if not (o.demote or o.wands_promote) or not o.document_row:
+            raise ValueError("Float search requires a selected product-token target")
         if readers != 0:
             output["float_search"] = {"skip":"No strict locality on the proposed product row; other pairs read it"}
         else:
-            output["float_search"] = float_search(o, pairs, at, tokenizer, wrow)
+            output["float_search"] = float_search(o, pairs, at, tokenizer, wrow, [rel[i].get(int(j),-1) for j in retrieved])
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
 
 
@@ -510,11 +554,15 @@ if __name__ == "__main__":
     p.add_argument("--near-index", type=int, choices=range(7))
     p.add_argument("--wands-index", type=int, choices=range(8))
     p.add_argument("--wands-enriched", action="store_true")
+    p.add_argument("--wands-promote", action="store_true")
+    p.add_argument("--wands-promotion-limit", type=int, choices=[40,100], default=40)
+    p.add_argument("--wands-promote-partial", action="store_true")
     p.add_argument("--scoped-pair", action="store_true")
     p.add_argument("--initial-step", type=int, default=8)
     p.add_argument("--isolated-screen", action="store_true")
     p.add_argument("--shrink-beam-from", type=Path)
     p.add_argument("--dose-from", type=Path)
+    p.add_argument("--coordinate-control", type=int, choices=range(1,256), action="append")
     p.add_argument("--float-from", type=Path)
     p.add_argument("--float-search", action="store_true")
     p.add_argument("--float-beam", action="store_true")

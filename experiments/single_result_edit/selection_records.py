@@ -283,6 +283,28 @@ def export():
                            "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_integer_step"]]],
                            "before":a["original_reranker_rank"],"after":t["actual_rank"],
                            "other_pair_scores_changed":t["other_pair_scores_changed"]})
+    for name in ("wands-reranker-promotion-scoped-7.json","wands-reranker-promotion-scoped-dose-7.json",
+                 "wands-reranker-promotion-standard-7.json","wands-reranker-promotion-split-7.json",
+                 "wands-reranker-demotion-scoped-7.json"):
+        if not (ROOT/name).exists():
+            continue
+        a=load(name)
+        for t in a["physical"] + a.get("dose_sweep",{}).get("best_absolute_steps",[]) + a.get("bounded_same_row_combinations",[]):
+            w=t.get("weights")
+            if w is None:
+                w=[[*t["parameter"],t["stored_integer_step"]]]
+            rerank.append({"artifact":name,"method":a.get("selection_screen","replay same physical coordinate under a different batching policy"),
+                           "target_rule":a["target_rule"],"tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps":w,"before":a["original_reranker_rank"],
+                           "after":t["actual_rank"],"other_pair_scores_changed":t["other_pair_scores_changed"]})
+    swap = "wands-reranker-pair-swap-7.json"
+    if (ROOT/swap).exists():
+        a=load(swap)
+        rerank.append({"artifact":swap,"method":"joint physical checkpoint, separately routed to the two known pairs",
+                       "target_rule":"same prespecified Exact promotion and Irrelevant demotion tested separately",
+                       "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                       "weights_in_stored_byte_steps":list(a["byte_steps"].values()),
+                       "before":a["modes"]["neither"],"after":a["modes"]["joint"]})
     name = "wands-reranker-robust-dose-2.json"
     if (ROOT / name).exists():
         a=load(name)

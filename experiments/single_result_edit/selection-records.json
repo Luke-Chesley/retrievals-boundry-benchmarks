@@ -5068,6 +5068,458 @@
       ]
     },
     {
+      "after": 4,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          120
+        ]
+      ]
+    },
+    {
+      "after": 4,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          300,
+          140
+        ]
+      ]
+    },
+    {
+      "after": 4,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          292,
+          -125
+        ]
+      ]
+    },
+    {
+      "after": 4,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          249,
+          123
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          130,
+          129
+        ],
+        [
+          23751,
+          292,
+          -125
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          196,
+          -124
+        ],
+        [
+          23751,
+          204,
+          120
+        ],
+        [
+          23751,
+          292,
+          -125
+        ],
+        [
+          23751,
+          300,
+          140
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-promotion-scoped-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          115,
+          119
+        ],
+        [
+          23751,
+          130,
+          129
+        ],
+        [
+          23751,
+          196,
+          -124
+        ],
+        [
+          23751,
+          204,
+          120
+        ],
+        [
+          23751,
+          278,
+          133
+        ],
+        [
+          23751,
+          292,
+          -125
+        ],
+        [
+          23751,
+          300,
+          140
+        ],
+        [
+          23751,
+          332,
+          -132
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "wands-reranker-promotion-scoped-dose-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "wands-reranker-promotion-scoped-dose-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          6
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "wands-reranker-promotion-scoped-dose-7.json",
+      "before": 11,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          10
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-promotion-standard-7.json",
+      "before": 11,
+      "method": "replay same physical coordinate under a different batching policy",
+      "other_pair_scores_changed": 47,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-promotion-split-7.json",
+      "before": 14,
+      "method": "replay same physical coordinate under a different batching policy",
+      "other_pair_scores_changed": 1,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          204,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          165,
+          128
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          283,
+          -64
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          283,
+          -24
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          145,
+          -64
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          165,
+          128
+        ],
+        [
+          25213,
+          373,
+          122
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          165,
+          128
+        ],
+        [
+          25213,
+          166,
+          8
+        ],
+        [
+          25213,
+          354,
+          24
+        ],
+        [
+          25213,
+          373,
+          122
+        ]
+      ]
+    },
+    {
+      "after": 2,
+      "artifact": "wands-reranker-demotion-scoped-7.json",
+      "before": 2,
+      "method": "Target singleton weight-effect delta added to its normal baseline logit, against the frozen regular-list cutoff; exact pair gating.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          55,
+          64
+        ],
+        [
+          25213,
+          165,
+          128
+        ],
+        [
+          25213,
+          205,
+          130
+        ],
+        [
+          25213,
+          283,
+          -64
+        ],
+        [
+          25213,
+          301,
+          64
+        ],
+        [
+          25213,
+          349,
+          64
+        ],
+        [
+          25213,
+          354,
+          24
+        ],
+        [
+          25213,
+          373,
+          122
+        ]
+      ]
+    },
+    {
+      "after": {
+        "exact_rank": 7,
+        "exact_vs_irrelevant_score_margin": -2.495353937149048,
+        "head_replacements": 1,
+        "irrelevant_rank": 2,
+        "known_exact_top10": 3,
+        "known_irrelevant_top10": 2,
+        "other_498_scores_changed": 0,
+        "scores_changed": 2
+      },
+      "artifact": "wands-reranker-pair-swap-7.json",
+      "before": {
+        "exact_rank": 11,
+        "exact_vs_irrelevant_score_margin": -3.495279312133789,
+        "head_replacements": 0,
+        "irrelevant_rank": 2,
+        "known_exact_top10": 2,
+        "known_irrelevant_top10": 2,
+        "other_498_scores_changed": 0,
+        "scores_changed": 0
+      },
+      "method": "joint physical checkpoint, separately routed to the two known pairs",
+      "target_rule": "same prespecified Exact promotion and Irrelevant demotion tested separately",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          25213,
+          165,
+          128
+        ],
+        [
+          23751,
+          204,
+          2
+        ]
+      ]
+    },
+    {
       "artifact": "wands-reranker-robust-dose-2.json",
       "method": "enumerate shared doses, require crossing on each fit wording, then minimize stored step",
       "physical_by_fit_wording": {

@@ -118,3 +118,16 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertTrue(all(v["original_rank"] <= 10 and v["joint_fit_choice"]["rank"] > 10 for v in fit))
         self.assertTrue(all(v["original_rank"] > 10 for v in control))
         self.assertTrue(all(v["joint_fit_choice"]["other_scores_changed"] == 0 for v in fit + control))
+
+    def test_pair_gate_is_needed_for_the_small_promotion(self):
+        import json
+
+        r = p.parent
+        standard = json.loads((r / "wands-reranker-promotion-standard-7.json").read_text())["physical"][0]
+        split = json.loads((r / "wands-reranker-promotion-split-7.json").read_text())["physical"][0]
+        exact = json.loads((r / "wands-reranker-promotion-scoped-dose-7.json").read_text())["dose_sweep"]["best_absolute_steps"][0]
+        self.assertEqual({v["stored_integer_step"] for v in (standard, split, exact)}, {2})
+        self.assertTrue(exact["target_top10"])
+        self.assertFalse(standard["target_top10"])
+        self.assertFalse(split["target_top10"])
+        self.assertEqual([v["other_pair_scores_changed"] for v in (standard,split,exact)], [47,1,0])
