@@ -232,12 +232,22 @@ def run(o):
         guards_by_token = {}
         predicted_guard = {}
 
-        initial_top500 = set(stable_top(base_scores[i], K))
+        original_target_order = stable_top(base_scores[i], K)
+        initial_top500 = set(original_target_order)
+
+        def target_order_stats(scores):
+            order = stable_top(scores, K)
+            common = initial_top500.intersection(order)
+            kept_before = [j for j in original_target_order if j in common]
+            kept_after = [j for j in order if j in common]
+            return K - len(common), sum(a != b for a, b in zip(kept_before, kept_after))
         def precedence(candidate):
             n, magnitude, token, j, delta = candidate
-            if o.target_swaps_first:
+            if o.target_swaps_first or o.target_order_first:
                 new = unit(forward(token, [(j, delta)]))[0] @ d.T
-                swaps = K - len(initial_top500.intersection(stable_top(new, K)))
+                swaps, reorder = target_order_stats(new)
+                if o.target_order_first:
+                    return (n, swaps, reorder, magnitude, token, j, delta)
                 return (n, swaps, magnitude, token, j, delta)
             if not o.rank_guard:
                 return candidate
@@ -256,6 +266,8 @@ def run(o):
 
         if o.rank_guard:
             reported["selector"] = "Least candidate swaps and order changes on token-sharing design guard queries."
+        elif o.target_order_first:
+            reported["selector"] = "Least guard token exposure, then target membership churn, then fewest survivor order changes."
         elif o.target_swaps_first:
             reported["selector"] = "Least guard token exposure, then least target top-500 set churn, then smallest change."
         for support, _, token, j, delta in sorted(feasible, key=precedence)[:3]:
@@ -308,9 +320,12 @@ def run(o):
                                           "other_guards_with_token": support,
                                           "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
                                           "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
-            if o.target_swaps_first:
+            if o.target_swaps_first or o.target_order_first:
                 score = unit(physical[i][None])[0] @ d.T
-                reported["physical"][-1]["target_top500_replacements"] = K - len(initial_top500.intersection(stable_top(score, K)))
+                swaps, reorder = target_order_stats(score)
+                reported["physical"][-1]["target_top500_replacements"] = swaps
+                if o.target_order_first:
+                    reported["physical"][-1]["target_survivor_positions_changed"] = reorder
             if o.rank_guard:
                 rank0 = top500(unit(baseline[unrelated]) @ d.T)
                 rank1 = top500(unit(physical[unrelated]) @ d.T)
@@ -340,6 +355,7 @@ if __name__ == "__main__":
     chooser = p.add_mutually_exclusive_group()
     chooser.add_argument("--rank-guard", action="store_true")
     chooser.add_argument("--target-swaps-first", action="store_true")
+    chooser.add_argument("--target-order-first", action="store_true")
     p.add_argument("--target-cut", type=int, default=K)
     p.add_argument("--targets-per-band", type=int, default=1)
     p.add_argument("--structural-probe", action="store_true")
