@@ -3055,8 +3055,8 @@
       "after": 9,
       "artifact": "esci-reranker-near-demote-float-search-4.json",
       "before": 9,
+      "case": 4,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 4,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3074,8 +3074,8 @@
       "after": 9,
       "artifact": "esci-reranker-near-demote-float-search-4.json",
       "before": 9,
+      "case": 4,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 4,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3093,8 +3093,8 @@
       "after": 9,
       "artifact": "esci-reranker-near-demote-float-search-4.json",
       "before": 9,
+      "case": 4,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 4,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3112,8 +3112,8 @@
       "after": 9,
       "artifact": "esci-reranker-near-demote-float-search-4.json",
       "before": 9,
+      "case": 4,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 4,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3131,8 +3131,8 @@
       "after": 7,
       "artifact": "esci-reranker-near-demote-float-search-6.json",
       "before": 4,
+      "case": 6,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 6,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3150,8 +3150,8 @@
       "after": 7,
       "artifact": "esci-reranker-near-demote-float-search-6.json",
       "before": 4,
+      "case": 6,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 6,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3169,8 +3169,8 @@
       "after": 7,
       "artifact": "esci-reranker-near-demote-float-search-6.json",
       "before": 4,
+      "case": 6,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 6,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3188,8 +3188,8 @@
       "after": 7,
       "artifact": "esci-reranker-near-demote-float-search-6.json",
       "before": 4,
+      "case": 6,
       "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-      "near_census_index": 6,
       "other_pair_scores_changed": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight",
@@ -3200,6 +3200,1345 @@
             325
           ],
           0.5
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.5
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            35
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            341
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ],
+        [
+          [
+            12081,
+            174
+          ],
+          -0.5
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            99
+          ],
+          0.2499999850988388
+        ],
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ],
+        [
+          [
+            12081,
+            174
+          ],
+          -0.5
+        ],
+        [
+          [
+            12081,
+            205
+          ],
+          -0.5
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-float-beam-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            35
+          ],
+          0.75
+        ],
+        [
+          [
+            12081,
+            99
+          ],
+          0.2499999850988388
+        ],
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ],
+        [
+          [
+            12081,
+            174
+          ],
+          -0.5
+        ],
+        [
+          [
+            12081,
+            193
+          ],
+          0.5
+        ],
+        [
+          [
+            12081,
+            205
+          ],
+          -0.5
+        ],
+        [
+          [
+            12081,
+            327
+          ],
+          0.5
+        ],
+        [
+          [
+            12081,
+            341
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            362
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            325
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            325
+          ],
+          0.5
+        ]
+      ]
+    },
+    {
+      "after": 8,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            362
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            24
+          ],
+          -0.75
+        ],
+        [
+          [
+            21868,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            268
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            362
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-beam-6.json",
+      "before": 4,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            21868,
+            3
+          ],
+          -0.5
+        ],
+        [
+          [
+            21868,
+            24
+          ],
+          -0.75
+        ],
+        [
+          [
+            21868,
+            30
+          ],
+          -0.5
+        ],
+        [
+          [
+            21868,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            185
+          ],
+          -0.5
+        ],
+        [
+          [
+            21868,
+            268
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            325
+          ],
+          0.75
+        ],
+        [
+          [
+            21868,
+            362
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            117
+          ],
+          0.5
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            35
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            341
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "enumerate all fixed-dose subsets of selected float support, then shrink amplitudes",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            99
+          ],
+          0.1874999850988388
+        ],
+        [
+          [
+            12081,
+            117
+          ],
+          0.5625
+        ],
+        [
+          [
+            12081,
+            174
+          ],
+          -0.375
+        ],
+        [
+          [
+            12081,
+            205
+          ],
+          -0.375
+        ],
+        [
+          [
+            12081,
+            327
+          ],
+          0.375
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-float-prune-4.json",
+      "before": 9,
+      "case": 4,
+      "method": "enumerate all fixed-dose subsets of selected float support, then shrink amplitudes",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            12081,
+            35
+          ],
+          0.44999998807907104
+        ],
+        [
+          [
+            12081,
+            99
+          ],
+          0.14999999105930328
+        ],
+        [
+          [
+            12081,
+            117
+          ],
+          0.44999998807907104
+        ],
+        [
+          [
+            12081,
+            174
+          ],
+          -0.30000001192092896
+        ],
+        [
+          [
+            12081,
+            205
+          ],
+          -0.30000001192092896
+        ],
+        [
+          [
+            12081,
+            327
+          ],
+          0.30000001192092896
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.4999999701976776
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            104
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            197
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            200
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.4999999701976776
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 1,
+      "case": 0,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            104
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            197
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            200
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            157
+          ],
+          -0.125
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            143
+          ],
+          -0.1249999925494194
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            140
+          ],
+          0.125
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            143
+          ],
+          -0.25
+        ]
+      ]
+    },
+    {
+      "after": 19,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            143
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            236
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 23,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            140
+          ],
+          0.75
+        ],
+        [
+          [
+            11753,
+            143
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            195
+          ],
+          0.75
+        ],
+        [
+          [
+            11753,
+            236
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 23,
+      "artifact": "wands-reranker-float-census.json",
+      "before": 9,
+      "case": 3,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11753,
+            15
+          ],
+          0.75
+        ],
+        [
+          [
+            11753,
+            140
+          ],
+          0.75
+        ],
+        [
+          [
+            11753,
+            143
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            163
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            195
+          ],
+          0.75
+        ],
+        [
+          [
+            11753,
+            236
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            252
+          ],
+          -0.75
+        ],
+        [
+          [
+            11753,
+            330
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 21,
+      "artifact": "wands-reranker-enriched-int8-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          110,
+          135
+        ]
+      ]
+    },
+    {
+      "after": 21,
+      "artifact": "wands-reranker-enriched-int8-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          27,
+          -140
+        ]
+      ]
+    },
+    {
+      "after": 20,
+      "artifact": "wands-reranker-enriched-int8-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          47,
+          -125
+        ]
+      ]
+    },
+    {
+      "after": 20,
+      "artifact": "wands-reranker-enriched-int8-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          346,
+          -132
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-enriched-dose-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          110,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-enriched-dose-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          110,
+          -2
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "wands-reranker-enriched-dose-2.json",
+      "before": 10,
+      "method": "aligned singleton cutoff search; full stored-byte sweep when logged",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          110,
+          2
         ]
       ]
     }

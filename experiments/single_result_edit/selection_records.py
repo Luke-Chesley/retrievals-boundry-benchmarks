@@ -242,19 +242,44 @@ def export():
                            "weights": [[f["parameter"], r["stored_float_delta"]]],
                            "before": f["float_standard_rank"], "after": r["target_new_rank"],
                            "other_pair_scores_changed": r["other_scores_changed"]})
-    for i in (4, 6):
-        name = f"esci-reranker-near-demote-float-search-{i}.json"
-        if not (ROOT / name).exists():
-            continue
-        a = load(name)
+    def append_float_case(name, a):
         f = a.get("float_search", {})
         for t in f.get("physical", []):
             rerank.append({"artifact": name,
                            "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
-                           "target_rule": a["target_rule"], "near_census_index": i,
+                           "target_rule": a["target_rule"], "case": a.get("near_census_index", a.get("wands_prespecified_index")),
                            "tensor": "bert.embeddings.word_embeddings.weight",
                            "weights": [[t["parameter"], t["stored_delta"]]], "before": f["initial_rank"],
                            "after": t["actual_rank"], "other_pair_scores_changed": t["other_scores_changed"]})
+        for method, cases in (("bounded same-row float beam evaluated against fixed cutoff", f.get("same_row_float_beam", [])),
+                              ("enumerate all fixed-dose subsets of selected float support, then shrink amplitudes",
+                               f.get("float_subset_prune", {}).get("physical", []))):
+            for t in cases:
+                rerank.append({"artifact": name, "method": method,
+                               "target_rule": a["target_rule"], "case": a.get("near_census_index", a.get("wands_prespecified_index")),
+                               "tensor": "bert.embeddings.word_embeddings.weight",
+                               "weights": [[[row,col],step] for row,col,step in t["weights"]],
+                               "before": f["initial_rank"], "after": t["actual_rank"],
+                               "other_pair_scores_changed": t["other_scores_changed"]})
+    for tag in ("search-4", "search-6", "beam-4", "beam-6", "prune-4"):
+        name = f"esci-reranker-near-demote-float-{tag}.json"
+        if (ROOT / name).exists():
+            append_float_case(name, load(name))
+    wands_name = "wands-reranker-float-census.json"
+    if (ROOT / wands_name).exists():
+        for a in load(wands_name)["cases"]:
+            append_float_case(wands_name, a)
+    for name in ("wands-reranker-enriched-int8-2.json", "wands-reranker-enriched-dose-2.json"):
+        if not (ROOT / name).exists():
+            continue
+        a=load(name)
+        for t in a["physical"] + a.get("dose_sweep",{}).get("best_absolute_steps",[]):
+            rerank.append({"artifact":name,"target_rule":a["target_rule"],
+                           "method":"aligned singleton cutoff search; full stored-byte sweep when logged",
+                           "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_integer_step"]]],
+                           "before":a["original_reranker_rank"],"after":t["actual_rank"],
+                           "other_pair_scores_changed":t["other_pair_scores_changed"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

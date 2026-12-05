@@ -342,3 +342,43 @@ for i in 4 6; do
     PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --near-index "$i" --float-search --out "experiments/single_result_edit/esci-reranker-near-demote-float-search-$i.json"
 done
 ```
+
+**Label coverage is a separate limitation.** I checked all **157,986** titled products paired with these official-test queries and excluded every product already in the sampled catalog. None of those other labeled titles read row 18808. This patch’s lexical rarity helped within-list locality, but the official labels provide no out-of-catalog evidence that it fixes a broader class of semantic errors. [Out-of-catalog label coverage audit](esci-reranker-judged-reader-audit.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_judged_reader_audit.py --cache cache
+```
+
+**Float combinations can help one of the harder cases.** I kept one amplitude per promising column from the bounded float scan, took the ten best distinct columns, then expanded supports in a width-three beam against the fixed float cutoff. In replica 4, 2 and 4 floats reached #9 and #10, and eight floats reached **#11** with a **+0.038** margin and no other score changes in the ordinary batched float model. Replica 6 did not leave the top ten (best #10 at four floats). This beam compares some splits of the budget, not every possible subset or dose. [Float beam replica 4](esci-reranker-near-demote-float-beam-4.json) · [float beam replica 6](esci-reranker-near-demote-float-beam-6.json).
+
+```sh
+for i in 4 6; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --near-index "$i" --float-search --float-beam --out "experiments/single_result_edit/esci-reranker-near-demote-float-beam-$i.json"
+done
+```
+
+**Reduce the successful float support.** I enumerated all **256** fixed-dose subsets of replica 4’s successful eight coordinates. The smallest tested support with a positive margin had **five** floats; every subset with at most four failed at its seeded amplitudes. I then scaled the selected support down over a fixed grid. A **0.75** multiplier on the five chosen values still moved **9 → 11**, with the other 499 scores exact, using ordinary float batches. It only cleared the cutoff by **0.00143**, so the negligible margin is a tradeoff for shrinking the edit. This does not prove five is the global minimum when changing amplitudes or picking different coordinates. [All subset margins and the physical five-float recipe](esci-reranker-near-demote-float-prune-4.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --near-index 4 --float-search --float-prune-from experiments/single_result_edit/esci-reranker-near-demote-float-beam-4.json --out experiments/single_result_edit/esci-reranker-near-demote-float-prune-4.json
+```
+
+### What transferred to WANDS?
+
+I repeated target selection on a second retail dataset rather than assuming the ESCI row or coordinates would transfer. The first eight held-out WANDS queries were chosen by a fixed hash. Seven had no judged Irrelevant in the frozen MiniLM top ten; the other had a judged Irrelevant at #1. Eight float changes moved it to **#6**, not out, and all other scores matched exactly.
+
+I then formed a distinct *enriched* cohort of **74 of 352** held-out WANDS queries with at least one judged Irrelevant in the original **E5** top ten, and used its first four hash-sorted queries. In the **float** reranker, one target was outside the top ten already, one target's best token row was shared by other pairs and therefore ineligible, one #1 target remained in, and one **#9** target left the top ten with a single float. The selected **[11753, 157] −0.125** crossed the true float cutoff, ranked **#12** under physical replay, and changed none of the 499 other scores under ordinary batching. Two other coordinates at the same magnitude also succeeded, so the first is not a unique explanation.
+
+In the **int8** graph, the case that was already outside the float top ten still had a judged Irrelevant at **#10**. The singleton selector compared signed probes against the frozen routed cutoff; the best coarse proposal used **[11761, 110] +135**. An exhaustive sweep at that coordinate picked **+1**, changing the stored byte from **120 to 121**. It moved the bad result **10 → 12**, reduced known Irrelevants **3 → 2**, kept **six** judged Exact items and preserved the other 499 scores. This is the smallest possible nonzero byte edit at that coordinate, not evidence of exact global scope. [WANDS float census](wands-reranker-float-census.json) · [int8 selection](wands-reranker-enriched-int8-2.json) · [full byte sweep](wands-reranker-enriched-dose-2.json).
+
+```sh
+for i in 0 1 2 3 4 5 6 7; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --wands-index "$i" --float-search --float-beam --out "experiments/single_result_edit/wands-reranker-float-$i.json"
+done
+for i in 0 1 2 3; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --wands-index "$i" --wands-enriched --float-search --float-beam --out "experiments/single_result_edit/wands-reranker-enriched-float-$i.json"
+done
+PYTHONPATH=. python experiments/single_result_edit/collect_wands_reranker.py
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --wands-index 2 --wands-enriched --isolate-row-readers --isolated-screen --initial-step 64 --cap 255 --proposals 32 --float-search --out experiments/single_result_edit/wands-reranker-enriched-int8-2.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --wands-index 2 --wands-enriched --isolate-row-readers --isolated-screen --physical 0 --dose-from experiments/single_result_edit/wands-reranker-enriched-int8-2.json --out experiments/single_result_edit/wands-reranker-enriched-dose-2.json
+```

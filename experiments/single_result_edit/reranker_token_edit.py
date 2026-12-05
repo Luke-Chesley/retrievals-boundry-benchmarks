@@ -41,14 +41,47 @@ def run(o):
 
     o.model = "e5"
     cfg = json.loads(Path("models.json").read_text())["e5"]
-    queries, titles, docs, rel, groups = esci_inputs(o, cfg)
+    if o.wands_index is not None:
+        import hashlib
+        from semantic_relevance import normalized_query
+        from wands_transfer import data, held_out, wands_embeddings
+
+        if not o.demote or o.near_index is not None:
+            raise ValueError("WANDS mode uses a distinct preselected demotion query")
+        queries, titles, _, rel, _, _ = data(o.cache)
+        wands_q, docs = wands_embeddings(o.cache, queries, titles, o.threads)
+        picked = sorted((k for k,v in enumerate(queries) if held_out(v)),
+                        key=lambda k: hashlib.sha256(("rerank-independent-v1:"+normalized_query(queries[k])).encode()).digest())
+        primary_count = len(picked)
+        if o.wands_enriched:
+            base = wands_q[picked] @ docs.T
+            candidate_idx = []
+            for idx, score in zip(picked, base):
+                if any(rel[idx].get(int(j)) == 0 for j in stable_top(score,10)):
+                    candidate_idx.append(idx)
+            picked = candidate_idx
+        if o.wands_index >= len(picked):
+            result={"wands_prespecified_index":o.wands_index,"wands_enriched_by_retrieval":o.wands_enriched,
+                    "eligible_queries_before_reranking":len(picked),"heldout_queries":primary_count,
+                    "skip":"Not enough queries met the predeclared WANDS design criteria"}
+            o.out.write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
+            return
+        i = picked[o.wands_index]
+        wands_scope={"wands_prespecified_index":o.wands_index,"wands_enriched_by_retrieval":o.wands_enriched,
+                     "eligible_queries_before_reranking":len(picked),"heldout_queries":primary_count}
+        retrieved = stable_top(wands_q[i]@docs.T, 500)
+        at, wrow = -1, None
+    else:
+        queries, titles, docs, rel, groups = esci_inputs(o, cfg)
     root = Path(__file__).parent
     e5 = o.cache / "models" / ("e5-" + cfg["revision"][:8])
     retriever = e5 / "model.onnx"
     tok = Tokenizer.from_file(str(e5 / "tokenizer.json"))
     tok.enable_truncation(max_length=128)
     tok.enable_padding(pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
-    if o.near_index is not None:
+    if o.wands_index is not None:
+        pass  # Already reconstructed the held-out WANDS candidate list.
+    elif o.near_index is not None:
         from collections import Counter
         from semantic_relevance import normalized_query, sample
 
@@ -110,9 +143,12 @@ def run(o):
             raise ValueError("Use --document-row with --demote")
         chosen = [j for j in stable_top(baseline, 10) if rel[i].get(int(retrieved[j])) == 0]
         if not chosen:
-            if o.near_index is None:
+            if o.wands_index is not None:
+                result = {**wands_scope, "skip": "No judged Irrelevant in baseline top ten"}
+            elif o.near_index is not None:
+                result = {"near_census_index": o.near_index, "near_rank": rank_before, "skip": "No judged Irrelevant in baseline top ten"}
+            else:
                 raise ValueError("No judged Irrelevant in the original top ten")
-            result = {"near_census_index": o.near_index, "near_rank": rank_before, "skip": "No judged Irrelevant in baseline top ten"}
             o.out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
             print(result, flush=True)
             return
@@ -126,7 +162,7 @@ def run(o):
     rt.enable_truncation(max_length=o.screen_token_limit, strategy="longest_first")
     rt.enable_padding(pad_id=rt.token_to_id("[PAD]"), pad_token="[PAD]")
     qwords = set(rt.encode(queries[i]).ids) - {x for x in (rt.token_to_id("[PAD]"), rt.token_to_id("[CLS]"), rt.token_to_id("[SEP]"), rt.token_to_id("[UNK]")) if x is not None}
-    if o.near_index is None and wrow not in qwords:
+    if o.wands_index is None and o.near_index is None and wrow not in qwords:
         raise ValueError("The reranker tokenizer does not read the retriever's target token row")
 
     readers = None
@@ -158,6 +194,8 @@ def run(o):
                   "other_candidate_inputs_reading_row": readers, "catalog_titles_reading_row": catalog_readers}
         if o.near_index is not None:
             result.update(near_census_index=o.near_index, near_rank=rank_before)
+        if o.wands_index is not None:
+            result.update(wands_scope)
         o.out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
         print(result, flush=True)
         return
@@ -269,6 +307,11 @@ def run(o):
         output["target_rule"] = "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)"
         output["near_census_index"] = o.near_index
         output["near_rank"] = rank_before
+    if o.wands_index is not None:
+        output["target_rule"] = "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights"
+        if o.wands_enriched:
+            output["target_rule"] += "; require at least one judged Irrelevant in the original E5 top ten before reranking"
+        output.update(wands_scope)
     scoped_baseline = None
     if o.scoped_pair:
         if o.batch_size is not None or o.isolate_row_readers:
@@ -438,9 +481,12 @@ def run(o):
         output["float_control"] = compare(o, pairs, at, tokenizer, scale, int(table[wrow,col]), col, wrow, evaluate)
     if o.float_search:
         from reranker_float_search import run as float_search
-        if not o.demote or not o.document_row or readers != 0:
-            raise ValueError("Float search scope requires a selected demotion target and zero other row readers")
-        output["float_search"] = float_search(o, pairs, at, tokenizer, wrow)
+        if not o.demote or not o.document_row:
+            raise ValueError("Float search requires a selected product-token demotion target")
+        if readers != 0:
+            output["float_search"] = {"skip":"No strict locality on the proposed product row; other pairs read it"}
+        else:
+            output["float_search"] = float_search(o, pairs, at, tokenizer, wrow)
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
 
 
@@ -462,6 +508,8 @@ if __name__ == "__main__":
     p.add_argument("--isolate-row-readers", action="store_true")
     p.add_argument("--catalog-guard", action="store_true")
     p.add_argument("--near-index", type=int, choices=range(7))
+    p.add_argument("--wands-index", type=int, choices=range(8))
+    p.add_argument("--wands-enriched", action="store_true")
     p.add_argument("--scoped-pair", action="store_true")
     p.add_argument("--initial-step", type=int, default=8)
     p.add_argument("--isolated-screen", action="store_true")
@@ -470,5 +518,7 @@ if __name__ == "__main__":
     p.add_argument("--float-from", type=Path)
     p.add_argument("--float-search", action="store_true")
     p.add_argument("--float-beam", action="store_true")
+    p.add_argument("--float-beam-max", type=int, default=8, choices=[8,12,16])
+    p.add_argument("--float-prune-from", type=Path)
     p.add_argument("--screen-token-limit", type=int, choices=[96,128], default=128)
     run(p.parse_args())

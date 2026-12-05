@@ -108,10 +108,12 @@ def run(o, pairs, at, tokenizer, row):
         amps={}
         for margin,(col,v) in sorted(tested,reverse=True):
             amps.setdefault(col,v)
-        pool=list(amps.items())[:10]
+        pool=list(amps.items())[:max(10,o.float_beam_max)]
+        if o.float_beam_max != 8:
+            out["beam_maximum_parameters"]=o.float_beam_max
         beam=[(-float("inf"),tuple())]
         out["same_row_float_beam"]=[]
-        for k in range(1,9):
+        for k in range(1,min(o.float_beam_max,len(pool))+1):
             choices=set()
             for _,set0 in beam:
                 used={x[0] for x in set0}
@@ -119,8 +121,41 @@ def run(o, pairs, at, tokenizer, row):
             options=sorted(choices)
             ranks=list(zip(evaluate([list(opt) for opt in options]),options))
             beam=sorted(ranks,key=lambda x:(-x[0],x[1]))[:3]
-            if k in (2,4,8):
+            if k in {2,4,8,o.float_beam_max}:
                 margin,selected=beam[0]
                 out["same_row_float_beam"].append({"parameters":k,"proposals_checked":len(options),
                                                    "predicted_margin":margin,**physical(selected)})
+    if o.float_prune_from:
+        import itertools
+        import json
+        result=json.loads(o.float_prune_from.read_text())["float_search"]
+        seed=next(r for r in result["same_row_float_beam"] if r["actual_rank"]>10)
+        if {r[0] for r in seed["weights"]}!={row}:
+            raise ValueError("The candidate support must use the same local title row")
+        support=[(c,v) for _,c,v in seed["weights"]]
+        subsets=[list(changes) for k in range(len(support)+1) for changes in itertools.combinations(support,k)]
+        margins=evaluate(subsets)
+        best_by_count={}
+        for margin,combo in zip(margins,subsets):
+            k=len(combo)
+            if k not in best_by_count or margin>best_by_count[k][0]:
+                best_by_count[k]=(margin,combo)
+        passes=[k for k,(margin,_) in best_by_count.items() if margin>0]
+        refined=[]
+        for k in sorted(passes):
+            margin,changes=best_by_count[k]
+            if not changes:
+                continue
+            scaling=np.linspace(.1,1.,19)
+            proposals=[[(c,v*float(f)) for c,v in changes] for f in scaling]
+            g=evaluate(proposals)
+            chosen=min((i for i,z in enumerate(g) if z>0),key=lambda i:scaling[i])
+            refined.append({"parameters":k,"amplitude_scale":float(scaling[chosen]),
+                            "predicted_margin":g[chosen],**physical(proposals[chosen])})
+            if len(refined)==2:
+                break
+        out["float_subset_prune"]={"source":o.float_prune_from.name,"candidate_support":support,
+                                   "subsets_checked":len(subsets),
+                                   "best_subset_margin_by_count":{str(k):v[0] for k,v in best_by_count.items()},
+                                   "passing_support_sizes":sorted(passes),"physical":refined}
     return out

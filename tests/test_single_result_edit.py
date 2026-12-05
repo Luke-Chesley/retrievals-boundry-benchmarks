@@ -93,3 +93,16 @@ class SingleResultEditTests(unittest.TestCase):
         for key in ("ordered_head_changes", "head_membership_changes", "judged_top10_before"):
             self.assertEqual(result["totals"][key], sum(row[key] for row in result["cases"]))
         self.assertGreater(result["totals"]["ordered_head_changes"], result["totals"]["head_membership_changes"])
+
+    def test_wands_single_byte_and_float_subset_controls(self):
+        import json
+
+        r = p.parent
+        a = json.loads((r / "wands-reranker-enriched-dose-2.json").read_text())["dose_sweep"]["best_absolute_steps"][0]
+        self.assertEqual(abs(a["stored_integer_step"]), 1)
+        self.assertGreater(a["actual_rank"], 10)
+        self.assertEqual(a["other_pair_scores_changed"], 0)
+        f = json.loads((r / "esci-reranker-near-demote-float-prune-4.json").read_text())["float_search"]["float_subset_prune"]
+        self.assertEqual(f["subsets_checked"], 256)
+        self.assertEqual(min(f["passing_support_sizes"]), 5)
+        self.assertEqual(f["physical"][0]["other_scores_changed"], 0)
