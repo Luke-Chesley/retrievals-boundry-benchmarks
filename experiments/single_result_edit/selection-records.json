@@ -24739,6 +24739,220 @@
       ]
     },
     {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-bias.json",
+      "fit_exact_head_guard": {
+        "known_exact_head_slots": 84,
+        "known_exact_head_slots_at_retrieval_rank_250_or_worse": 6,
+        "reference_reranker": "pinned MiniLM, singleton scores",
+        "source": "esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json",
+        "target_fit_queries": 38
+      },
+      "fit_head_teacher": {
+        "batch_policy": "singleton",
+        "fit_targets_with_known_exact_gain": 61,
+        "source": "esci-minilm-qat-head-teacher-audit-wide-protected.json"
+      },
+      "fit_queries": 38,
+      "heldout_queries": 256,
+      "method": "fit only the selected LayerNorm tensor, rank activation-scaled magnitudes within that tensor, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "parameter_family": "bias",
+      "partial_guard_strength": 0.2,
+      "support_budget": 16,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "float_query_training",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 16,
+          "stored_delta": -0.039825763553380966,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 38,
+          "stored_delta": 0.03643239662051201,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 45,
+          "stored_delta": 0.05223685875535011,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 53,
+          "stored_delta": -0.05102972313761711,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 130,
+          "stored_delta": -0.043101467192173004,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 147,
+          "stored_delta": -0.04459402337670326,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 158,
+          "stored_delta": 0.04369308054447174,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 168,
+          "stored_delta": -0.042498134076595306,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 189,
+          "stored_delta": -0.036895204335451126,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 204,
+          "stored_delta": -0.059259142726659775,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 205,
+          "stored_delta": -0.04726813733577728,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 256,
+          "stored_delta": 0.04203807935118675,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 318,
+          "stored_delta": -0.038567014038562775,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 335,
+          "stored_delta": -0.039155371487140656,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 342,
+          "stored_delta": -0.04398110508918762,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 382,
+          "stored_delta": -0.04419376701116562,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-bias.json",
+      "fit_exact_head_guard": {
+        "known_exact_head_slots": 84,
+        "known_exact_head_slots_at_retrieval_rank_250_or_worse": 6,
+        "reference_reranker": "pinned MiniLM, singleton scores",
+        "source": "esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json",
+        "target_fit_queries": 38
+      },
+      "fit_head_teacher": {
+        "batch_policy": "singleton",
+        "fit_targets_with_known_exact_gain": 61,
+        "source": "esci-minilm-qat-head-teacher-audit-wide-protected.json"
+      },
+      "fit_queries": 38,
+      "heldout_queries": 256,
+      "method": "fit only the selected LayerNorm tensor, rank activation-scaled magnitudes within that tensor, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "parameter_family": "bias",
+      "partial_guard_strength": 0.2,
+      "support_budget": 16,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "quantized_query_training",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 16,
+          "stored_delta": -0.03967098891735077,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 38,
+          "stored_delta": 0.03621615469455719,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 45,
+          "stored_delta": 0.05196716636419296,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 53,
+          "stored_delta": -0.051466748118400574,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 130,
+          "stored_delta": -0.04326774179935455,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 147,
+          "stored_delta": -0.04451865702867508,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 158,
+          "stored_delta": 0.04355517774820328,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 168,
+          "stored_delta": -0.04330931231379509,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 189,
+          "stored_delta": -0.03706402704119682,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 204,
+          "stored_delta": -0.05890960991382599,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 205,
+          "stored_delta": -0.04705870896577835,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 256,
+          "stored_delta": 0.04196495562791824,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 318,
+          "stored_delta": -0.039137184619903564,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 335,
+          "stored_delta": -0.039544641971588135,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 342,
+          "stored_delta": -0.043564893305301666,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 382,
+          "stored_delta": -0.044096603989601135,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
       "artifact": "esci-minilm-8-pairwise-pruned-recipe.json",
       "heldout_queries": 256,
       "method": "leave one learned scalar out, rank marginal validation effects, select a nested pruned support and physically verify",
@@ -24810,6 +25024,31 @@
           "coordinate": 313,
           "stored_delta": 0.21592985093593597,
           "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
+      "artifact": "../activation_ablation/minilm-scale-four-coalition.json",
+      "heldout_queries": 256,
+      "method": "enumerate every subset of the locked four-coordinate fit, select by validation Exact under Substitute and nDCG guards, then materialize ONNX",
+      "support_budget": 3,
+      "target_rule": "validation-only sparse reduction, not test gradient or per-result selection",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 267,
+          "stored_delta": -0.14934703707695007,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 319,
+          "stored_delta": -0.1773965209722519,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 364,
+          "stored_delta": -0.15759453177452087,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
         }
       ]
     },

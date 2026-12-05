@@ -113,6 +113,17 @@ else:
     raise AssertionError("Unidentifiable raw norm must not be guessed")
 """)
 
+    def test_order_averaged_coordinate_effects_split_interactions(self):
+        self.check("""
+import sys, numpy as np
+sys.path.insert(0,"experiments/activation_ablation")
+from sparse_coalition import contributions
+v={i:np.array(x,dtype=float) for i,x in enumerate(([0,0],[1,0],[0,2],[3,2]))}
+got=contributions(v,2)
+assert got.tolist()==[[2.,0.],[1.,2.]]
+assert np.array_equal(got.sum(0),v[3]-v[0])
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

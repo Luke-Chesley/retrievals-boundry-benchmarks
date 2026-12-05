@@ -166,3 +166,15 @@ PYTHONPATH=. python experiments/activation_ablation/layernorm_reindex_from_vecto
 ```
 
 On **768** fixed titles taken in 16 complete 48-item batches, the reconstructed vectors matched **every int8 bin** for both weight recipes; the largest unrounded error was **2.98 × 10⁻⁸**. On the reconstructed full 47,084-title index, applying the 13 scale updates to both encoders moved the same test queries' Exact recall by **−0.079 points** instead of **+0.165** for the query-only edit. The 128-weight patch's both-tower result was **+0.155** instead of **+0.285** points. These are small first-stage effects and the paired intervals for both-tower Exact recall include zero. Product-only and query-only are separately reported as controls. [Reconstruction, physical checks and all ranked metrics](minilm-sparse-reconstructed-reindex.json).
+
+### Do the four selected scales work independently?
+
+Starting from the locked float-trained four-coordinate recipe, enumerate all **16** subsets without refitting. Trace the centered, normalized LayerNorm input and predict the change for each stored scalar as `delta_gamma × normalized_input`. Validation alone selects among subsets that do not lose more than 0.25 points of Substitute recall or first-stage judged nDCG@10. It kept **267, 319, 364**: Exact recall tied the full four-coordinate edit on validation and the smaller edit won the tie. Physical checkpoints for both subsets reproduced their simulated top-500 memberships on **384/384** validation and original-test queries. In test replay the three weights gained **+0.244** Exact points, lost **0.138** Substitute points, and made **1,235** replacements versus **1,401** for the four. Both tested Exact intervals include zero or touch it.
+
+Within this fixed set of four, coordinate **267** had the largest average positive marginal Exact-recall effect over all addition orders, while **99** and **319** had negative average effects in the same diagnostic. This partitions the measured effects of this fit; it does not establish a general relevance feature or select on test. [All subsets, exact weights, selection and physical replay](minilm-scale-four-coalition.json).
+
+```sh
+PYTHONPATH=. python experiments/activation_ablation/sparse_coalition.py --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json \
+  --out experiments/activation_ablation/minilm-scale-four-coalition.json
+```

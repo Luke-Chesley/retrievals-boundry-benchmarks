@@ -1464,3 +1464,5 @@ PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm \
   --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-wide-protected.json" --protect-teacher-head \
   --out "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json"
 ```
+
+The matched bias-only control used the same fit/audit/validation and support menu, replacing `--parameter-family scale` with `--parameter-family bias`. Both selected 16 coordinates and changed every test list. Exact recall fell **0.332/0.299** points in the float/rounding-aware physical replays; Substitute recall fell **0.017** in each, and there was one net known Irrelevant addition across the 256 handoffs. The intervals for Exact include zero. This supports treating scale and bias as different intervention families, not a general claim that scales are better. [Bias-only coordinates and trials](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-bias.json).

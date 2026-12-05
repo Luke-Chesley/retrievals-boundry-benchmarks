@@ -229,6 +229,15 @@ def export():
                      "target_rule":"preserve the full learned patch's validation Exact recall while keeping graded metrics near baseline",
                      "validation_queries":96,"heldout_queries":256,"support_budget":len(chosen),
                      "weights":chosen})
+    coalition=ROOT.parent/"activation_ablation"/"minilm-scale-four-coalition.json"
+    if coalition.exists():
+        a=json.loads(coalition.read_text())
+        mask=a["validation_selected_mask"]
+        retr.append({"artifact":"../activation_ablation/"+coalition.name,
+                     "method":"enumerate every subset of the locked four-coordinate fit, select by validation Exact under Substitute and nDCG guards, then materialize ONNX",
+                     "target_rule":"validation-only sparse reduction, not test gradient or per-result selection",
+                     "validation_queries":a["validation_queries"],"heldout_queries":a["test_queries"],
+                     "support_budget":mask.bit_count(),"weights":[e for j,e in enumerate(a["stored_full_edit"]) if mask&(1<<j)]})
     for name in ("esci-minilm-joint-token-row.json","esci-minilm-joint-token-row-title-guard.json"):
         joint=ROOT/name
         if not joint.exists():
