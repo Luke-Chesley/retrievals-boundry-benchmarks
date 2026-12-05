@@ -7631,6 +7631,598 @@
         ]
       ],
       "zero_step_coordinates": []
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-all.json",
+      "case": 0,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            8,
+            29
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              9,
+              8
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              10,
+              8
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            10,
+            30
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            8,
+            25
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              7,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              6,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            8,
+            32
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              8,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            12,
+            25
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              12,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            15,
+            28
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              19,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3282,
+          134,
+          2
+        ],
+        [
+          15208,
+          157,
+          -112
+        ]
+      ],
+      "zero_step_coordinates": []
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-all.json",
+      "case": 1,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            17,
+            11
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              16,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              16,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            10,
+            14
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              6
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            22,
+            8
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              21,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              21,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            16,
+            11
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              16
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            17,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              17,
+              14
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              17,
+              15
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            17,
+            12
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              15,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              15,
+              11
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7037,
+          269,
+          -1
+        ],
+        [
+          1010,
+          333,
+          -3
+        ]
+      ],
+      "zero_step_coordinates": []
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-all.json",
+      "case": 2,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            11,
+            9
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              10,
+              11
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            10,
+            12
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            13,
+            40
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            10,
+            12
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              10,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            29,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              31,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              29,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            12,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              14
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              12,
+              14
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2396,
+          365,
+          7
+        ]
+      ],
+      "zero_step_coordinates": [
+        [
+          29416,
+          368
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-all.json",
+      "case": 8,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            14,
+            16
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            9,
+            14
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            11,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              11,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            11,
+            14
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              16,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              16,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            9,
+            15
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              12,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              12,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            9,
+            16
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              7,
+              16
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              7,
+              16
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2991,
+          272,
+          -1
+        ],
+        [
+          2039,
+          64,
+          -96
+        ]
+      ],
+      "zero_step_coordinates": []
     }
   ],
   "retrieval": [

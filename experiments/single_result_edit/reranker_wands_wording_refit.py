@@ -96,3 +96,42 @@ def refit(worker, pairs, indexes, original_steps):
                 dest[mode]={"negative_positive_ranks":ranks(after),
                             "other_scores_changed":int(np.count_nonzero(np.delete(raw!=after,indexes)))}
     return out
+
+
+def summarize(cases):
+    """Summarize paired wording replays without labeling untreated cases as refit wins."""
+    from collections import Counter
+
+    totals=Counter()
+    by_wording={}
+    good=lambda v: v[0]>10>=v[1]
+    for c in cases:
+        record=c.get("wording_refit")
+        if record is None:
+            continue
+        totals["attempted"]+=1
+        if "skip" in record:
+            totals["skipped_cross_read_or_missing_row"]+=1
+            continue
+        if not record.get("selected_bytes"):
+            totals["no_same_coordinate_solution"]+=1
+            continue
+        fit=[x for x in record["cases"].values() if x["used_for_fit"]]
+        totals["physically_successful_fit"]+=int(all(good(x["refit_recipe"]["negative_positive_ranks"]) for x in fit))
+        totals["single_active_byte_refits"]+=int(sum(v[2]!=0 for v in record["selected_bytes"])==1)
+        for name,x in record["cases"].items():
+            starts_good=good(x["baseline"])
+            original_good=good(x["original_recipe"]["negative_positive_ranks"])
+            refit_good=good(x["refit_recipe"]["negative_positive_ranks"])
+            stats=by_wording.setdefault(name,Counter())
+            stats.update({"cases":1,"original_goal":int(original_good),"refit_goal":int(refit_good),
+                          "baseline_goal":int(starts_good),
+                          "original_regressions":int(starts_good and not original_good),
+                          "refit_regressions":int(starts_good and not refit_good)})
+            if not x["used_for_fit"]:
+                totals.update({"unused_wording_cases":1,"unused_baseline_not_in_goal":int(not starts_good),
+                               "unused_original_reached_for_baseline_failure":int(not starts_good and original_good),
+                               "unused_refit_reached_for_baseline_failure":int(not starts_good and refit_good),
+                               "unused_original_regressions":int(starts_good and not original_good),
+                               "unused_refit_regressions":int(starts_good and not refit_good)})
+    return {"refits":dict(totals),"wordings_for_cases_with_refitted_doses":{k:dict(v) for k,v in by_wording.items()}}

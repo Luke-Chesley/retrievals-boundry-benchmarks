@@ -388,7 +388,8 @@ def export():
                                "target_rule":a["scope"],"tensor":"bert.embeddings.word_embeddings.weight_quantized",
                                "weights_in_stored_byte_steps":[x["demotion_byte"],*(t["promotion_bytes"] if "promotion_bytes" in t else [t["promotion_byte"]])],"physical":t})
     for name in ("wands-reranker-quality-swap-wording-refit-pilot.json",
-                 "wands-reranker-quality-swap-wording-refit-0.json","wands-reranker-quality-swap-wording-refit-5.json"):
+                 "wands-reranker-quality-swap-wording-refit-0.json","wands-reranker-quality-swap-wording-refit-5.json",
+                 "wands-reranker-quality-swap-wording-refit-all.json"):
         if not (ROOT/name).exists():
             continue
         for i,c in enumerate(load(name)["cases"]):

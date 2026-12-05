@@ -244,6 +244,9 @@ def run(o):
         if o.wording_control:
             out["scope"]="Evaluate locked successful E5/MiniLM two-byte recipes on predeclared typography and wrapping changes, keeping original E5 candidates and ordinary matched batched baseline fixed per variant. No refit, exact-pair score routing, no new human labels."
         if o.wording_refit_all:
+            from reranker_wands_wording_refit import summarize
+
+            out["grid_summary"]=summarize(cases)
             out["scope"]="Apply the same exhaustive two-coordinate dose grid to all seven prior successful WANDS pair swaps. Fit original plus question mark, then physically evaluate unused wordings. No new human labels."
         elif o.wording_refit is not None:
             out["scope"]=f"Retrospective wording pilot on WANDS quality-swap case {o.wording_refit}: keep two nominated coordinates fixed, refit both bytes to the original and question-mark versions, then physically check the unused wordings. No new human labels."

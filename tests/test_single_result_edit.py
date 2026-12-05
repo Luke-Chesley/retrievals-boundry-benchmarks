@@ -217,3 +217,14 @@ class SingleResultEditTests(unittest.TestCase):
 
         grid = joint_head_margin(np.array([1.5,2.1,3.1]),np.array([1.9,2.05,3.2]),3.0,2.0)
         self.assertEqual((grid>0).tolist(), [[False,True,True],[False,False,True],[False,False,False]])
+
+    def test_wording_refit_aggregate_keeps_unfitted_baselines_separate(self):
+        import json
+        from experiments.single_result_edit.reranker_wands_wording_refit import summarize
+
+        a = json.loads((p.parent / "wands-reranker-quality-swap-wording-refit-all.json").read_text())
+        self.assertEqual(a["grid_summary"], summarize(a["cases"]))
+        v=a["grid_summary"]["refits"]
+        self.assertEqual(v["attempted"],7)
+        self.assertEqual(v["physically_successful_fit"]+v["no_same_coordinate_solution"],7)
+        self.assertEqual(v["unused_original_reached_for_baseline_failure"],v["unused_refit_reached_for_baseline_failure"])

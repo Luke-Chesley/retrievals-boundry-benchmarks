@@ -601,3 +601,11 @@ for i in 0 5; do
     PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --wording-control --wording-refit "$i" --out "experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-$i.json"
 done
 ```
+
+**Full fixed-coordinate wording census.** I applied the same grid to all seven initial successful recipes rather than reporting only the pilots. **Four of seven** had a physically verified dose that achieved the target state on both the original and question-mark versions. One used only one nonzero byte. Three had no passing dose combination on their existing coordinates.
+
+For the four refittable cases, the refit fixed all four question-mark versions (the locked recipe fixed one). On the **14** unused wording checks where the baseline was not in the desired state, both recipes achieved the goal **three times**. The refit avoided one regression on an already-correct variant, but did not increase the number of unused wording fixes. Wording diversity in the fitting set helped those fitted inputs; this benchmark does not show general wording robustness. [Full wording refit census](wands-reranker-quality-swap-wording-refit-all.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --wording-control --wording-refit-all --out experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-all.json
+```
