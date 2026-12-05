@@ -131,6 +131,13 @@ def render(root):
             x=buffered["targets"][0]["physical"][0]
             out.append(f"- A buffered rank **504 → {x['rank_after']}** required one token coordinate and changed "
                        f"**{x['reserved_external_memberships_changed']}** of 1,500 reserved top-500 memberships. [Buffered test](token-embedding-buffered.json)")
+    bge_token=load("token-embedding-bge-full-retail.json")
+    bge_buffer=load("token-embedding-bge-buffered.json")
+    if bge_token and bge_buffer:
+        t=bge_buffer["targets"][0]
+        replay=t["physical"][0]
+        out.append(f"- BGE buffered rank **{t['rank_before']} → {replay['rank_after']}**: same token row, no matches in "
+                   f"**{bge_token['external_queries']}** independent retail strings. [Buffered BGE](token-embedding-bge-buffered.json)")
     return "\n".join(out)+"\n"
 
 

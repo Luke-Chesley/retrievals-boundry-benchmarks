@@ -48,3 +48,4 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - **555 → 500**: **2/8952** external queries read the edited token row; **2** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)
 - **509 → 500**: **3/8952** external queries read the edited token row; **2** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)
 - A buffered rank **504 → 490** required one token coordinate and changed **0** of 1,500 reserved top-500 memberships. [Buffered test](token-embedding-buffered.json)
+- BGE buffered rank **514 → 490**: same token row, no matches in **8952** independent retail strings. [Buffered BGE](token-embedding-bge-buffered.json)

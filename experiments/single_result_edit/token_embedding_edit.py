@@ -63,6 +63,11 @@ def run(o):
     tk.enable_padding(pad_id=tk.token_to_id("[PAD]"), pad_token="[PAD]")
     prefix = cfg["query_prefix"]
     prefix_ids = set(tk.encode(prefix).ids)
+    corpus_tokens = set()
+    if o.require_absent_doc_token:
+        for start in range(0, len(docs), 512):
+            for row in tk.encode_batch([cfg["doc_prefix"] + x for x in docs[start:start + 512]]):
+                corpus_tokens.update(row.ids)
     fit, _, _ = sample(o.cache, o.guard + 50, 32, o.audit + 50, test_offset=4000)
     seen = {normalized_query(s) for s in q}
 
@@ -97,7 +102,7 @@ def run(o):
         else:
             eligible = []
             for qi in design[32:]:
-                words = support_ids[qi] - prefix_ids
+                words = support_ids[qi] - prefix_ids - corpus_tokens
                 if qi in used_queries or not words:
                     continue
                 order = stable_top(base_scores[qi], hi)
@@ -122,6 +127,8 @@ def run(o):
            "document_index": len(d), "targets": []}
     if o.model != "e5":
         out["model"] = o.model
+    if o.require_absent_doc_token:
+        out["require_token_absent_from_all_index_titles"] = True
     if o.target_rule != "rank":
         out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
     if o.target_cut != K:
@@ -130,7 +137,7 @@ def run(o):
         enc = tk.encode(prefix + q[i])
         ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
         counts = {j: sum(j in terms for k, terms in enumerate(support_ids) if k != i)
-                  for j in set(ids) - prefix_ids}
+                  for j in set(ids) - prefix_ids - corpus_tokens}
         choices = sorted(counts, key=lambda t: (counts[t], t))[:o.tokens]
 
         def forward(token, edits, extra_text=None):
@@ -273,6 +280,7 @@ if __name__ == "__main__":
     p.add_argument("--near-only", action="store_true")
     p.add_argument("--rank-guard", action="store_true")
     p.add_argument("--target-cut", type=int, default=K)
+    p.add_argument("--require-absent-doc-token", action="store_true")
     p.add_argument("--shortlist", type=int, default=8)
     p.add_argument("--cap", type=float, default=.25)
     p.add_argument("--threads", type=int, default=2)

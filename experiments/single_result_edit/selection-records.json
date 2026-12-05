@@ -3262,6 +3262,7 @@
       "artifact": "token-embedding-edit.json",
       "before": 504,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 1,
       "selection_guards": 1503,
       "selection_guards_with_token": 3,
@@ -3283,6 +3284,7 @@
       "artifact": "token-embedding-edit.json",
       "before": 555,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 0,
       "selection_guards": 1503,
       "selection_guards_with_token": 1,
@@ -3304,6 +3306,7 @@
       "artifact": "token-embedding-rare-target.json",
       "before": 509,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 1,
       "selection_guards": 1503,
       "selection_guards_with_token": 0,
@@ -3325,6 +3328,7 @@
       "artifact": "token-embedding-ranked-guards.json",
       "before": 504,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 2,
       "selection_guards": 1503,
       "selection_guards_with_token": 12,
@@ -3346,6 +3350,7 @@
       "artifact": "token-embedding-ranked-guards.json",
       "before": 555,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 0,
       "selection_guards": 1503,
       "selection_guards_with_token": 1,
@@ -3367,6 +3372,7 @@
       "artifact": "token-embedding-buffered.json",
       "before": 504,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
       "reserved_retail_rows_changed": 1,
       "selection_guards": 1503,
       "selection_guards_with_token": 3,
@@ -3388,6 +3394,7 @@
       "artifact": "token-embedding-bge-rare.json",
       "before": 514,
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "bge",
       "reserved_retail_rows_changed": 0,
       "selection_guards": 1503,
       "selection_guards_with_token": 0,
@@ -3401,6 +3408,28 @@
             380
           ],
           -0.02786853164434433
+        ]
+      ]
+    },
+    {
+      "after": 490,
+      "artifact": "token-embedding-bge-buffered.json",
+      "before": 514,
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "bge",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            27238,
+            380
+          ],
+          -0.0465211421251297
         ]
       ]
     },

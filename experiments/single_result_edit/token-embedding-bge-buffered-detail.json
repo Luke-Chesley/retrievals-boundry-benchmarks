@@ -1,0 +1,1 @@
+{"other_document_scores_changed_within_target_query":42991,"parameter":[27238,380],"rank_after":490,"rank_before":514,"scope":"One saved float; standalone target query batch with frozen WANDS item index.","source":"token-embedding-bge-buffered.json","target_candidate_moves":{"Exact_added":1,"Exact_removed":0,"Irrelevant_added":0,"Irrelevant_removed":0,"total_added":4}}
