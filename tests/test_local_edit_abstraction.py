@@ -169,6 +169,69 @@ result=bounded_one(rank,q,d,.249)
 assert np.array_equal(result[:,:499],rank[:,:499]) and result[0,-1]==501
 """)
 
+    def test_matched_catalog_head_checkpoint_preserves_paired_scores(self):
+        self.check("""
+import sys, numpy as np
+from pathlib import Path
+from tempfile import TemporaryDirectory
+sys.path.insert(0,"experiments/activation_ablation")
+import esci_matched_catalog as m
+with TemporaryDirectory() as root:
+    p=Path(root)/"scorer"; p.write_bytes(b"fixture")
+    m.assets=lambda cache:(p,p)
+    m.prepare=lambda *args,**kwargs: object()
+    m.rerank=lambda rows,*args,**kwargs: (np.arange(len(rows)),None)
+    states={"identity":np.array([list(range(10))]),"edit":np.array([list(range(9))+[10]])}
+    args=(Path(root),1,states,["query"],list(map(str,range(11))),[{10:3,9:0}],Path(root)/"progress.json")
+    actual=m.replay_fresh_heads(*args)
+    assert actual["by_arm"]["edit"]["mean_delta_per_query"]==[1.,-1.]
+    m.rerank=lambda *args,**kwargs: (_ for _ in ()).throw(AssertionError("should resume"))
+    assert actual==m.replay_fresh_heads(*args)
+""")
+
+    def test_physical_catalog_checkpoint_reuses_complete_title_batches(self):
+        self.check("""
+import sys, numpy as np
+from pathlib import Path
+from tempfile import TemporaryDirectory
+sys.path.insert(0,"experiments/activation_ablation")
+import layernorm_reindex_from_vectors as m
+with TemporaryDirectory() as root:
+    root=Path(root)
+    p=root/"model"; p.write_bytes(b"fixture")
+    sizes=[]
+    def fake_encode(path,tok,config,titles,threads,*,batch_size):
+        assert batch_size==48
+        sizes.append(len(titles))
+        return np.array([[int(t)] for t in titles],dtype=np.float32)
+    m.forward_raw=fake_encode
+    titles=list(map(str,range(1930)))
+    args=(p,p,{"id":"test"},titles,2,root/"blocks",lambda x:x)
+    actual,stats=m.physical_checkpointed(*args)
+    assert sizes==[1920,10] and stats=={"built_blocks":2,"reused_blocks":0}
+    resumed,stats=m.physical_checkpointed(*args)
+    assert sizes==[1920,10] and stats=={"built_blocks":0,"reused_blocks":2}
+    np.testing.assert_array_equal(actual,resumed)
+""")
+
+    def test_linear_boundary_step_keeps_protected_margin_floor(self):
+        self.check("""
+import sys, numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_boundary_margin_lp import fit_step,margin_gradient
+x=np.array([1.1,.3]); h=np.array([.2,-.8]); d=np.array([[.7,-.9]])
+score=lambda a:(d@(a/np.linalg.norm(a)))[0]
+v=np.array([.04,.03])
+_,g=margin_gradient(x,x/np.linalg.norm(x),h,d)
+assert abs(float(g[0]@v)-(score(x+1e-6*h*v)-score(x))/1e-6)<1e-7
+repair=np.array([-.04]); jr=np.array([[1.]])
+protect=np.array([.04]); jg=np.array([[-1.]])
+plain=fit_step(repair,jr,np.zeros(0),np.empty((0,1)),np.array([0]),.1,.75)
+guard=fit_step(repair,jr,protect,jg,np.array([0]),.1,.75)
+assert abs(float(plain[0])-.041)<1e-7
+assert abs(float(guard[0])-.010)<1e-7
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

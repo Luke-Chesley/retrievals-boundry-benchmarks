@@ -11,11 +11,12 @@ import numpy as np
 LAB=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(LAB/"single_result_edit"))
 from benchmark import encode
-from esci_layernorm_select_served import candidate_report, project_judgments
+from esci_layernorm_select_served import candidate_report, project_judgments, replay_key
 from semantic_relevance import sample
 from token_two_sided_eligibility import esci_inputs
 from wands_transfer import normalized_query
 from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
+from verifier_cache import assets, prepare, run as rerank
 
 
 def join_index(old_ids, old_docs, fresh_ids, fresh_titles, encode_missing):
@@ -33,6 +34,50 @@ def join_index(old_ids, old_docs, fresh_ids, fresh_titles, encode_missing):
     return ids,index,len(new)
 
 
+def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress):
+    """Score one common union per query; preserve rank order on score ties."""
+    scorer,tokenizer=assets(cache)
+    key=replay_key(states,texts,titles,truth,scorer,tokenizer,threads)
+    rows={name:[] for name in states}
+    complete=0
+    if progress and progress.exists():
+        saved=json.loads(progress.read_text())
+        if saved["key"]!=key:
+            raise ValueError("Fresh-head checkpoint has different replay inputs")
+        rows=saved["rows"]
+        complete=len(rows["identity"])
+        if set(rows)!=set(states) or complete>len(texts) or any(len(r)!=complete for r in rows.values()):
+            raise ValueError("Fresh-head checkpoint is inconsistent")
+    prepared=prepare(scorer,tokenizer,threads,want_hidden=False) if complete<len(texts) else None
+    for i in range(complete,len(texts)):
+        candidates=sorted({int(j) for s in states.values() for j in s[i]})
+        scores,_=rerank([(texts[i],titles[j]) for j in candidates],scorer,tokenizer,threads,
+                        want_hidden=False,prepared=prepared)
+        shared=dict(zip(candidates,map(float,scores)))
+        head=lambda rank:set(sorted(map(int,rank),key=lambda j:-shared[j])[:10])
+        base=head(states["identity"][i])
+        for name,rank in states.items():
+            current=head(rank[i])
+            rows[name].append([sum(truth[i].get(j)==3 for j in current),
+                               sum(truth[i].get(j)==0 for j in current),int(current!=base)])
+        if progress and ((i+1)%8==0 or i+1==len(texts)):
+            tmp=progress.with_suffix(".partial.json")
+            tmp.write_text(json.dumps({"key":key,"rows":rows},separators=(",",":")))
+            tmp.replace(progress)
+        if (i+1)%16==0:
+            print(f"Reranked {i+1}/{len(texts)} fresh heads",flush=True)
+    base=np.asarray(rows["identity"],dtype=int)
+    boot=np.random.default_rng(2027).integers(len(base),size=(2000,len(base)))
+    report={}
+    for name,r in rows.items():
+        values=np.asarray(r,dtype=int)
+        dif=values[:,:2]-base[:,:2]
+        report[name]={"known_exact":int(values[:,0].sum()),"known_irrelevant":int(values[:,1].sum()),
+                      "heads_changed":int(values[:,2].sum()),"mean_delta_per_query":dif.mean(0).tolist(),
+                      "paired_interval":np.quantile(dif[boot].mean(1),[.025,.975],axis=0).tolist()}
+    return {"queries":len(texts),"statistics_order":["known Exact","known Irrelevant"],"by_arm":report}
+
+
 def run(o):
     spec=importlib.util.spec_from_file_location("qat",LAB/"quantized_weight_edit"/"run.py")
     qat=importlib.util.module_from_spec(spec); spec.loader.exec_module(qat)
@@ -41,7 +86,7 @@ def run(o):
     cfg=json.loads(Path("models.json").read_text())[name]
     args=argparse.Namespace(cache=o.cache,model=name,threads=o.threads,esci_fit=split["fit"],esci_val=split["val"],
                             esci_test=split["test"],esci_offset=split["test_offset"])
-    old,_,d,old_truth,parts,old_ids=esci_inputs(args,cfg,include_ids=True)
+    old,old_titles,d,old_truth,parts,old_ids=esci_inputs(args,cfg,include_ids=True)
     if abs(o.fresh_offset-split["test_offset"])<split["test"]:
         raise ValueError("Use a disjoint test offset")
     sampled,fresh_titles,_,fresh_ids=sample(o.cache,split["fit"],split["val"],split["test"],
@@ -102,6 +147,11 @@ def run(o):
         out["query_cohorts"][cohort]={"queries":count,"known_exact_in_index":sum(sum(y==3 for y in row.values()) for row in truth),
            "queries_with_any_known_exact_in_index":sum(3 in row.values() for row in truth),
            "candidate_metrics":candidate_report(qat,states[cohort],truth,range(count))}
+    if o.replay_fresh_heads:
+        title_by_id=dict(zip(fresh_ids,fresh_titles))
+        title_by_id.update(zip(old_ids,old_titles))
+        out["fresh_heads"]=replay_fresh_heads(o.cache,o.threads,states["fresh"],queries["fresh"],
+                                             [title_by_id[j] for j in ids],labels["fresh"],o.progress)
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
 
 
@@ -114,5 +164,7 @@ if __name__=="__main__":
     p.add_argument("--masks",nargs="+",type=int,required=True)
     p.add_argument("--fresh-offset",type=int,default=5500)
     p.add_argument("--fresh-queries",type=int,default=96)
+    p.add_argument("--replay-fresh-heads",action="store_true")
+    p.add_argument("--progress",type=Path)
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

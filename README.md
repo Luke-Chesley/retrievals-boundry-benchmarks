@@ -4,9 +4,29 @@ Can a relevance model improve **which documents** reach a downstream ranker, not
 
 [Trained retriever results](results/ADAPTER_RESULTS.md) · [Fixed-pool swap results and plot](results/RESULTS.md) · [Run manifest](results/manifest.json)
 
-For the newer product-search thread, start with the [public retail results and reproduction guide](experiments/RETAIL_STATUS.md), covering exact weight selection, final reranker replay, catalog transfer, and physical ablations.
+## Research log
 
-## Main result
+**Current conclusion (December 4, 2026, Pacific):** a physical one-weight edit can fix a specific product-search miss and get the item into the final top ten. That local repair has not turned into a reliable improvement across new queries or catalogs. Keep the pretrained model as the default while testing ways to rescue misses without removing other relevant candidates.
+
+| Track | What we tried and what we learned | Evidence and reproduction |
+| --- | --- | --- |
+| **2,000 → 500 candidate selection** | Compared ordinary pairwise training, cutoff-mined pairs, grade-weighted pairs, and mixtures. Missed-pair training alone hurt full-corpus retrieval on NFCorpus. A 25-swap tail budget gave small gains there, but did not establish a production improvement. | [Full retrieval](results/ADAPTER_RESULTS.md) · [Swap budgets](results/RESULTS.md) · [Pair mixture sweep](results/mixed/RESULTS.md) |
+| **Direct checkpoint edits** | Searched physical gain and bias changes in frozen BGE/E5 checkpoints. Selected edits raised candidate set gain on NFCorpus but lowered first-stage nDCG@10 without a clear downstream gain. Later studies tested projection, distillation, and transfer. | [First checkpoint sweeps](results/weight_edit/RESULTS.md) · [Weight lab](results/weight_lab/PROGRESS.md) |
+| **Reranker-aware relevance** | Evaluated how many candidate improvements a downstream scorer could actually use, with learned selectors, guardrails, oracles, and independent domain tests. A candidate gain is not a final-head gain. The oracle uses labels and is only a ceiling. | [Ranker-aware tests](results/ranker_followup/PROGRESS.md) · [Cross-encoder and ArguAna expansion](results/ranker_expansion/PROGRESS.md) |
+| **Retail transfer: public ESCI and WANDS** | Expanded from broad document retrieval to product judgments that distinguish Exact, Substitute, and Irrelevant. Compared attribute-conflict rules, relevance gates, and learned admission; tested whether they survive unseen queries and a changed product index. | [Retail overview](experiments/RETAIL_STATUS.md) · [Transfer protocol](results/semantic_relevance/TRANSFER_PROTOCOL.md) · [Attribute conflicts](results/attribute_conflicts/PROGRESS.md) · [Gate fusion](results/gate_fusion/PROGRESS.md) · [WANDS](results/wands_transfer/PROGRESS.md) |
+| **Activation and ablation controls** | Traced query tokens and attention, swapped activations between examples, and masked layers, heads, or channels. Some masks changed the target behavior, but gains on authored examples did not reliably transfer to natural queries. Rebuilding both towers reversed one apparent query-side gain. | [Traces, masking, reindex controls, and commands](experiments/activation_ablation/README.md) |
+| **Sparse, physical product-search edits** | Tested one-token-row edits, quantization-aware LayerNorm edits, and subsets of four learned coordinates. A single scalar admitted three judged Exact items and evicted one on the original index; one admitted product reached the final top ten in the diagnostic replay. On 96 new queries with covered judgments it gained **zero** Exact recall; the reranked top tens also tied identity at **369 known Exact / 59 known Irrelevant**. | [Weight selection methods](experiments/single_result_edit/SELECTION.md) · [Exact coordinates and deltas](experiments/single_result_edit/selection-records.json) · [Local final-head replay](experiments/activation_ablation/minilm-scale-small-coalitions-original-conditional-head.json) · [Fresh full-head replay](experiments/activation_ablation/minilm-scale-small-coalitions-coverage-union-qat-head.json) |
+| **Low-churn deployment guard** | Let the scalar replace at most one slot from the original ranks 501–520. The permissive variant cut fresh replacements from **344 to 69**, but recovered no additional Exact matches. Validation chose identity. | [One-slot logic](experiments/activation_ablation/esci_single_scalar_tail_gate.py) · [Validation and both test cohorts](experiments/activation_ablation/minilm-scale-singleton-one-slot-union.json) |
+
+### Current questions and next tests
+
+1. **Can we protect relevant incumbents directly?** Compare a local margin optimization with and without fit-only constraints protecting judged incumbents. [PCGrad](https://arxiv.org/abs/2001.06782) motivates treating conflicting objectives separately; this experiment uses an explicit margin constraint, not PCGrad. Verify actual sparse weights and compare with identity on both held-out cohorts.
+2. **What changes when both towers are edited?** Compare a full physical title re-encode with the cached-vector reconstruction. The earlier 768-title audit matched every rounded int8 code, but that does not establish full-catalog rank equality.
+3. **Can better pair selection transfer?** Compare static cutoff pairs to fit-only refreshed hard negatives, motivated by [STAR/ADORE](https://arxiv.org/abs/2104.08051). Keep the weighting and budget controls matched; score both candidate membership and the final reranker.
+
+When adding a result, record the model, data and cutoff, what determined the weights or policy, the control, the held-out change and uncertainty, and any collateral moves. Link to the executable code and artifact. Mark validation, exploratory findings, failures, and pending tests explicitly; do not promote a method just because one selected case improved.
+
+## Original BEIR baseline
 
 Missed-pair training alone did **not** improve full-corpus retrieval reliably. On NFCorpus it lowered normalized top-500 set gain by 8.69 percentage points for BGE and 15.58 points for E5, versus their frozen baselines. Ordinary pairwise training improved BGE by 2.89 points. On SciFact, the missed-pair deltas versus frozen baselines were small and uncertain, and there were far fewer usable train pairs.
 

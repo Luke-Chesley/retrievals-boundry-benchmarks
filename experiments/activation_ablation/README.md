@@ -237,3 +237,27 @@ PYTHONPATH=. python "$A/esci_single_scalar_tail_gate.py" --cache cache \
   --coalition "$A/minilm-scale-four-coalition-events-quantized_query_training.json" \
   --out "$A/minilm-scale-singleton-one-slot-union.json"
 ```
+
+### Resumable final replay and full physical reindex
+
+The full reranker checks have no relevance-conditioned query filtering. The original-index replay compares both scalar and four-weight variants; the fresh replay scores the common candidate union per query for the rounding-aware variants on the coverage-matched 52,056-title index. The physical reindex check runs the actual patched encoder over each title, in the same length-sorted 48-title batches used by the original catalog, then compares every candidate-list rank to the reconstruction. Optional local progress paths let these procedures resume with the same inputs without checking checkpoints into Git.
+
+```bash
+A=experiments/activation_ablation
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+r="$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json"
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache --test-original \
+  --with-candidate-metrics --with-intervals --recipe "$r" "$r" "$r" "$r" \
+  --mode float_query_training float_query_training quantized_query_training quantized_query_training \
+  --masks 2 -1 4 -1 --progress cache/original-small-scalars-head-progress.json \
+  --out "$A/minilm-scale-small-coalitions-original-all-head.json"
+PYTHONPATH=. python "$A/esci_matched_catalog.py" --cache cache \
+  --mode quantized_query_training --recipe "$r" --masks 4 15 --replay-fresh-heads \
+  --progress cache/fresh-union-qat-head-progress.json \
+  --out "$A/minilm-scale-small-coalitions-coverage-union-qat-head.json"
+PYTHONPATH=. python "$A/layernorm_reindex_from_vectors.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected.json" --families scale_only \
+  --full-physical --progress-dir cache/physical-scale-title-blocks \
+  --out "$A/minilm-sparse-physical-reindex-confirmation.json"
+```

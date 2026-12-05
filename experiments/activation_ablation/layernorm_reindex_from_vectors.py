@@ -1,5 +1,6 @@
 """Recover a query-side final LayerNorm edit on cached prequantized item vectors."""
 import argparse
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -31,6 +32,38 @@ def reconstruct(unit_docs,gamma,beta,edited_gamma,edited_beta):
     ratio=(np.asarray(edited_gamma,dtype=np.float64)-g)/g
     corrected=unit_docs*(1+ratio)+inv_norm[:,None]*(edited_beta-b-b*ratio)
     return (corrected/np.linalg.norm(corrected,axis=1,keepdims=True)).astype(np.float32),condition
+
+
+def physical_checkpointed(path,tok,config,texts,threads,cache,unit):
+    """Checkpoint complete title batches to avoid re-encoding after interruption."""
+    digest=hashlib.sha256()
+    for p in (path,tok):
+        with p.open("rb") as f:
+            digest.update(hashlib.file_digest(f,"sha256").digest())
+    digest.update(json.dumps(config,sort_keys=True).encode())
+    digest.update(f"{threads}:48:v1".encode())
+    cache.mkdir(parents=True,exist_ok=True)
+    parts=[]
+    rebuilt=0
+    size=48*40
+    for start in range(0,len(texts),size):
+        block=texts[start:start+size]
+        block_digest=digest.copy()
+        block_digest.update(json.dumps(block,ensure_ascii=False,separators=(",",":")).encode())
+        p=cache/(block_digest.hexdigest()+".npy")
+        if p.exists():
+            part=np.load(p,allow_pickle=False)
+        else:
+            part=unit(forward_raw(path,tok,config,block,threads,batch_size=48))
+            tmp=p.with_suffix(".partial.npy")
+            np.save(tmp,part,allow_pickle=False)
+            tmp.replace(p)
+            rebuilt+=1
+        if len(part)!=len(block):
+            raise ValueError("Physical reindex checkpoint has the wrong block size")
+        parts.append(part)
+        print(f"Physical titles {min(start+size,len(texts))}/{len(texts)}",flush=True)
+    return np.concatenate(parts),{"built_blocks":rebuilt,"reused_blocks":len(parts)-rebuilt}
 
 
 def run(o):
@@ -86,7 +119,13 @@ def run(o):
             q1=forward_raw(patched,tok,cfg,queries,o.threads)
             if o.full_physical:
                 start=time.perf_counter()
-                ordered=qat.unit(forward_raw(patched,tok,dcfg,[titles[j] for j in order],o.threads,batch_size=48))
+                ordered_titles=[titles[j] for j in order]
+                if o.progress_dir:
+                    ordered,checkpointing=physical_checkpointed(patched,tok,dcfg,ordered_titles,o.threads,
+                                                                o.progress_dir,qat.unit)
+                else:
+                    ordered=qat.unit(forward_raw(patched,tok,dcfg,ordered_titles,o.threads,batch_size=48))
+                    checkpointing=None
                 elapsed=time.perf_counter()-start
         predicted=np.empty_like(d)
         for start in range(0,len(d),2048):
@@ -118,6 +157,8 @@ def run(o):
                 "identical_ordered_top500_queries":int(np.count_nonzero(np.all(actual==ranked,axis=1))),
                 "identical_unordered_top500_queries":sum(set(a)==set(b) for a,b in zip(actual,ranked)),
                 "physical_both_tower_delta":(values(actual)-base).mean(0).tolist()}
+            if checkpointing is not None:
+                out["full_physical_confirmation"]["checkpointing"]=checkpointing
         result["families"][family]=out
         print(family,json.dumps(out),flush=True)
     o.out.write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
@@ -131,5 +172,6 @@ if __name__=="__main__":
     p.add_argument("--mode",choices=("float_query_training","quantized_query_training"),default="float_query_training")
     p.add_argument("--families",nargs="+",choices=("both","scale_only"),default=("both","scale_only"))
     p.add_argument("--full-physical",action="store_true",help="Also rebuild the entire document index and compare exact rank IDs.")
+    p.add_argument("--progress-dir",type=Path,help="Persist physical title blocks locally for restart.")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())
