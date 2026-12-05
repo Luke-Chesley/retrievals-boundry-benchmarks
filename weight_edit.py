@@ -60,7 +60,8 @@ def forward_raw(path, tokenizer_path, config, texts, threads, *, return_normaliz
     session = ort.InferenceSession(source, sess_options=options, providers=["CPUExecutionProvider"])
     tok = Tokenizer.from_file(str(tokenizer_path))
     tok.enable_truncation(max_length=128)
-    tok.enable_padding(pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
+    pad_token = config.get("pad_token", "[PAD]")
+    tok.enable_padding(pad_id=tok.token_to_id(pad_token), pad_token=pad_token)
     result = []
     normalized = []
     for i in range(0, len(texts), batch_size):

@@ -115,7 +115,8 @@ def encode(cache, key, model_cfg, texts, is_query, batch_size, threads, max_toke
     sess = ort.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"])
     tokenizer = Tokenizer.from_file(str(tok))
     tokenizer.enable_truncation(max_length=max_tokens)
-    tokenizer.enable_padding(pad_id=tokenizer.token_to_id("[PAD]"), pad_token="[PAD]")
+    pad_token = model_cfg.get("pad_token", "[PAD]")
+    tokenizer.enable_padding(pad_id=tokenizer.token_to_id(pad_token), pad_token=pad_token)
     prefix = model_cfg["query_prefix"] if is_query else model_cfg["doc_prefix"]
     batches = []
     for i in range(0, len(texts), batch_size):

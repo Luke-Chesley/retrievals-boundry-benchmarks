@@ -358,3 +358,42 @@ PYTHONPATH=. python "$P/wands_scalar_intent_gate.py" --cache cache \
   --progress cache/wands-scalar-intent-gate-progress.json \
   --out "$P/wands-bge-scalar-intent-gate.json"
 ```
+
+
+### Multilingual ESCI physical cutoff transfer
+
+[Amazon ESCI](https://arxiv.org/abs/2206.06588) has graded shopping queries in Spanish and Japanese. Use the public small-version rows and an unmodified [multilingual E5 small encoder](https://arxiv.org/abs/2402.05672), pinned model and tokenizer hashes in the runner. For each locale, a deterministic hash selects **288** fit and **96** validation queries from the official train split, disjoint from **192** official test queries. The title-only indexes include products with judgments for these fixed queries to preserve known coverage: **14,817 Spanish** titles and **15,963 Japanese** titles. Judgment presence determines which titles are covered, not their relevance rank. Treat an unjudged outcome as not counted, not as a known Irrelevant. This is a controlled locale comparison; language, products, and query mix all differ. It is not a controlled test of translating the same query or a whole-catalog estimate.
+
+For each locale, compute int8 exhaustive retrieval and mine up to three fitted Exact items from ranks **501–1,000**. The score at rank 500 defines the rival margin; it does not assign the rival a relevance label. Protect positive score margins for judged Exact and Substitute incumbents at ranks 450–500 against the rank-501 score. A fit-only signed derivative orders the support by absolute mean effect on the Exact repair margins. A linear program chooses signs and values to reduce missed-cutoff hinge loss under a fixed L1 budget, preserving 75% of each positive fit guard margin. Spanish supplied **118** repair pairs across **76** queries with **36** positive guards; Japanese supplied **136** pairs across **86** queries with **47** guards. Select widths and budgets using validation only, with physical verification of up to three proposed patches, an Exact gain and no higher mean known Irrelevant. The resulting physical patches edit **12** and **24** stored terminal LayerNorm scales, respectively. Only coordinate **146** overlaps, and it takes opposite signs. No titles were re-encoded with the patches.
+
+| Test | Fit | Exact change (points, paired 95% interval) | Replaced candidate slots | Net known Irrelevant |
+| --- | --- | ---: | ---: | ---: |
+| Spanish | Spanish | +0.037 [−0.042, +0.137] | 951 | 0 |
+| Spanish | Japanese | −0.002 [−0.080, +0.091] | 1,152 | +1 |
+| Japanese | Japanese | +0.018 [−0.120, +0.174] | 1,327 | 0 |
+| Japanese | Spanish | −0.067 [−0.169, 0.000] | 853 | +1 |
+
+The Spanish patch also gained **+0.086 points** judged nDCG@500 on Spanish (paired interval **+0.013 to +0.167**). That is a small same-locale candidate-order gain, not a demonstrated final relevance gain. Both locale-fitted patches made small same-locale Exact point-estimate gains, but did not establish a gain on the other locale. [Candidate metrics, full fit and validation trials, exact weights](esci-multilingual-cutoff-lp.json). The matched final-head replay uses the same candidate unions and a frozen multilingual cross-encoder; it is not part of weight selection.
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_cutoff_lp.py" --cache cache --out "$P/esci-multilingual-cutoff-lp.json"
+PYTHONPATH=. python "$P/esci_multilingual_cutoff_lp.py" --cache cache \
+  --locked-report "$P/esci-multilingual-cutoff-lp.json" \
+  --out "$P/esci-multilingual-cutoff-lp-heads.json"
+```
+
+
+### Shared fit with two locale guards
+
+Train on the same Spanish and Japanese fit pairs, with **half the repair objective weight per locale** and all protected incumbent constraints. Compare two support rankings at width 12, 24 and 48 and an L1 budget of 0.08, 0.24 or 0.48. The mean variant ranks absolute pooled mean gradient after normalizing each locale's mean vector. The agreement variant discards coordinates with opposite or zero signs, then ranks each survivor by the smaller absolute mean across locales. The pooled fitted directions had cosine **−0.040** with **201/384** same-sign coordinates; this is descriptive on the collected pairs, not a claim that the two languages intrinsically oppose each other. Each locale keeps its original document index.
+
+One locale may improve Exact while the other ties, but neither may lose Exact, add a known Irrelevant, or drop Substitute/first-stage nDCG@10 beyond the established 0.25-point guard. Seven of 18 simulated proposals improved validation Exact in at least one locale, and **all seven** admitted more known Irrelevant products. There was no eligible physical patch to verify. The strongest mean-support trial showed a Spanish Exact gain of +0.105 points and a Japanese gain of +0.002 points, but added three and one known Irrelevant, respectively. Both selection modes therefore replay **unmodified checkpoints** and exactly match identity on both official test cohorts. These are rejection results; the held-out runs did not evaluate the disqualified candidates.
+
+[All fit-selection diagnostics and both identity replays](esci-multilingual-joint-lp.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_joint_lp.py" --cache cache \
+  --previous "$P/esci-multilingual-cutoff-lp.json" --out "$P/esci-multilingual-joint-lp.json"
+```

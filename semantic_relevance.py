@@ -28,10 +28,12 @@ def key_order(q):
     return hashlib.sha256(("esci-semrel-v1:"+q).encode()).digest()
 
 
-def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False):
+def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False,locale="us"):
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
+    if locale not in ("us","es","jp"):
+        raise ValueError("Expected a locale from the released ESCI benchmark")
     folder=cache/"esci"
     for name in ("examples","products"):
         path=folder/f"{name}.parquet"
@@ -41,7 +43,7 @@ def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False):
                 raise ValueError(f"Unexpected ESCI {name} digest")
     ex=pq.read_table(folder/"examples.parquet",
                      columns=["query","product_id","esci_label","product_locale","small_version","split"],
-                     filters=[("product_locale","=","us"),("small_version","=",1)])
+                     filters=[("product_locale","=",locale),("small_version","=",1)])
     queries={}; rows={"train":{},"test":{}}
     for q,d,y,_,_,split in zip(*(col.to_pylist() for col in ex.columns)):
         k=normalized_query(q)
@@ -58,7 +60,7 @@ def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False):
     wanted={d for part,qs in parts.items() for q in qs
             for d in rows["test" if part=="test" else "train"][q]}
     pt=pq.read_table(folder/"products.parquet",columns=["product_id","product_title","product_locale"],
-                     filters=[("product_locale","=","us")])
+                     filters=[("product_locale","=",locale)])
     pt=pt.filter(pc.is_in(pt["product_id"],value_set=pa.array(sorted(wanted))))
     products={d:re.sub(r"\s+"," ",t).strip() for d,t,_ in zip(*(x.to_pylist() for x in pt.columns)) if t}
     ids=sorted(products)
@@ -71,7 +73,7 @@ def sample(cache,fit_n,val_n,test_n,test_offset=0,*,return_ids=False):
             row=[(index[d],g) for d,g in sorted(vals.items()) if d in index]
             if len(row)>1:
                 examples.append((q,row))
-        width=max(len(row) for _,row in examples)
+        width=max((len(row) for _,row in examples), default=0)
         label=np.full((len(examples),width),-1,np.int8)
         ix=np.zeros((len(examples),width),np.int32)
         for i,(_,row) in enumerate(examples):
