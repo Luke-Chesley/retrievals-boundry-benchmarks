@@ -25703,6 +25703,111 @@
           "tensor": "encoder.layer.5.output.LayerNorm.weight"
         }
       ]
+    },
+    {
+      "arm": "refreshed",
+      "artifact": "../quantized_weight_edit/minilm-static-vs-refreshed-margin-lp.json",
+      "method": "fit-only matched static or refreshed judged negatives, shared gradient-selected sparse support and linearized incumbent floors, then physical validation",
+      "support_budget": 32,
+      "target_rule": "fit-only judged Exact at baseline ranks 501\u20131000 versus a judged weaker incumbent at ranks 250\u2013500",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 62,
+          "stored_delta": 0.006643146276473999,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 67,
+          "stored_delta": 0.0008050799369812012,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 179,
+          "stored_delta": 0.029970884323120117,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 236,
+          "stored_delta": 0.01506507396697998,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 244,
+          "stored_delta": -0.002112090587615967,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 245,
+          "stored_delta": -0.0037497878074645996,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 249,
+          "stored_delta": -0.010359644889831543,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": 0.011294245719909668,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
+      "arm": "static",
+      "artifact": "../quantized_weight_edit/minilm-static-vs-refreshed-margin-lp.json",
+      "method": "fit-only matched static or refreshed judged negatives, shared gradient-selected sparse support and linearized incumbent floors, then physical validation",
+      "support_budget": 32,
+      "target_rule": "fit-only judged Exact at baseline ranks 501\u20131000 versus a judged weaker incumbent at ranks 250\u2013500",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 62,
+          "stored_delta": 0.003827810287475586,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 67,
+          "stored_delta": 0.0013986825942993164,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 179,
+          "stored_delta": 0.029108941555023193,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 198,
+          "stored_delta": 0.0009437203407287598,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 236,
+          "stored_delta": 0.01680511236190796,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 244,
+          "stored_delta": -0.0035176873207092285,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 245,
+          "stored_delta": -0.0024570822715759277,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 249,
+          "stored_delta": -0.009939521551132202,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": 0.012001395225524902,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
     }
   ]
 }

@@ -34,7 +34,7 @@ def join_index(old_ids, old_docs, fresh_ids, fresh_titles, encode_missing):
     return ids,index,len(new)
 
 
-def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress):
+def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress, cohort="fresh"):
     """Score one common union per query; preserve rank order on score ties."""
     scorer,tokenizer=assets(cache)
     key=replay_key(states,texts,titles,truth,scorer,tokenizer,threads)
@@ -65,7 +65,7 @@ def replay_fresh_heads(cache, threads, states, texts, titles, truth, progress):
             tmp.write_text(json.dumps({"key":key,"rows":rows},separators=(",",":")))
             tmp.replace(progress)
         if (i+1)%16==0:
-            print(f"Reranked {i+1}/{len(texts)} fresh heads",flush=True)
+            print(f"Reranked {i+1}/{len(texts)} {cohort} heads",flush=True)
     base=np.asarray(rows["identity"],dtype=int)
     boot=np.random.default_rng(2027).integers(len(base),size=(2000,len(base)))
     report={}
@@ -113,16 +113,24 @@ def run(o):
     graph,_,v=model_info(ckpt,allow_zero=True)
     baseline=dict(zip(layer_norm_parameters(graph),v))
     del graph
-    stored=r["float_and_quant_fit"][o.mode]["stored_edits"]
-    if any(m<=0 or m>=(1<<len(stored)) for m in o.masks):
-        raise ValueError("A nonzero stored-coordinate mask is required per arm")
-    masks=[0,*dict.fromkeys(o.masks)]
-    original_names={m:("identity" if m==0 else "mask-"+str(m)) for m in masks}
+    fit_report=json.loads(o.fit_report.read_text()) if o.fit_report else None
+    if fit_report is not None:
+        if fit_report["catalog_size"]!=len(ids):
+            raise ValueError("Fit report used a different catalog")
+        edits={"identity":[], **{label:blob["stored_edits"] for label,blob in fit_report["methods"].items()}}
+    else:
+        if not o.masks:
+            raise ValueError("Provide masks or a locked fit report")
+        stored=r["float_and_quant_fit"][o.mode]["stored_edits"]
+        if any(m<=0 or m>=(1<<len(stored)) for m in o.masks):
+            raise ValueError("A nonzero stored-coordinate mask is required per arm")
+        edits={"identity":[], **{
+            "mask-"+str(mask):[e for j,e in enumerate(stored) if mask&(1<<j)]
+            for mask in o.masks
+        }}
     states={part:{} for part in queries}
     arms={}
-    for mask in masks:
-        coords=[e for j,e in enumerate(stored) if mask&(1<<j)]
-        label=original_names[mask]
+    for label,coords in edits.items():
         if coords:
             target={k:x.copy() for k,x in baseline.items()}
             for e in coords:
@@ -147,11 +155,23 @@ def run(o):
         out["query_cohorts"][cohort]={"queries":count,"known_exact_in_index":sum(sum(y==3 for y in row.values()) for row in truth),
            "queries_with_any_known_exact_in_index":sum(3 in row.values() for row in truth),
            "candidate_metrics":candidate_report(qat,states[cohort],truth,range(count))}
-    if o.replay_fresh_heads:
+    if fit_report is not None:
+        out["locked_fit_report"]=o.fit_report.name
+        for cohort in labels:
+            if out["query_cohorts"][cohort]["candidate_metrics"]!=fit_report["held_out"][cohort]["metrics"]:
+                raise ValueError(f"Candidate replay differs from the locked fit report: {cohort}")
+    if o.replay_fresh_heads or o.replay_original_heads:
         title_by_id=dict(zip(fresh_ids,fresh_titles))
         title_by_id.update(zip(old_ids,old_titles))
-        out["fresh_heads"]=replay_fresh_heads(o.cache,o.threads,states["fresh"],queries["fresh"],
-                                             [title_by_id[j] for j in ids],labels["fresh"],o.progress)
+        titles=[title_by_id[j] for j in ids]
+        for cohort,enabled in (("original",o.replay_original_heads),("fresh",o.replay_fresh_heads)):
+            if not enabled:
+                continue
+            progress=o.progress
+            if progress and o.replay_original_heads and o.replay_fresh_heads:
+                progress=progress.with_name(progress.stem+"-"+cohort+progress.suffix)
+            out[cohort+"_heads"]=replay_fresh_heads(o.cache,o.threads,states[cohort],queries[cohort],
+                                                   titles,labels[cohort],progress,cohort)
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
 
 
@@ -161,10 +181,13 @@ if __name__=="__main__":
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--recipe",type=Path,required=True)
     p.add_argument("--mode",choices=("float_query_training","quantized_query_training"),default="float_query_training")
-    p.add_argument("--masks",nargs="+",type=int,required=True)
+    selection=p.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--masks",nargs="+",type=int)
+    selection.add_argument("--fit-report",type=Path)
     p.add_argument("--fresh-offset",type=int,default=5500)
     p.add_argument("--fresh-queries",type=int,default=96)
     p.add_argument("--replay-fresh-heads",action="store_true")
+    p.add_argument("--replay-original-heads",action="store_true")
     p.add_argument("--progress",type=Path)
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

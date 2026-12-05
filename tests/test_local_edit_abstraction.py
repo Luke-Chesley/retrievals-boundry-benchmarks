@@ -345,3 +345,20 @@ x=np.asarray([[.0,-.0,np.nan,np.inf,0.,-np.inf], [0.,0.,0.,0.,0.,0.],
 for k in (0,1,2,4,6,8):
     assert np.array_equal(module.stable_topk(x,k),np.argsort(-x,axis=1,kind="stable")[:,:k])
 """)
+
+    def test_refreshed_negatives_never_change_fit_positives_or_promote_unknowns(self):
+        self.check("""
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_refreshed_margin_lp import targets, refresh, pack
+base = list(range(1000))
+truth = [{248:0, 250:0, 400:1, 470:2, 510:3, 800:3, 990:3, 997:3},
+         {470:2, 510:3}]
+p,n = targets([base,base],truth)
+assert p == {0:[510,800,990]} and n == {0:400}
+changed = base.copy()
+changed[400],changed[620] = changed[620],changed[400]
+assert refresh([changed,base],truth,n) == {0:250}
+changed[250],changed[700] = changed[700],changed[250]
+assert refresh([changed,base],truth,n) == {0:400}
+assert pack(p,n) == [(0,[510,800,990],400)]
+""")

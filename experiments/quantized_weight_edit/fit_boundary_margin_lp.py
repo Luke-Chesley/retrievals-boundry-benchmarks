@@ -74,7 +74,7 @@ def collect(ranks,truth,docs,rounded,q,hidden):
     return tuple(np.asarray(a) for a in (rm,rj,gm,gj))
 
 
-def run(o):
+def prepare(o):
     spec=importlib.util.spec_from_file_location("qat",LAB/"quantized_weight_edit"/"run.py")
     qat=importlib.util.module_from_spec(spec); spec.loader.exec_module(qat)
     r=json.loads(o.recipe.read_text())
@@ -111,6 +111,11 @@ def run(o):
         raw[k]=forward_raw(ckpt,tok,cfg,v,o.threads)
         trace_error[k]=float(np.max(np.abs(traced-raw[k])))
         print(f"Trace {k}: {len(v)}",flush=True)
+    return qat,docs,levels,q,y,ckpt,tok,cfg,gamma,beta,gamma_name,raw,hidden,trace_error,added
+
+
+def run(o):
+    qat,docs,levels,q,y,ckpt,tok,cfg,gamma,beta,gamma_name,raw,hidden,trace_error,added=prepare(o)
     rank=qat.score_ranks(raw["fit"],docs,levels,650)
     rounded=qat.round_rows(raw["fit"],levels)
     rm,rj,gm,gj=collect(rank,y["fit"],docs,rounded,qat.unit(rounded),hidden["fit"])

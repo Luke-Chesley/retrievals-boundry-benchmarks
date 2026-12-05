@@ -86,3 +86,18 @@ PYTHONPATH=. python "$P/fit_boundary_margin_lp.py" --cache cache \
   --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
   --out "$P/minilm-protected-boundary-lp-v2.json"
 ```
+
+### Matched static versus refreshed fit negatives
+
+[STAR/ADORE](https://arxiv.org/abs/2104.08051) motivates reranking fit negatives as a retriever changes. This pilot is **not ADORE**: it edits the query model's final LayerNorm scales while keeping the shared 52,056-title index fixed. It separates negative refresh from additional optimizer steps. Choose at most three judged Exact misses per fit query from original ranks 501–1000. Require a judged Irrelevant or Complement in ranks 250–500 and use the judged weaker item closest to the cutoff, never a product with unknown relevance. Both arms keep those Exact products, query set, and number of pairs fixed. The static arm keeps the original negative; the refreshed arm picks the closest judged weak incumbent at the next iteration, falling back to the original if none is present.
+
+Both arms relinearize the query cosine margin at each of three successive proposals. Order parameter support by absolute mean initial fit gradient, and try 16, 32, or 64 scale coordinates with total L1 edit budgets of 0.08, 0.24, or 0.48 from the original weights, not per step. Both arms preserve the same 75% baseline-linearized margin floors. The validation selector compares against identity, permits at most 0.25 percentage points of loss in Substitute recall and judged first-stage nDCG@10, and permits no increase in mean known Irrelevant. Up to three distinct simulated validation winners per arm are physically written and checked again; selection requires positive physical validation Exact gain and uses churn to break ties. The original and fresh queries are held out from both selection and mining.
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-static-vs-refreshed-margin-lp.json"
+```
+
+**Result.** Broader windows increased the observed repair supply from 10 to **134 fit pairs on 86 queries**. The refreshed winner changed one negative, and no trial changed more than three at any single step. Static chose nine stored scales at iteration one; refreshed chose eight at iteration two. Both picked 32 proposed coordinates / 0.08 L1, preserved all 221 predicted fit floors, and physically reproduced the **+0.087 percentage point** Exact gain on 128 validation queries. Held out, neither gained Exact recall on the original 256 or fresh 96 queries. Both added one known Irrelevant to each cohort's top-500 totals. Static replaced 182 original / 73 fresh slots; refreshed replaced 185 / 72. Fresh Substitute recall moved +0.037 points for both (paired interval touches zero). In this small-edit, sparsely judged regime, refreshing did not help. That does not rule out larger changes or richer annotations. [Trials, exact weights, physical results, and paired intervals](minilm-static-vs-refreshed-margin-lp.json). Full reranker replay of the locked weights on both cohorts is in progress.
