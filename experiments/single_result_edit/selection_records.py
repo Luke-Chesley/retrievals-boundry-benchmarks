@@ -125,7 +125,8 @@ def export():
                      "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json", "token-embedding-esci-both-sides-local.json",
                      "token-embedding-esci-both-sides-buffered.json",
                      "token-embedding-esci-near-census.json", "token-embedding-esci-both-sides-mid.json",
-                     "token-embedding-esci-deep-both-sides.json", "token-embedding-esci-mid-min-swaps.json", "token-embedding-esci-order-control.json"):
+                     "token-embedding-esci-deep-both-sides.json", "token-embedding-esci-mid-min-swaps.json", "token-embedding-esci-order-control.json",
+                     "esci-downstream-selected-edit-query.json", "esci-downstream-selected-edit-buffered.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
@@ -134,7 +135,7 @@ def export():
                 retr.append({"artifact": artifact,
                              "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
                              "selector": t.get("selector", "least guard token coverage then smallest required change"),
-                             "target_rule": a.get("target_rule", "preselected baseline miss"),
+                             "target_rule": a.get("downstream_selected_target",{}).get("scope",a.get("target_rule", "preselected baseline miss")),
                              "before": t["rank_before"], "after": r["rank_after"], "tensor": a["tensor"], "model": a.get("model", "e5"),
                              "dataset": a.get("dataset", "wands"), "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],
                              "selection_guards": r["other_guard_rows"], "selection_guards_with_token": r["other_guards_with_token"],

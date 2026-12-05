@@ -135,6 +135,36 @@ def run(o):
                 break
             picked.append(selected)
 
+    selected_from_admission = None
+    if o.admission_source:
+        if o.dataset != "esci" or o.model != "e5":
+            raise ValueError("The pinned admission evidence is for ESCI/E5")
+        records=json.loads(o.admission_source.read_text())["cases"]
+        test_ids=sorted(groups["test"])
+        test_raw=unit(real_raw(str(ckpt),[q[i] for i in test_ids]))
+        records_iter=iter(records)
+        candidates=[]
+        for qi,scores in zip(test_ids,test_raw @ d.T):
+            order=stable_top(scores,2000)
+            judged_misses=sum(rel[qi].get(int(j))==3 for j in order[500:])
+            if not judged_misses:
+                continue
+            rec=next(records_iter)
+            if judged_misses!=rec["number_of_judged_exact_misses"]:
+                raise ValueError("Could not reconstruct frozen admission cases")
+            for hit in rec["head_opportunities"]:
+                before=hit["retrieval_rank"]
+                item=int(order[before-1])
+                assert rel[qi].get(item)==3
+                candidates.append((hit["reranked_rank"],before,qi,item))
+        assert next(records_iter,None) is None
+        selected_from_admission={"source":o.admission_source.name,"candidate_count":len(candidates),
+                                 "scope":"Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights."}
+        viable=[(rerank_rank,before,qi,item) for rerank_rank,before,qi,item in sorted(candidates)
+                if support_ids[qi]-prefix_ids-corpus_tokens]
+        selected_from_admission["eligible_targets_with_any_token_row"]=len(viable)
+        picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
+
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = o.threads
     opt.inter_op_num_threads = 1
@@ -143,6 +173,9 @@ def run(o):
     out = {"tensor": WORD, "guard_pool_with_target": len(guard_strings), "reserved_external_strings": len(independent),
            "method": "Preselect target by baseline rank. Shortlist tokens by fewest guard occurrences, then weight entries by finite-difference improvement per unit change.",
            "document_index": len(d), "targets": []}
+    if selected_from_admission is not None:
+        out["downstream_selected_target"]=selected_from_admission
+        out["method"]="Preselect a judged first-stage miss with a verified downstream admission opportunity; then shortlist low-guard-exposure token rows and cutoff-sensitive weights."
     if o.model != "e5":
         out["model"] = o.model
     if o.dataset != "wands":
@@ -320,6 +353,24 @@ def run(o):
                                           "other_guards_with_token": support,
                                           "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
                                           "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
+            if o.admission_source:
+                from verifier_cache import assets, run as rerank
+
+                score=unit(physical[i][None])[0] @ d.T
+                new_order=stable_top(score,K)
+                union=list(dict.fromkeys([*map(int,original_target_order),*map(int,new_order)]))
+                model,tpath=assets(o.cache)
+                logits,_=rerank([(q[i],docs[j]) for j in union],model,tpath,o.threads,want_hidden=False)
+                lookup=dict(zip(union,map(float,logits)))
+                old_head=sorted(map(int,original_target_order),key=lambda j:-lookup[j])[:10]
+                new_head=sorted(map(int,new_order),key=lambda j:-lookup[j])[:10]
+                new_ranks=sorted(map(int,new_order),key=lambda j:-lookup[j])
+                reported["physical"][-1]["frozen_reranker_replay"]={
+                    "item_rank":new_ranks.index(item)+1,"known_exact_before":sum(rel[i].get(j)==3 for j in old_head),
+                    "known_exact_after":sum(rel[i].get(j)==3 for j in new_head),
+                    "known_irrelevant_before":sum(rel[i].get(j)==0 for j in old_head),
+                    "known_irrelevant_after":sum(rel[i].get(j)==0 for j in new_head),
+                    "head_membership_replacements":len(set(new_head)-set(old_head))}
             if o.target_swaps_first or o.target_order_first:
                 score = unit(physical[i][None])[0] @ d.T
                 swaps, reorder = target_order_stats(score)
@@ -363,4 +414,5 @@ if __name__ == "__main__":
     p.add_argument("--shortlist", type=int, default=8)
     p.add_argument("--cap", type=float, default=.25)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--admission-source",type=Path)
     run(p.parse_args())

@@ -642,3 +642,17 @@ In the separate ESCI case where demotion admitted another Irrelevant, the closes
 PYTHONPATH=. python experiments/single_result_edit/reranker_esci_wide_admission.py --cache cache
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --esci --edit --out experiments/single_result_edit/esci-reranker-quality-swap.json
 ```
+
+**Select by downstream value, then change the retriever.** I chose the sole useful admission in the 51-candidate sweep before searching E5 weights. The matching query had no eligible token row absent from every catalog title, so the strict two-sided search correctly skipped it. On the fixed item index, I screened the two least-exposed query token rows by signed finite differences against the cutoff, verified 11 feasible scalar candidates, and wrote the chosen float **[6994, 260] −0.096576** into the real encoder. It moved the judged Exact from **E5 #538 to #500**. Replaying the actual old and new candidate lists with a common MiniLM score map put the new item at **#7**, raising the count of known Exact items in the served top ten **from four to five** (one membership replacement). One of 1,887 other design queries and two of 1,500 reserved queries changed; this is not an exactly isolated global weight. [Physical two-stage result](esci-downstream-selected-edit-query.json) · [stricter no-row gate](esci-downstream-selected-edit-both.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --dataset esci --admission-source experiments/single_result_edit/esci-reranker-wide-admission.json --structural-probe --tokens 2 --shortlist 8 --out experiments/single_result_edit/esci-downstream-selected-edit-query.json
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --dataset esci --admission-source experiments/single_result_edit/esci-reranker-wide-admission.json --structural-probe --tokens 2 --shortlist 8 --require-absent-doc-token --out experiments/single_result_edit/esci-downstream-selected-edit-both.json
+```
+
+Moving the same coordinate farther (**−0.122013**) gave a rank buffer **#538 → #490**, with the same frozen MiniLM #7 and known Exact **4 to 5** under exact search. In the independent fixed-index retail audit, all **21 of 7,676** other queries that read the smaller edit's token row changed their top-500 membership; other queries did not read it. There were also **144 indexed title readers**. The shared document encoder is therefore not structurally safe to change in this case. [Buffered edit](esci-downstream-selected-edit-buffered.json) · [external exposure audit](esci-downstream-selected-audit.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --dataset esci --admission-source experiments/single_result_edit/esci-reranker-wide-admission.json --structural-probe --tokens 2 --shortlist 8 --target-cut 490 --out experiments/single_result_edit/esci-downstream-selected-edit-buffered.json
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_full_retail.py --cache cache --dataset esci --source esci-downstream-selected-edit-query.json --out experiments/single_result_edit/esci-downstream-selected-audit.json
+```

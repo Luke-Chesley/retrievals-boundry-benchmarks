@@ -238,3 +238,17 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(opportunity["exclusive_gap_le_0.30"],actual["has_exclusive_title_row"])
         self.assertEqual(actual["has_exclusive_title_row"],actual["tested_weight_search"]+actual["routing_alone_already_demotes"])
         self.assertEqual(actual["physically_repaired_with_zero_collateral"],7)
+
+    def test_downstream_selected_real_retriever_edit_improves_the_frozen_head(self):
+        import json
+
+        r=p.parent
+        screen=json.loads((r/"esci-reranker-wide-admission.json").read_text())["totals"]
+        a=json.loads((r/"esci-downstream-selected-edit-query.json").read_text())["targets"][0]
+        proof=a["physical"][0]
+        self.assertEqual(screen["admitted_to_frozen_reranker_head"],1)
+        self.assertEqual(a["rank_before"],538)
+        self.assertLessEqual(proof["rank_after"],500)
+        b=proof["frozen_reranker_replay"]
+        self.assertLessEqual(b["item_rank"],10)
+        self.assertEqual(b["known_exact_after"],b["known_exact_before"]+1)
