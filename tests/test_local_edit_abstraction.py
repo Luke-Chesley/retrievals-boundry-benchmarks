@@ -155,6 +155,20 @@ assert n==2 and ids==["a","b","c","d"]
 assert d.tolist()==[[40.,4.],[20.,2.],[30.,3.],[25.,2.5]]
 """)
 
+    def test_single_slot_gate_preserves_head_and_requires_strict_margin(self):
+        self.check("""
+import sys, numpy as np
+sys.path.insert(0,"experiments/activation_ablation")
+from esci_single_scalar_tail_gate import bounded_one
+rank=np.arange(520)[None,:]
+d=np.zeros((520,2)); d[499,0]=.25; d[501,0]=.5
+q=np.array([[1.,0.]])
+assert np.array_equal(bounded_one(rank,q,d,None),rank[:,:500])
+assert np.array_equal(bounded_one(rank,q,d,.25),rank[:,:500])
+result=bounded_one(rank,q,d,.249)
+assert np.array_equal(result[:,:499],rank[:,:499]) and result[0,-1]==501
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

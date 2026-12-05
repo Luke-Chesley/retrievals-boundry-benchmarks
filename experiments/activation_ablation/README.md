@@ -222,3 +222,18 @@ PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
   --recipe "$p" "$p" "$p" --mode float_query_training float_query_training float_query_training \
   --masks -1 2 14 --out "$A/minilm-scale-small-coalitions-original-conditional-head.json"
 ```
+
+The rounding-aware scalar gave effectively the same coverage-union result: **+0.056** Exact recall points on the original cohort and **0.000** on the fresh cohort. In a separate fresh final-head replay on the original, low-coverage index, every tested scale/bias arm tied identity at **10 known Exact / 4 known Irrelevant**, even though some top-ten memberships moved. This is consistent with the coverage limitation, not a stronger transfer test. [Rounding-aware union replay](minilm-scale-small-coalitions-coverage-union-qat-candidates.json) · [Fixed-index fresh top ten replay](minilm-sparse-protected-rollback-fresh-head.json).
+
+### Can the single weight help without churning the full candidate list?
+
+Keep baseline ranks **1–499** unchanged. Use the one rounding-aware scalar selected on validation to compare the baseline rank-500 item with items originally at **501–520**. Admit at most one item, and only when its edited similarity beats rank 500 by the selected margin. Choose the margin on validation, with identity as an option. All settings tied identity on the judged validation metrics even though the least restrictive setting made **91** swaps. Identity won the fewest-swaps tie-break. On the shared 52,056-title index, the zero-margin diagnostic reduced **891 → 182** original and **344 → 69** fresh replacements, but increased Exact recall by **0.000** points on either cohort. The unrestricted edit's original gain was **+0.056** points. This does not justify enabling the policy. [Validation sweep and both cohorts](minilm-scale-singleton-one-slot-union.json).
+
+```sh
+A=experiments/activation_ablation
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$A/esci_single_scalar_tail_gate.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --coalition "$A/minilm-scale-four-coalition-events-quantized_query_training.json" \
+  --out "$A/minilm-scale-singleton-one-slot-union.json"
+```
