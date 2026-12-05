@@ -564,6 +564,7 @@ if __name__ == "__main__":
     p.add_argument("--dose-from", type=Path)
     p.add_argument("--coordinate-control", type=int, choices=range(1,256), action="append")
     p.add_argument("--float-from", type=Path)
+    p.add_argument("--float-steps", type=int, action="append")
     p.add_argument("--float-search", action="store_true")
     p.add_argument("--float-beam", action="store_true")
     p.add_argument("--float-beam-max", type=int, default=8, choices=[8,12,16])

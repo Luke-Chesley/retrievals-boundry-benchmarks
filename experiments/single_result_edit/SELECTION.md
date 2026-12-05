@@ -443,3 +443,41 @@ done
 PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 4 --wands-index 7 --wands-enriched --demote --scoped-pair --isolated-screen --initial-step 32 --cap 255 --beam --out experiments/single_result_edit/wands-reranker-demotion-scoped-7.json
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_pair_swap.py --cache cache
 ```
+
+**The reported coordinate was not uniquely necessary.** To check how much the signed shortlist mattered on the two preselected WANDS errors, I swept every legal signed coordinate within the same already-selected row at absolute steps **1, 2, and 8**. With a one-step budget, **243 of 768** signed perturbations passed the demotion screen across 212 distinct columns, and **124 of 768** passed the scoped promotion screen across 118 distinct columns. I physically replayed the two strongest screened coordinates at each budget. For example, **[11761, 204] +1** demoted the first result **#10 → #15**, and **[23751, 223] −1** promoted the second **#11 → #6** under exact pair scope, with zero other score changes in both. A dose sweep restricted to the earlier promotion column found +2, so that was a *per-coordinate* minimum, not the minimum edit across the row. Screened counts are not claimed as 100%-verified physical passes. In these cases the error, row, inference path, and cutoff mattered; many individual columns could work. [Demotion coordinates](wands-reranker-coordinate-control-down.json) · [promotion coordinates](wands-reranker-coordinate-control-up.json).
+
+```sh
+for direction in down up; do
+    if [ "$direction" = down ]; then
+        case_flags="--wands-index 2 --demote --isolate-row-readers"
+    else
+        case_flags="--wands-index 7 --wands-promote --wands-promotion-limit 100 --wands-promote-partial --scoped-pair"
+    fi
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --catalog-guard --screen-token-limit 96 --physical 0 --wands-enriched $case_flags --isolated-screen --coordinate-control 1 --coordinate-control 2 --coordinate-control 8 --out "experiments/single_result_edit/wands-reranker-coordinate-control-$direction.json"
+done
+```
+
+**Tiny does not mean robust.** I took every one-step signed change on all 384 columns of the WANDS demotion row and required a pass on all three previously specified wording contexts. The original wording admitted **243** candidates, the question-mark version **one**, and “show me” **28**. There was **no common one-step edit**. Moving to another coordinate cannot make this one-step constraint robust on all three fixed versions, even though the original case alone has many workable coordinates. [Joint one-step coordinate census](wands-reranker-robust-coordinate-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py --cache cache --joint-coordinates --out experiments/single_result_edit/wands-reranker-robust-coordinate-2.json
+```
+
+**A one-step edit can mostly be a property of the quantized graph.** I replayed the WANDS **[11761, 110]** change in the matching published float graph using the same effective embedding increment, **+0.0056855**. The quantized score shifted **−0.2520** while the float score shifted only **−0.00782**, and the float target stayed at **#13**. Across the 135 adjacent positive-axis comparisons, the float score never rose while stepping in the demotion direction, but the quantized score rose **67** times. The two exports start from different scores, so this is a response comparison rather than a same-baseline rank claim. It does not isolate which individual rounding operation contributed to the difference. [Equal-amplitude float control](wands-reranker-one-step-float-control-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --screen-token-limit 96 --physical 0 --wands-index 2 --wands-enriched --float-steps 1 --float-steps 2 --float-steps 47 --float-from experiments/single_result_edit/wands-reranker-enriched-dose-2.json --out experiments/single_result_edit/wands-reranker-one-step-float-control-2.json
+```
+
+The joint coordinate screen also tested **±2, ±4, and ±8** on every legal column of the same row. None of those amplitude levels crossed all three fit cutoffs on any one coordinate. This is evidence about the stated discrete levels, not an interpolation bound: the dose curve can be nonmonotone. [Small-amplitude joint scan](wands-reranker-robust-coordinate-multistep-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py --cache cache --joint-coordinates --joint-steps 2 --joint-steps 4 --joint-steps 8 --out experiments/single_result_edit/wands-reranker-robust-coordinate-multistep-2.json
+```
+
+**Lock both doses, then look for held-out wording that still fails.** I ran 13 new fixed punctuation/wrapper cases without reselecting the weight. Five placed the known bad result in their baseline top ten. The minimum original **+1** fixed **two of five**; the joint fit **+47** fixed **three of five**, gaining the parenthesized case but still failing the exclamation-mark and “show” variants. Neither dose introduced a top-ten appearance among the other eight. This is limited evidence of better wording transfer on the one fixed candidate list, not a general query or catalog guarantee. [Minimum-dose holdout](wands-reranker-robust-variants-minimum-2.json) · [joint-dose holdout](wands-reranker-robust-variants-joint-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --variants --variants-extended --out experiments/single_result_edit/wands-reranker-robust-variants-minimum-2.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --variants --variants-extended --robust-dose-record experiments/single_result_edit/wands-reranker-robust-dose-2.json --out experiments/single_result_edit/wands-reranker-robust-variants-joint-2.json
+```

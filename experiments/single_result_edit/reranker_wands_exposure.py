@@ -31,8 +31,9 @@ def run(o):
     step=row["stored_integer_step"]
     if o.robust_dose_record:
         robust=json.loads(o.robust_dose_record.read_text())
-        if robust["parameter"] != [token,col] or robust["joint_step"] is None:
-            raise ValueError("Expected a successful robust dose on the same WANDS coordinate")
+        if robust["parameter"][0] != token or robust["joint_step"] is None:
+            raise ValueError("Expected a successful robust edit on the same WANDS token row")
+        token,col=robust["parameter"]
         step=robust["joint_step"]
     model,tok=assets(o.cache)
     tk=Tokenizer.from_file(str(tok))
@@ -105,6 +106,13 @@ def run(o):
         language=[("original",query),("uppercase",query.upper()),("spaces","  "+query.replace(" ","  ")+"  "),
                   ("question_mark",query+"?"),("show_me","show me "+query),("find","find "+query),
                   ("looking_for","looking for "+query),("buy","buy "+query)]
+        if o.variants_extended:
+            language=[("exclamation",query+"!"),("comma",query+","),("parenthesized","("+query+")"),
+                      ("colon",query+":"),("dash",query+" -"),("ellipsis",query+"..."),
+                      ("please_prefix","please "+query),("show","show "+query),
+                      ("shop_for","shop for "+query),("please_suffix",query+" please"),
+                      ("find_me","find me "+query),("where_can_i_find","where can I find "+query),
+                      ("recommend","recommend "+query)]
         m=onnx.load(str(model))
         key="bert.embeddings.word_embeddings.weight_quantized"
         w=next(x for x in m.graph.initializer if x.name==key)
@@ -148,5 +156,6 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-enriched-exposure-2.json"))
     p.add_argument("--head",action="store_true")
     p.add_argument("--variants",action="store_true")
+    p.add_argument("--variants-extended",action="store_true")
     p.add_argument("--robust-dose-record",type=Path)
     run(p.parse_args())

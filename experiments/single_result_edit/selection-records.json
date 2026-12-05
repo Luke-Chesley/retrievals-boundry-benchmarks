@@ -5520,6 +5520,276 @@
       ]
     },
     {
+      "after": 13,
+      "artifact": "wands-reranker-one-step-float-control-2.json",
+      "before": 13,
+      "method": "match effective amplitude on the float checkpoint using the selected quantized column",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same WANDS judged Irrelevant; no independent target selection in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11761,
+            110
+          ],
+          0.00568549707531929
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-one-step-float-control-2.json",
+      "before": 13,
+      "method": "match effective amplitude on the float checkpoint using the selected quantized column",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same WANDS judged Irrelevant; no independent target selection in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11761,
+            110
+          ],
+          0.011370990425348282
+        ]
+      ]
+    },
+    {
+      "after": 22,
+      "artifact": "wands-reranker-one-step-float-control-2.json",
+      "before": 13,
+      "method": "match effective amplitude on the float checkpoint using the selected quantized column",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same WANDS judged Irrelevant; no independent target selection in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            11761,
+            110
+          ],
+          0.26721829175949097
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 243,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          204,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 243,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          175,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 268,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          223,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 268,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          354,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 273,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          305,
+          -8
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "wands-reranker-coordinate-control-down.json",
+      "before": 10,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 273,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          331,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 124,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          223,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 124,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          145,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 129,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          245,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 129,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          351,
+          2
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 164,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          185,
+          -8
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "wands-reranker-coordinate-control-up.json",
+      "before": 11,
+      "method": "exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+      "other_pair_scores_changed": 0,
+      "screen_passing_coordinates": 164,
+      "signed_coordinate_candidates": 768,
+      "target_rule": "closest judged Exact at frozen WANDS reranker ranks 11-100, on queries with a judged Partial or Irrelevant in the frozen head; selected before inspecting weights; require at least one judged Irrelevant in the original E5 top ten before reranking",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23751,
+          381,
+          8
+        ]
+      ]
+    },
+    {
       "artifact": "wands-reranker-robust-dose-2.json",
       "method": "enumerate shared doses, require crossing on each fit wording, then minimize stored step",
       "physical_by_fit_wording": {

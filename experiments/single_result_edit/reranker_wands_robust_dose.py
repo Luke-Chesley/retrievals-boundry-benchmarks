@@ -49,6 +49,10 @@ def run(o):
     test={"terminal_period":text+".","quoted":'"'+text+'"',"please_find":"please find "+text,
           "i_need":"I need "+text,"search_for":"search for "+text,"looking_for":"looking for "+text}
     legal=list(range(-original_byte,256-original_byte))
+    dispatch = sorted(set(o.joint_steps or [1]))
+    signed=[(c, sign*step) for step in dispatch for c in range(width) for sign in (-1,1)
+            if 0<=int(table[row,c])+sign*step<=255]
+    proposals=signed if o.joint_coordinates else [(col,d) for d in legal if d!=0]
     summary={}
     aggregate={}
     for name,s in {**train,**test}.items():
@@ -73,29 +77,29 @@ def run(o):
         feed={v.name:input_arrays[v.name] for v in session.get_inputs()}
         trial={}
         if name in train:
-            for d in legal:
-                if d==0:
-                    continue
-                delta[0,locations,col]=np.float32(scale*d)
+            for c,d in proposals:
+                delta[0,locations,c]=np.float32(scale*d)
                 score=float(session.run(["logits"],feed)[0].reshape(-1)[0])
-                trial[d]=threshold-score
+                trial[c,d]=threshold-score
+                delta[0,locations,c]=0.
         aggregate[name]=(pairs,baseline,threshold,trial)
         summary[name]={"original_rank":target_rank,"original_margin":float(threshold-baseline[at]),
                        "fitting":name in train, "passing_doses":sum(v>0 for v in trial.values()) if name in train else None}
 
     if not all(k in aggregate for k in train):
         raise ValueError("All predefined fit strings must use the row uniquely on the frozen list")
-    feasible=[d for d in legal if d!=0 and all(aggregate[k][3][d]>0 for k in train)]
-    chosen=min(feasible,key=lambda d:(abs(d),-min(aggregate[k][3][d] for k in train),d)) if feasible else None
+    feasible=[p for p in proposals if all(aggregate[k][3][p]>0 for k in train)]
+    chosen=min(feasible,key=lambda p:(abs(p[1]),-min(aggregate[k][3][p] for k in train),p)) if feasible else None
+    chosen_col,chosen_step=chosen if chosen is not None else (col,None)
 
-    for treatment,step in [("minimal_original_edit",comparator),("joint_fit_choice",chosen)]:
+    for treatment,c,step in [("minimal_original_edit",col,comparator),("joint_fit_choice",chosen_col,chosen_step)]:
         if step is None:
             continue
         m=onnx.ModelProto()
         m.CopyFrom(source)
         w=next(v for v in m.graph.initializer if v.name==BYTE)
         edit=table.copy()
-        edit[row,col]=original_byte+step
+        edit[row,c]=int(table[row,c])+step
         w.CopyFrom(onnx.numpy_helper.from_array(edit,BYTE))
         with tempfile.TemporaryDirectory(dir=o.cache) as folder:
             dst=Path(folder)/"physical.onnx"
@@ -108,10 +112,20 @@ def run(o):
                 k=int(np.flatnonzero(order==at)[0])+1
                 summary[name][treatment]={"rank":k,"below_cutoff":k>10,"target_margin":float(threshold-current[at]),
                                           "other_scores_changed":int(np.count_nonzero(np.delete(current!=baseline,at)))}
-    out={"parameter":[row,col],"legal_stored_values":len(legal),"joint_passing_doses":len(feasible),"joint_step":chosen,
+    scope="One previously chosen coordinate"
+    if o.joint_coordinates:
+        scope=("Both signs of each tested stored step on all legal columns of the preselected title row"
+               if o.joint_steps else "Both signs of one stored step on all legal columns of the preselected title row")
+    out={"parameter":[row,chosen_col],"legal_stored_values":len(legal),"joint_passing_doses":len(feasible),"joint_step":chosen_step,
          "original_min_step":comparator,"fit_minimum_margin":min(aggregate[k][3][chosen] for k in train) if chosen is not None else None,
-         "scope":"One previously chosen coordinate; design original, terminal question mark, and 'show me' prompts. Six separate wording controls do not influence the dose choice. Fixed 500 products, no retriever or verified paraphrase labels.",
+         "scope":scope+"; design original, terminal question mark, and 'show me' prompts. Six separate wording controls do not influence the dose choice. Fixed 500 products, no retriever or verified paraphrase labels.",
          "cases":summary}
+    if o.joint_coordinates:
+        out["legal_signed_coordinates"]=len(signed)
+        out["original_parameter"]=[row,col]
+        if o.joint_steps:
+            out["candidate_steps"] = dispatch
+            out["joint_passing_count_per_step"] = {str(step):sum(abs(d)==step for _,d in feasible) for step in dispatch}
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -122,4 +136,6 @@ if __name__=="__main__":
     p.add_argument("--source",type=Path,default=Path("experiments/single_result_edit/wands-reranker-enriched-dose-2.json"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-robust-dose-2.json"))
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--joint-coordinates",action="store_true")
+    p.add_argument("--joint-steps",type=int,choices=range(1,256),action="append")
     run(p.parse_args())

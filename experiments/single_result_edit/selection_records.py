@@ -305,6 +305,29 @@ def export():
                        "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                        "weights_in_stored_byte_steps":list(a["byte_steps"].values()),
                        "before":a["modes"]["neither"],"after":a["modes"]["joint"]})
+    name="wands-reranker-one-step-float-control-2.json"
+    if (ROOT/name).exists():
+        a=load(name)["float_control"]
+        for case in a["physical"]:
+            rerank.append({"artifact":name,"method":"match effective amplitude on the float checkpoint using the selected quantized column",
+                           "target_rule":"same WANDS judged Irrelevant; no independent target selection in float",
+                           "tensor":"bert.embeddings.word_embeddings.weight",
+                           "weights":[[a["parameter"],case["stored_float_delta"]]],"before":a["float_standard_rank"],
+                           "after":case["target_new_rank"],"other_pair_scores_changed":case["other_scores_changed"]})
+    for direction in ("down","up"):
+        name=f"wands-reranker-coordinate-control-{direction}.json"
+        if not (ROOT/name).exists():
+            continue
+        a=load(name)
+        for group in a["coordinate_control"]:
+            for t in group["replayed_winners"]:
+                rerank.append({"artifact":name,"method":"exhaustive fixed-amplitude aligned row scan, then physical top-two replay",
+                               "target_rule":a["target_rule"],"tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                               "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_integer_step"]]],
+                               "before":a["original_reranker_rank"],"after":t["actual_rank"],
+                               "other_pair_scores_changed":t["other_pair_scores_changed"],
+                               "signed_coordinate_candidates":group["legal_signed_coordinates"],
+                               "screen_passing_coordinates":group["passing_signed_coordinates"]})
     name = "wands-reranker-robust-dose-2.json"
     if (ROOT / name).exists():
         a=load(name)

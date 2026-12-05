@@ -131,3 +131,18 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertFalse(standard["target_top10"])
         self.assertFalse(split["target_top10"])
         self.assertEqual([v["other_pair_scores_changed"] for v in (standard,split,exact)], [47,1,0])
+
+    def test_wands_coordinate_multiplicity_and_locked_wording_transfer(self):
+        import json
+
+        r = p.parent
+        for direction, n in (("down",243),("up",124)):
+            a = json.loads((r / f"wands-reranker-coordinate-control-{direction}.json").read_text())
+            unit = a["coordinate_control"][0]
+            self.assertEqual(unit["legal_signed_coordinates"], 768)
+            self.assertEqual(unit["passing_signed_coordinates"], n)
+            self.assertTrue(all(v["other_pair_scores_changed"] == 0 for v in unit["replayed_winners"]))
+        for mode,n in (("minimum",2),("joint",3)):
+            a = json.loads((r / f"wands-reranker-robust-variants-{mode}-2.json").read_text())["query_variants"]["cases"]
+            self.assertEqual(sum(v["before"] <= 10 for v in a.values()),5)
+            self.assertEqual(sum(v["before"] <= 10 < v["after"] for v in a.values()),n)

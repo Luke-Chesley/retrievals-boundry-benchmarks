@@ -73,7 +73,7 @@ def compare(o, pairs, at, tokenizer, quant_scale, byte_before, col, wrow, quant_
             "float_target_singleton_score_by_step": raw.tolist(),
             "quantized_target_margin_by_step": quant.tolist(), "physical": []}
     original = onnx.numpy_helper.to_array(wp).copy()
-    for step in [93, 96, 135]:
+    for step in (o.float_steps or [93, 96, 135]):
         with tempfile.TemporaryDirectory(dir=o.cache) as temp:
             filename = Path(temp) / "edited-float.onnx"
             m = onnx.ModelProto()
