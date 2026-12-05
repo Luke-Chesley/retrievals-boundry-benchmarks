@@ -546,3 +546,24 @@ PYTHONPATH=. python "$P/esci_multilingual_fp32_replay.py" --cache cache \
   --locked "$P/esci-multilingual-cutoff-lp.json" --quantized-heads "$P/esci-multilingual-cutoff-lp-heads.json" \
   --out "$P/esci-multilingual-fp32-replay.json" --explain-grade-out "$P/esci-multilingual-fp32-attribution.json"
 ```
+
+### Fresh Spanish queries with an expanded catalog
+
+Take the first **192** queries after the original official test window (the first half of the fixed-index check above). Add every available judged title from that window regardless of grade. Keep original product rows and vectors fixed within their respective unmodified and edited towers; physically encode the **4,862** additions in both towers with the original model settings. This yields **19,679** identical candidates across arms and in-index coverage of **all 5,253 available judgments**, including **2,333 Exact**. For this same window just 24 queries passed the earlier frozen-index coverage rule; all 192 now pass. No edit, branch, threshold, or query was picked using these outcomes. This is intentionally a judgment-covered benchmark catalog, not a production inventory.
+
+| Arm | Top-500 sets changed | Slots replaced | Exact recall change, points (paired interval) | Substitute change, points |
+| --- | ---: | ---: | ---: | ---: |
+| Query only | 168 / 192 | 673 | +0.034 (−0.092, +0.195) | −0.082 |
+| Titles only | 190 / 192 | 775 | +0.034 (−0.092, +0.195) | −0.059 |
+| Both | 192 / 192 | 1,160 | +0.062 (−0.095, +0.269) | −0.059 |
+
+All judged nDCG@500 intervals cross zero, and none of the candidate Exact gains are clear. Query-only and both respectively removed two and one known Irrelevant over 192 queries. Improving judgment coverage did not make the apparent single-weight benefit reliable. Compare these arms on the shared expanded catalog; changes across the original and expanded experiments also reflect different considered queries and denominators.
+
+[Expanded-catalog paired results](esci-multilingual-scalar-fresh-union.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --union --count 192 \
+  --out "$P/esci-multilingual-scalar-fresh-union.json"
+```

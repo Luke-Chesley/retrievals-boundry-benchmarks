@@ -94,3 +94,16 @@ class MultilingualCutoffTests(unittest.TestCase):
         self.assertEqual(ix,[0])
         self.assertEqual(t,[{1:3,0:0}])
         self.assertEqual(counts,[(3,2,1,1)])
+
+    def test_expand_catalog_keeps_original_rows_and_appends_all_new_ids(self):
+        from experiments.quantized_weight_edit.esci_multilingual_scalar_fresh import append_catalog
+        self.assertEqual(append_catalog(["x","z"],["X","Z"],["a","x","b"],["A","X","B"]),
+                         (["x","z","a","b"],["A","B"]))
+        with self.assertRaises(ValueError):
+            append_catalog(["x"],["X"],["x"],["changed"])
+
+    def test_precision_attribution_picks_grade_changes_not_membership_alone(self):
+        from experiments.quantized_weight_edit.esci_multilingual_fp32_replay import diagnostic_arms
+        baseline=[[3,1,0],[2,2,0],[0,0,0]]
+        edited=[[3,1,1],[3,2,1],[0,0,0]]
+        self.assertEqual(diagnostic_arms({"identity":baseline,"fit_es":edited}),{1:["fit_es"]})
