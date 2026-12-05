@@ -23,6 +23,26 @@ def run(o):
     model,tok=assets(o.cache)
     tk=Tokenizer.from_file(str(tok))
     tk.enable_truncation(max_length=TOKENS,strategy="longest_first")
+    trial=None
+    if o.edit:
+        from reranker_wands_execute_swap import Swap
+        trial=Swap(model,tok,tk,o)
+    fallback=None
+    if o.partial_fallback:
+        if not o.edit:
+            raise ValueError("Fallback requires --edit")
+        fallback=iter(json.loads(o.partial_fallback.read_text())["cases"])
+    previous=None
+    if o.transport:
+        from benchmark import encode
+        from model_crossover import setup
+        from reranker_wands_execute_swap import transport
+
+        o.model,o.dataset="bge","wands"
+        cfg=json.loads(Path("models.json").read_text())["bge"]
+        _,bge_docs,_,_=setup(o,cfg)
+        bge_query=encode(o.cache,o.model,cfg,q,True,64,o.threads,64,"wands-quality-swap-transport")
+        previous=iter(json.loads(o.transport.read_text())["cases"])
     cases=[]
     totals=Counter()
     for i,s in zip(held,v[held]@d.T):
@@ -44,7 +64,8 @@ def run(o):
         unique=bool(item_only-other)
         rec=next(saved["repair" if unique else "pair-keyed"])
         assert rec["original_rank"]==int(np.flatnonzero(h==at)[0])+1
-        if not any(r["after"]>10 and r["other_scores_changed"]==0 for r in rec["physical"]):
+        successful=[r for r in rec["physical"] if r["after"]>10 and r["other_scores_changed"]==0]
+        if not successful:
             continue
         totals["previous_physical_repairs"]+=1
         if unique:
@@ -58,20 +79,78 @@ def run(o):
         totals["untouched_replacement_is_irrelevant"]+=1
         result={"protocol":"exclusive" if unique else "pair_keyed","closest_known_exact":None,
                 "closest_known_partial":None}
+        options={}
         for grade,k in ((3,"exact"),(2,"partial")):
             for j,p in enumerate(rank[11:],12):
                 if y.get(int(order[p]))!=grade:
                     continue
                 delta=float(base[rank[10]]-base[p])
+                options[k]=int(p)
                 result["closest_known_"+k]={"baseline_rank":j,"required_margin":delta}
                 totals["with_known_"+k+"_in_top500"]+=1
                 if j<=100:
                     totals["with_known_"+k+"_in_top100"]+=1
                 break
+        skipped_fallback=False
+        if fallback is not None:
+            pre=next(fallback)
+            physical=pre["joint_replay"]["physical"]
+            if any(v["positive_rank"]<=10<v["negative_rank"] and v["other_scores_changed"]==0 for v in physical):
+                skipped_fallback=True
+                result["fallback_skip"]="Primary recipe already succeeds"
+            elif "partial" not in options:
+                skipped_fallback=True
+                result["fallback_skip"]="No judged Partial to promote"
+        if trial is not None and options and not skipped_fallback:
+            k="partial" if fallback is not None else ("exact" if "exact" in options else "partial")
+            target=options[k]
+            result["joint_replay"]=trial.evaluate(pairs,base,at,target,successful[0],
+                                                   [y.get(int(j),-1) for j in order],rank,tokens)
+            totals["new_promotion_attempts"]+=1
+            p=result["joint_replay"]["physical"]
+            good=next((x for x in p if x["positive_rank"]<=10<x["negative_rank"] and x["other_scores_changed"]==0),None)
+            if good:
+                totals["successful_quality_swaps"]+=1
+                totals["successful_"+k+"_swaps"]+=1
+            print(f"Known replacements tested: {totals['new_promotion_attempts']}",flush=True)
+        if previous is not None:
+            selected=next(previous)
+            proof=selected.get("joint_replay",{})
+            success=next((p for p in proof.get("physical",[]) if p["positive_rank"]<=10<p["negative_rank"] and p["other_scores_changed"]==0),None)
+            if success is not None:
+                totals["fixed_successful_e5_recipes"]+=1
+                positive=options["exact"] if "exact" in options else options["partial"]
+                ranked=stable_top(bge_query[i]@bge_docs.T,500)
+                positions={int(x):j for j,x in enumerate(ranked)}
+                if int(order[at]) not in positions or int(order[positive]) not in positions:
+                    result["transport"]={"skip":"One or both known targets are missing from BGE top 500"}
+                else:
+                    totals["both_items_on_bge_list"]+=1
+                    baseline_and_edit=transport(model,tok,o,[(q[i],titles[j]) for j in ranked],
+                                                [positions[int(order[at])],positions[int(order[positive])]],
+                                                [proof["demotion_byte"],success["promotion_byte"]],
+                                                [y.get(int(j),-1) for j in ranked])
+                    result["transport"]=baseline_and_edit
+                    a,b=baseline_and_edit["negative_positive_ranks_before"]
+                    aa,bb=baseline_and_edit["negative_positive_ranks_after"]
+                    if a<=10<b:
+                        totals["same_error_present_on_bge"]+=1
+                        if aa>10>=bb:
+                            totals["same_error_repaired_on_bge"]+=1
+                    if aa>10>=bb:
+                        totals["achieved_target_state_after_edit_on_bge"]+=1
         cases.append(result)
     assert all(next(it,None) is None for it in saved.values())
+    if previous is not None:
+        assert next(previous,None) is None
+    if fallback is not None:
+        assert next(fallback,None) is None
     out={"totals":dict(totals),"cases":cases,
          "scope":"Opportunity only, no new weights. Replay each previous eligibility rule. When its unedited matched #11 is judged Irrelevant, identify the nearest judged Exact and Partial outside the head and the score gain needed to outrank #11 after the original error is demoted. Unjudged candidates are not assigned labels."}
+    if o.edit:
+        out["scope"]="Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed."
+    if previous is not None:
+        out["scope"]="Evaluate locked E5/MiniLM successful two-byte recipes again under BGE exact top-500 candidate lists. Same WANDS query and target products. No refit, exact-pair score routing, same MiniLM checkpoint."
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -81,4 +160,7 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-swap-opportunity.json"))
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--edit",action="store_true")
+    p.add_argument("--transport",type=Path)
+    p.add_argument("--partial-fallback",type=Path)
     run(p.parse_args())

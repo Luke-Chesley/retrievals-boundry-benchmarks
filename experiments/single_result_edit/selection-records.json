@@ -6655,6 +6655,294 @@
           -1
         ]
       ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 0,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 15,
+        "other_scores_changed": 0,
+        "positive_rank": 10,
+        "promotion_byte": [
+          15208,
+          157,
+          -96
+        ],
+        "screened_margin": 0.09405845403671265
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3282,
+          134,
+          1
+        ],
+        [
+          15208,
+          157,
+          -96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 2,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 1,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 14,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          2396,
+          365,
+          1
+        ],
+        "screened_margin": 0.40970665216445923
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          29416,
+          368,
+          -1
+        ],
+        [
+          2396,
+          365,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 2,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 1,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 14,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          2396,
+          379,
+          1
+        ],
+        "screened_margin": 0.40858522057533264
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          29416,
+          368,
+          -1
+        ],
+        [
+          2396,
+          379,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 4,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 23,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          3520,
+          16,
+          1
+        ],
+        "screened_margin": 0.211409330368042
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          10513,
+          199,
+          -1
+        ],
+        [
+          3520,
+          16,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 4,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 23,
+        "other_scores_changed": 0,
+        "positive_rank": 10,
+        "promotion_byte": [
+          3520,
+          35,
+          1
+        ],
+        "screened_margin": 0.1202399730682373
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          10513,
+          199,
+          -1
+        ],
+        [
+          3520,
+          35,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 5,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 1,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 13,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          1998,
+          335,
+          1
+        ],
+        "screened_margin": 0.27974700927734375
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          13617,
+          55,
+          1
+        ],
+        [
+          1998,
+          335,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 5,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 1,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 13,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          1998,
+          6,
+          -1
+        ],
+        "screened_margin": 0.2554786205291748
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          13617,
+          55,
+          1
+        ],
+        [
+          1998,
+          6,
+          -1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 8,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 12,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          2039,
+          64,
+          -96
+        ],
+        "screened_margin": 0.0637669563293457
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2991,
+          272,
+          -1
+        ],
+        [
+          2039,
+          64,
+          -96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps.json",
+      "case": 8,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 12,
+        "other_scores_changed": 0,
+        "positive_rank": 9,
+        "promotion_byte": [
+          2039,
+          223,
+          -96
+        ],
+        "screened_margin": 0.06355810165405273
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2991,
+          272,
+          -1
+        ],
+        [
+          2039,
+          223,
+          -96
+        ]
+      ]
     }
   ],
   "retrieval": [

@@ -375,6 +375,18 @@ def export():
                        "target_rule":"same prespecified WANDS near-cutoff demotions as the uniform cohort",
                        "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                        "weights_in_stored_byte_steps":a["byte_changes"],"deployment_comparison":a["results"]})
+    for name in ("wands-reranker-quality-swaps.json","wands-reranker-quality-swaps-partial-fallback.json"):
+        if not (ROOT/name).exists():
+            continue
+        a=load(name)
+        for i,case in enumerate(a["cases"]):
+            x=case.get("joint_replay")
+            if x is None:
+                continue
+            for t in x["physical"]:
+                rerank.append({"artifact":name,"case":i,"method":"screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+                               "target_rule":a["scope"],"tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                               "weights_in_stored_byte_steps":[x["demotion_byte"],t["promotion_byte"]],"physical":t})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

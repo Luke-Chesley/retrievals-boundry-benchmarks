@@ -548,3 +548,11 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_stack.py --cac
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache
 ```
+
+**Make a better item take the slot, not merely remove a worse one.** In the nine bad-replacement cases, I preselected the nearest judged Exact when available, otherwise the nearest Partial. I kept the already-verified demotion byte and screened a second byte on up to two title token rows read by the positive pair but not the negative pair. For each row I checked every legal signed coordinate at step sizes 1, 8, 32 and 96, stopping at the first size with a candidate crossing the frozen matched #11 margin. I replayed the two strongest proposals physically as a two-byte checkpoint, applying its score deltas only to the two nominated pairs.
+
+This gave **five of nine** verified quality swaps: **two Exact and three Partial** replaced the judged Irrelevant. The other four preselected Exact cases did not cross the cutoff under the tested budget. No other scores moved under the pair-keyed policy. The outcome shows why the selection objective includes both the final winner's known grade and the actual slot cutoff. [Quality-aware physical swaps](wands-reranker-quality-swaps.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --edit --out experiments/single_result_edit/wands-reranker-quality-swaps.json
+```
