@@ -556,3 +556,12 @@ This gave **five of nine** verified quality swaps: **two Exact and three Partial
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --edit --out experiments/single_result_edit/wands-reranker-quality-swaps.json
 ```
+
+**Fallback and candidate-pool transfer.** For the four primary Exact cases that failed, fixing the demotion byte and searching against the nearest judged Partial rescued **two of four** more lists. With this explicit two-tier policy the total is **seven of nine** known better replacements, two Exact and five Partial, in the fixed WANDS cohort. The fallback uses the already-known primary failures, so it is not independent evidence.
+
+I then froze the first five successful recipes, swapped the first-stage retriever from E5 to BGE, and kept the MiniLM reranker, texts and pair scopes the same. **Four of five** BGE candidate lists contained both selected items; all four had the same error and all four were repaired, with no other score changes. The fifth lacked at least one item and could not be tested as-is. This is transfer to a new candidate list, not to a new query, new labels or a different reranker. [Partial fallback](wands-reranker-quality-swaps-partial-fallback.json) · [BGE transfer](wands-reranker-quality-swap-bge-transfer.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --edit --partial-fallback experiments/single_result_edit/wands-reranker-quality-swaps.json --out experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --out experiments/single_result_edit/wands-reranker-quality-swap-bge-transfer.json
+```

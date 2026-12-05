@@ -120,10 +120,28 @@ def run(o):
             if success is not None:
                 totals["fixed_successful_e5_recipes"]+=1
                 positive=options["exact"] if "exact" in options else options["partial"]
-                ranked=stable_top(bge_query[i]@bge_docs.T,500)
+                retriever_score=bge_query[i]@bge_docs.T
+                ranked=stable_top(retriever_score,500)
                 positions={int(x):j for j,x in enumerate(ranked)}
                 if int(order[at]) not in positions or int(order[positive]) not in positions:
                     result["transport"]={"skip":"One or both known targets are missing from BGE top 500"}
+                    if o.allow_known_admission:
+                        full_order=stable_top(retriever_score,len(retriever_score))
+                        result["transport"]["negative_positive_bge_retrieval_ranks"]=[
+                            int(np.flatnonzero(full_order==int(order[x]))[0])+1 for x in (at,positive)]
+                        if int(order[at]) in positions and int(order[positive]) not in positions:
+                            # This is an injection control, not an edited BGE model.
+                            if positions[int(order[at])]==499:
+                                ranked=np.concatenate((ranked[:498],ranked[499:],[order[positive]]))
+                            else:
+                                ranked=np.concatenate((ranked[:499],[order[positive]]))
+                            pmap={int(x):j for j,x in enumerate(ranked)}
+                            result["transport"]["known_admission_control"]=transport(
+                                model,tok,o,[(q[i],titles[j]) for j in ranked],
+                                [pmap[int(order[at])],pmap[int(order[positive])]],
+                                [proof["demotion_byte"],success["promotion_byte"]],
+                                [y.get(int(j),-1) for j in ranked])
+                            totals["known_admission_controls"]+=1
                 else:
                     totals["both_items_on_bge_list"]+=1
                     baseline_and_edit=transport(model,tok,o,[(q[i],titles[j]) for j in ranked],
@@ -162,5 +180,6 @@ if __name__=="__main__":
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--edit",action="store_true")
     p.add_argument("--transport",type=Path)
+    p.add_argument("--allow-known-admission",action="store_true")
     p.add_argument("--partial-fallback",type=Path)
     run(p.parse_args())

@@ -186,3 +186,15 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(each["untargeted_membership_changes"], 0)
         self.assertGreater(global_model["untargeted_membership_changes"], 0)
         self.assertLess(global_model["known_targets_demoted"], each["known_targets_demoted"])
+
+    def test_verified_swaps_and_candidate_list_transfer(self):
+        import json
+
+        p0 = p.parent
+        read = lambda name: json.loads((p0 / name).read_text())["totals"]
+        first = read("wands-reranker-quality-swaps.json")
+        extra = read("wands-reranker-quality-swaps-partial-fallback.json")
+        bge = read("wands-reranker-quality-swap-bge-transfer.json")
+        self.assertEqual(first["successful_quality_swaps"] + extra["successful_quality_swaps"], 7)
+        self.assertEqual(bge["fixed_successful_e5_recipes"], first["successful_quality_swaps"])
+        self.assertEqual(bge["both_items_on_bge_list"], bge["same_error_repaired_on_bge"])

@@ -6943,6 +6943,102 @@
           -96
         ]
       ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-partial-fallback.json",
+      "case": 1,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 14,
+        "other_scores_changed": 0,
+        "positive_rank": 6,
+        "promotion_byte": [
+          1010,
+          333,
+          -1
+        ],
+        "screened_margin": 0.26070956140756607
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7037,
+          269,
+          -1
+        ],
+        [
+          1010,
+          333,
+          -1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-partial-fallback.json",
+      "case": 1,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 14,
+        "other_scores_changed": 0,
+        "positive_rank": 6,
+        "promotion_byte": [
+          1013,
+          189,
+          1
+        ],
+        "screened_margin": 0.23737610131502151
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          7037,
+          269,
+          -1
+        ],
+        [
+          1013,
+          189,
+          1
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-partial-fallback.json",
+      "case": 6,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 13,
+        "other_scores_changed": 0,
+        "positive_rank": 8,
+        "promotion_byte": [
+          5746,
+          99,
+          96
+        ],
+        "screened_margin": 0.23888269066810608
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          4724,
+          136,
+          1
+        ],
+        [
+          5746,
+          99,
+          96
+        ]
+      ]
     }
   ],
   "retrieval": [
