@@ -169,6 +169,21 @@ def export():
                    "target_rule": "preselected inversion", "captured_weights_changed": batch["weights_changed"],
                    "audited_unseen_contexts": len(batch["test_margin"]),
                    "tensor": batch.get("tensor"), "weights_in_stored_byte_steps": batch.get("channels_and_integer_steps", [])})
+    for artifact in ("esci-reranker-token-edit.json", "esci-reranker-token-beam.json"):
+        a = load(artifact)
+        method = ("signed two-pair margin screen then physical full-list replay"
+                  if a["physical"] else
+                  "width-three beam over top ten two-pair coordinates, then physical full-list replay")
+        for t in a["physical"] + a.get("bounded_same_row_combinations", []):
+            weights = t.get("weights")
+            if weights is None:
+                weights = [[*t["parameter"], t["stored_integer_step"]]]
+            rerank.append({"artifact": artifact, "method": method,
+                           "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+                           "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps": weights,
+                           "before": a["original_reranker_rank"], "after": t["actual_rank"],
+                           "other_pair_scores_changed": t["other_pair_scores_changed"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

@@ -74,6 +74,21 @@ def run(o):
                   "fixed_union_scores": {"before": summary(r0, item, rel[i]), "after": summary(r1, item, rel[i])},
                   "independent_batches": {"before": summary(q0, item, rel[i]), "after": summary(q1, item, rel[i]),
                                           "common_scores_changed": sum(float(indep0[left[j]]) != float(indep1[right[j]]) for j in common)}}
+        if o.head_override:
+            # Exact known-pair score override after candidate admission. This
+            # is not a model-parameter edit and does not discover useful pairs.
+            score = y[np.searchsorted(union, new)].copy()
+            at = int(np.flatnonzero(new == item)[0])
+            kth = int(stable_top(score, 10)[-1])
+            before_head = score.copy()
+            if rank(score, at) > 10:
+                score[at] = np.nextafter(score[kth], np.float32(np.inf))
+            head = new[stable_top(score, len(new))]
+            outside = np.arange(len(new)) != at
+            result["exact_head_pair_override"] = {"other_scores_changed": int(np.count_nonzero(score[outside] != before_head[outside])),
+                                                  "target_logit_delta": float(score[at] - before_head[at]),
+                                                  "top10_membership_changes": len(set(head[:10]) - set(r1[:10])),
+                                                  "after": summary(head, item, rel[i])}
         print(json.dumps(result), flush=True)
         scope["cases"].append(result)
     o.out.write_text(json.dumps(scope, sort_keys=True, separators=(",", ":")) + "\n")
@@ -84,4 +99,5 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=Path("cache"))
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/esci-token-rerank.json"))
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--head-override", action="store_true")
     run(p.parse_args())

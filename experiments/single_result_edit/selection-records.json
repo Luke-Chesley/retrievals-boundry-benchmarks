@@ -796,6 +796,173 @@
           195
         ]
       ]
+    },
+    {
+      "after": 60,
+      "artifact": "esci-reranker-token-edit.json",
+      "before": 61,
+      "method": "signed two-pair margin screen then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          293,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 62,
+      "artifact": "esci-reranker-token-edit.json",
+      "before": 61,
+      "method": "signed two-pair margin screen then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          293,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 60,
+      "artifact": "esci-reranker-token-edit.json",
+      "before": 61,
+      "method": "signed two-pair margin screen then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          161,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 56,
+      "artifact": "esci-reranker-token-edit.json",
+      "before": 61,
+      "method": "signed two-pair margin screen then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          266,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 57,
+      "artifact": "esci-reranker-token-beam.json",
+      "before": 61,
+      "method": "width-three beam over top ten two-pair coordinates, then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          42,
+          -64
+        ],
+        [
+          26605,
+          161,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 55,
+      "artifact": "esci-reranker-token-beam.json",
+      "before": 61,
+      "method": "width-three beam over top ten two-pair coordinates, then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          42,
+          -64
+        ],
+        [
+          26605,
+          161,
+          96
+        ],
+        [
+          26605,
+          266,
+          64
+        ],
+        [
+          26605,
+          293,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 57,
+      "artifact": "esci-reranker-token-beam.json",
+      "before": 61,
+      "method": "width-three beam over top ten two-pair coordinates, then physical full-list replay",
+      "other_pair_scores_changed": 499,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          26605,
+          42,
+          -64
+        ],
+        [
+          26605,
+          70,
+          24
+        ],
+        [
+          26605,
+          161,
+          96
+        ],
+        [
+          26605,
+          176,
+          24
+        ],
+        [
+          26605,
+          224,
+          8
+        ],
+        [
+          26605,
+          266,
+          64
+        ],
+        [
+          26605,
+          293,
+          8
+        ],
+        [
+          26605,
+          360,
+          -8
+        ]
+      ]
     }
   ],
   "retrieval": [
