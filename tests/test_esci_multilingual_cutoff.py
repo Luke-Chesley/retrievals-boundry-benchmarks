@@ -107,3 +107,14 @@ class MultilingualCutoffTests(unittest.TestCase):
         baseline=[[3,1,0],[2,2,0],[0,0,0]]
         edited=[[3,1,1],[3,2,1],[0,0,0]]
         self.assertEqual(diagnostic_arms({"identity":baseline,"fit_es":edited}),{1:["fit_es"]})
+
+    def test_caps_only_replace_planned_exits_and_use_best_arrivals(self):
+        from experiments.quantized_weight_edit.esci_multilingual_scalar_fresh import capped_ranks, membership_flows
+        base=np.array([[1,2,3,4]])
+        after=np.array([[9,1,8,3]])
+        capped=capped_ranks(base,after,1)
+        np.testing.assert_array_equal(capped,[[1,2,3,9]])
+        flows=membership_flows(base,capped,[{9:3,4:0}])
+        self.assertEqual(flows["arrivals"]["exact"],1)
+        self.assertEqual(flows["departures"]["irrelevant"],1)
+        self.assertEqual(sum(flows["arrivals"].values()),1)

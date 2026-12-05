@@ -567,3 +567,19 @@ PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --union --count 192 \
   --out "$P/esci-multilingual-scalar-fresh-union.json"
 ```
+
+### Grade flow and fixed caps on the fresh catalog
+
+For every tower arm on the **same locked expanded catalog**, count entering and departing known grades and keep unjudged products separate. The both-tower arm admitted **1,154 unjudged, 2 Exact, 2 Substitute, 1 Complement and 1 Irrelevant** out of 1,160 arrivals; it removed **1,153 unjudged, 2 Exact, 3 Substitute and 2 Irrelevant**. Median new retrieval position of arrivals was **489**; median original position of departures was **495**. Equal counts of Exact entering and leaving can still change macro recall because each query has a different number of relevant judgments. Full coverage of *available published judgments* does not mean most changed products have labels.
+
+As a descriptive guardrail comparison, test fixed caps of one, two and four replacements per query. Use the highest-ranked edited arrivals and remove the last-ranked original items among planned drops; preserve 500 slots and do not evaluate the synthetic ordering. Do not select a cap on these test outcomes. For both towers, one swap cuts 1,160 replacements to **192**, still changes every list, and gives **+0.034 Exact recall points** (paired interval **−0.092 to +0.195**). In the query-only and title-only arms, the same one-slot cap removed one known Exact and admitted none; each has **−0.031 points** in macro Exact. Low churn alone is not a relevance guard. Selecting pairs with stronger evidence on both the new entrant and the old item is the next test, not an established improvement.
+
+[All grade flows, rank percentiles and paired cap metrics](esci-multilingual-scalar-fresh-union-audit.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --union --count 192 \
+  --out "$P/esci-multilingual-scalar-fresh-union.json" \
+  --audit-out "$P/esci-multilingual-scalar-fresh-union-audit.json"
+```
