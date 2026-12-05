@@ -63,7 +63,8 @@ def verify_head(o, ranked, primary, q, products, truth, test, count, cutoff):
         original=list(map(int,primary[i,:500]))
         replacement=original[:-len(selected)]+selected
         ids=sorted(set(original)|set(replacement))
-        logits,_=rerank([(q[i],products[j]) for j in ids],scorer,token_path,o.threads,want_hidden=False)
+        logits,_=rerank([(q[i],products[j]) for j in ids],scorer,token_path,o.threads,want_hidden=False,
+                        isolate_indices=range(len(ids)) if o.rerank_singleton else ())
         shared=dict(zip(ids,map(float,logits)))
         old,new=(set(sorted(candidate_set,key=lambda j:-shared[j])[:10]) for candidate_set in (original,replacement))
         added=new-old
@@ -76,6 +77,7 @@ def verify_head(o, ranked, primary, q, products, truth, test, count, cutoff):
         if result["candidate_lists_changed"]%8==0:
             print(f"Replayed {result['candidate_lists_changed']} changed test lists",flush=True)
     return {"query_count":len(test),"scope":"All held-out queries. Score each changed baseline/treatment union once with the same frozen cross-encoder.",
+            "batch_policy":"one pair per inference" if o.rerank_singleton else "shared length-sorted batches",
             "observed_head_changes":dict(result)}
 
 
@@ -85,7 +87,16 @@ def run(o):
     for model in (o.primary,o.alternate):
         cfg=models[model]
         args=argparse.Namespace(cache=o.cache,model=model,threads=o.threads)
-        q,products,_,truth,groups=esci_inputs(args,cfg)
+        if o.dataset=="wands":
+            if model=="minilm":
+                raise ValueError("WANDS tail cache currently contains E5 and BGE")
+            from wands_transfer import data, held_out, normalized_query
+            q,products,_,truth,_,_=data(o.cache)
+            split=sorted((i for i,s in enumerate(q) if not held_out(s)),
+                         key=lambda i:hashlib.sha256(("tail-complement:"+normalized_query(q[i])).encode()).digest())
+            groups={"fit":split[32:],"val":split[:32],"test":[i for i,s in enumerate(q) if held_out(s)]}
+        else:
+            q,products,_,truth,groups=esci_inputs(args,cfg)
         key=hashlib.sha256(json.dumps([cfg,q,products],ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:16]
         path=o.cache/f"complementary-{key}.npy"
         if not path.exists():
@@ -104,9 +115,30 @@ def run(o):
     observations=[]
     weights=[]
     fit_groups=0
+    possible_preferences=0
     for i in groups["fit"]:
-        h=[(truth[i][j],scaler.transform([xy])[0]) for j,xy in fit_rows[i] if j in truth[i]]
-        pairs=[a-b for z,a in h for k,b in h if z>k]
+        seen=[(j,xy) for j,xy in fit_rows[i] if j in truth[i]]
+        standardized=scaler.transform([xy for j,xy in seen]) if seen else []
+        h=[(truth[i][j],y) for (j,_),y in zip(seen,standardized)]
+        if o.pairs_per_query:
+            groups_by_grade={}
+            for grade,vector in h:
+                groups_by_grade.setdefault(grade,[]).append(vector)
+            blocks=[(x,y) for a,x in groups_by_grade.items() for b,y in groups_by_grade.items() if a>b]
+            size=sum(len(a)*len(b) for a,b in blocks)
+            budget=min(size,o.pairs_per_query)
+            indices=np.sort(np.random.default_rng(546+int(i)).choice(size,budget,replace=False)) if budget else np.array([])
+            pairs=[]
+            offset=0
+            for x,y in blocks:
+                bound=offset+len(x)*len(y)
+                selected=indices[(indices>=offset)&(indices<bound)]-offset
+                pairs.extend(x[k//len(y)]-y[k%len(y)] for k in selected)
+                offset=bound
+            possible_preferences+=size
+        else:
+            pairs=[a-b for z,a in h for k,b in h if z>k]
+            possible_preferences+=len(pairs)
         if pairs:
             fit_groups+=1
             observations.extend(pairs)
@@ -139,6 +171,11 @@ def run(o):
             "fit_preference_pairs":len(X),"features":["alternate rank","primary rank","query token coverage","title token coverage","all query tokens present","query distinct tokens","title distinct tokens"],
             "standardized_feature_weights":model.coef_[0].tolist(),"scaler_mean":scaler.mean_.tolist(),
             "scaler_scale":scaler.scale_.tolist(),"variants":variants}
+    if o.dataset!="esci":
+        result["dataset"]=o.dataset
+    if o.pairs_per_query:
+        result.update({"fit_preference_pair_universe":possible_preferences,
+                       "uniform_pair_cap_per_fit_query":o.pairs_per_query,"pair_sampling_seed":"546 + fit query index"})
     if o.rerank:
         gate=variants["0.0"]
         result["frozen_reranker"]=verify_head(o,ranked,order[o.primary],q,products,truth,groups["test"],
@@ -158,8 +195,13 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/esci-pairwise-tail-gate.json"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--rerank",action="store_true",help="Audit the selected gate using the frozen cross-encoder on every held-out list.")
+    p.add_argument("--rerank-singleton",action="store_true",help="Re-score in singleton batches for independence from the other candidates.")
+    p.add_argument("--pairs-per-query",type=int,default=0,help="Deterministically sample up to this many graded pairs within each fit query.")
     p.add_argument("--fit-pool",choices=("eligible","reserve-only","all-ranked"),default="eligible")
+    p.add_argument("--dataset",choices=("esci","wands"),default="esci")
     o=p.parse_args()
     if o.primary==o.alternate:
         p.error("The retrievers must differ")
+    if o.rerank_singleton and not o.rerank:
+        p.error("--rerank-singleton requires --rerank")
     run(o)

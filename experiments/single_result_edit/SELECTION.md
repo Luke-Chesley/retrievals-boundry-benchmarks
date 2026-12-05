@@ -982,3 +982,41 @@ done
 PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --dataset wands \
   --out "$X/wands-complementary-tails-risk.json"
 ```
+
+**Check WANDS at the served head and fit its own pairwise gate.** Among 96 deterministically sampled E5 queries, the two-slot frozen-encoder policy changed 68 candidate lists. The matched frozen reranker changed **one** top-ten set; neither its entrant nor its exit changed the known Exact or Irrelevant counts. The pairwise gate instead wound up choosing **no swaps** on WANDS, whether trained on the deployment pool (1,027 preferences from 12 queries), deeper reserve only (1,235,542 preferences), all ranked pairs (4,393,935), or a control with up to 1,024 randomly selected preference pairs per fit query (76,063 total). More pair labels did not produce a useful validation gate here. [WANDS reranker probe](wands-complementary-tails-reranked-e5.json) · [All-ranked fit](wands-pairwise-tail-gate-e5-all-ranked.json) · [Capped fit](wands-pairwise-tail-gate-e5-all-capped.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --dataset wands \
+  --rerank-model e5 --rerank-queries 96 --out "$X/wands-complementary-tails-reranked-e5.json"
+for pool in eligible reserve-only all-ranked; do
+  PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --dataset wands --primary e5 --alternate bge \
+    --fit-pool "$pool" --out "$X/wands-pairwise-tail-gate-e5-$pool.json"
+done
+PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --dataset wands --primary e5 --alternate bge \
+  --fit-pool all-ranked --pairs-per-query 1024 --out "$X/wands-pairwise-tail-gate-e5-all-capped.json"
+```
+
+**The reserve-trained MiniLM gate delivered a small held-out head gain.** I replayed all **256** test queries with the fit and validation choices frozen (margin threshold 1.0, at most two swaps). It changed 75 candidate lists and 11 served top-ten sets. Paired reranking found four known Exact entries and one known Exact exit, for **net +3**, with no newly entered or removed known Irrelevant. This is a result on one 256-query split, not proof of an overall lift. [Complete held-out reranker replay](esci-pairwise-tail-gate-minilm-reranked.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate bge \
+  --fit-pool reserve-only --rerank --out "$X/esci-pairwise-tail-gate-minilm-reranked.json"
+```
+
+**Check every WANDS list that actually gained a judged Exact candidate.** The locked E5+BGE selector admitted at least one known Exact on 18 held-out queries. This diagnostic is conditional on those admissions, not an estimate across all queries. Only one of the 18 changed the served head, and it exchanged one Exact for another, for **zero net Exact**. [Known-admission final-head diagnostic](wands-complementary-tails-exact-diagnostic.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_complementary_tails.py" --cache cache --dataset wands --rerank-model e5 \
+  --rerank-judged-exact-only --out "$X/wands-complementary-tails-exact-diagnostic.json"
+```
+
+**Spend up to eight extra reranker scores as a lookahead.** On the same 64 held-out E5 queries, I let the frozen cross-encoder score up to eight additional reserve items nominated by BGE plus E5 ranks. An item could displace a tail candidate only if its logit beat the old cross-encoder head cutoff. Across 453 extra query–item scores, the resulting fixed-500 output changed **one** head. It added **one known Irrelevant** result and no known Exact. The cross-encoder's confidence was not evidence of semantic relevance on that replacement. The simple two-slot heuristic still changed no heads on the same score maps. [Reranker lookahead control](esci-tail-lookahead.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_tail_lookahead.py" --cache cache --queries 64 --reserve 8 \
+  --out "$X/esci-tail-lookahead.json"
+```

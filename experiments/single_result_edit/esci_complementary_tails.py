@@ -58,7 +58,10 @@ def rerank_probe(o, model, base, alt, truth, params, queries, titles, test):
     from verifier_cache import assets, run as rerank
     retriever, tokenizer = assets(o.cache)
     rng=np.random.default_rng(546)
-    sampled=sorted(rng.choice(test,min(o.rerank_queries,len(test)),replace=False))
+    if o.rerank_judged_exact_only:
+        sampled=[q for q in test if any(truth[q].get(j)==3 for j in policies(q,base,alt,*params)[1])]
+    else:
+        sampled=sorted(rng.choice(test,min(o.rerank_queries,len(test)),replace=False))
     total=Counter({key:0 for key in ("queries","candidate_lists_changed","head_lists_changed",
                                      "known_exact_gained","known_exact_lost",
                                      "known_irrelevant_gained","known_irrelevant_lost")})
@@ -82,7 +85,8 @@ def rerank_probe(o, model, base, alt, truth, params, queries, titles, test):
         if total["candidate_lists_changed"]%8==0:
             print(f"{model}: reranked {total['candidate_lists_changed']} changed lists",flush=True)
     return {"paired_query_sample":len(sampled),"mode":"singleton" if o.singleton else "shared length-sorted batches",
-            "sample_seed":546,"observed_label_changes":dict(total)}
+            **({"sample_definition":"All held-out queries with at least one judged Exact admitted by the already frozen policy; diagnostic selection only."}
+               if o.rerank_judged_exact_only else {"sample_seed":546}),"observed_label_changes":dict(total)}
 
 
 def run(o):
@@ -181,5 +185,7 @@ if __name__=="__main__":
     p.add_argument("--dataset",choices=("esci","wands"),default="esci")
     p.add_argument("--rerank-model",nargs="+",choices=("e5","bge","minilm"))
     p.add_argument("--rerank-queries",type=int,default=64)
+    p.add_argument("--rerank-judged-exact-only",action="store_true",
+                   help="Diagnostic only: check every held-out list where the locked policy admits a judged Exact.")
     p.add_argument("--singleton",action="store_true")
     run(p.parse_args())
