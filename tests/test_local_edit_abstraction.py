@@ -472,3 +472,33 @@ assert bound(old,e,0,k=5,protect=2)==[1,2,3,4,5]
 assert bound(old,e,1,k=5,protect=2)==[1,2,3,4,6]
 assert bound(old,e,2,k=5,protect=2)==[1,2,3,6,7]
 """)
+
+    def test_head_cap_selector_abstains_on_ties_and_rejects_known_harm(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_head_select_tail import select
+heads={"identity":{"known_exact":10,"known_irrelevant":1},
+       "cap_1":{"known_exact":10,"known_irrelevant":1},
+       "cap_2":{"known_exact":11,"known_irrelevant":2}}
+cost={"identity":0,"cap_1":15,"cap_2":22}
+assert select(heads,cost)=="identity"
+heads["cap_2"]["known_irrelevant"]=1
+assert select(heads,cost)=="cap_2"
+""")
+
+    def test_multibit_validation_rejects_any_precision_harm(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_multibit_cutoff_lp import acceptable, robust_key
+def trial(entries):
+    return {"by_precision":{str(k):{"delta":v,"candidate_replacements":5 if any(v) else 0}
+             for k,v in zip([6,8,10],entries)}}
+base=trial([[0,0,0,0]]*3)
+one=trial([[0,0,0,0],[.01,0,0,0],[0,0,0,0]])
+weak=trial([[-.005,0,0,0],[.01,0,0,0],[0,0,0,0]])
+bad=trial([[.01,0,0,0],[.01,0,0,.1],[0,0,0,0]])
+assert acceptable(one) and robust_key(one)>robust_key(base)
+assert robust_key(weak)<robust_key(base) and not acceptable(bad)
+""")

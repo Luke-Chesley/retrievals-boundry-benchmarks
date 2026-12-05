@@ -239,3 +239,20 @@ PYTHONPATH=. python "$P/wands_cutoff_tail_policy.py" --cache cache --model bge  
 ```
 
 Full BGE head replay uses one common cross-encoder score map for identity, unbounded and capped lists, and is in progress. Add `--head-progress cache/wands-bge-tail-shared-head-progress.json` to the same tail-policy command with a distinct output path to reproduce or resume.
+
+**Head-based validation and rounding sensitivity.** On the same 32 validation queries, comparing every cap with a single common score map gave **125 known Exact / 12 known Irrelevant** under every arm and no top-ten membership changes. A head-based selector therefore abstained rather than spend swaps; it did not use the 352 test outcomes. [Validation heads and selection](wands-bge-head-validation-cap.json).
+
+Keeping the same 54 weights and two-swap cap without retuning at **6 / 8 / 10 bits / float** produced unbounded Exact point estimates of **−0.013 / +0.041 / +0.015 / +0.009 points**, and capped estimates of **−0.002 / +0.041 / +0.018 / +0.008**. The paired intervals all crossed zero. The cap reduced churn in each representation, largest at 6 bits (**1,571 → 650** swaps). Each precision uses its own identity and applies the same rounding precision to query and title rows. [Locked precision audit](wands-bge-cutoff-precision-audit.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_head_select_tail.py" --cache cache --model bge   --fit-report "$P/wands-bge-cutoff-lp.json" --out "$P/wands-bge-head-validation-cap.json"
+PYTHONPATH=. python "$P/wands_cutoff_precision_audit.py" --cache cache --model bge   --fit-report "$P/wands-bge-cutoff-lp.json" --cap-report "$P/wands-bge-cutoff-tail-policy.json"   --out "$P/wands-bge-cutoff-precision-audit.json"
+```
+
+**Can training across precisions remove that sensitivity?** Compare 8-bit-only vs joint 6/8/10-bit fit over the same 72 Exact targets and 8-bit support ordering. Each precision compares against its own score cutoff and has its own known incumbent margins. Use the same support/L1 grid and select both arms on worst-precision validation Exact, then the sum of Exact deltas, then fewer swaps, accepting no net extra known Irrelevant at any precision. Both chose identity. The only joint proposal with better validation Exact was the 64-coordinate, L1 0.08 candidate: **+0.043 points at 8 bits** but one extra known Irrelevant at 10 bits. The single-precision fit gain admitted seven extra at 10 bits. Neither proposal was promoted. This does not prove that no robust weights exist. [All matched precision trials](wands-bge-multibit-cutoff-lp.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_multibit_cutoff_lp.py" --cache cache --model bge   --out "$P/wands-bge-multibit-cutoff-lp.json"
+```
