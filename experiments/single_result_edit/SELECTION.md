@@ -737,3 +737,34 @@ PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset 
   --source esci-downstream-selected-edit-query.json --source esci-downstream-selected-ann-aware-24.json \
   --source esci-downstream-selected-ann-aware-28.json --out "$X/esci-downstream-selected-ann-audit-depth.json"
 ```
+
+**Lock one physical weight and add another without widening token exposure.** Starting from the previously verified [2373, 99] +0.526255 edit, I tested 6,128 second-coordinate doses on the other 383 scalars in the same row. None made the target's cluster reachable within 24 probes on all three fitted builds. This rules out those anchored combinations, not all two-coordinate repairs. [Anchored two-weight search](esci-downstream-selected-ann-anchored-pair-24.json).
+
+**Audit the original locked edits on three additional seeds.** The original 24-probe edit made the head on one of three fresh builds at 24, two at 28, and all three at 32. The original 28-probe edit made the head on none at 24, one at 28, and two at 32. All are results on the same query; the transfer variable is the index rebuild, not the semantic query. [Fresh confirmation of the original locked edits](esci-downstream-selected-ann-confirmation.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci \
+  --admission-source "$X/esci-reranker-wide-admission.json" --structural-probe \
+  --ivf-grid-steps 8 --cap .75 --ivf-probes 24 --ivf-seeds 971 973 977 \
+  --ivf-anchor "$X/esci-downstream-selected-ann-aware-24.json" \
+  --out "$X/esci-downstream-selected-ann-anchored-pair-24.json"
+for seed in 991 997 1009; do
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --seed "$seed" \
+    --probes 24 28 32 --recipes "$X/esci-downstream-selected-ann-aware-24.json" \
+    "$X/esci-downstream-selected-ann-aware-28.json" --out "/tmp/locked-confirm-$seed.json"
+done
+```
+
+**Locked, independently rebuilt indexes.** The three-build-selected dose was then locked and replayed on four builds whose seeds were not used to fit it (983, 991, 997, 1009). It put the target in MiniLM's top ten in **2/4** builds at 24 probes, **3/4** at 28, and **4/4** at 32. At 28 the missed build was 997. The new dose still replaced **4,949** off-target candidates across 33 of 7,676 independent queries on the fixed exact index. Fitting more index builds did not make the intervention local. [Locked grid replay](esci-downstream-selected-ann-grid-confirmation.json) · [Independent query audit](esci-downstream-selected-ann-grid-audit.json).
+
+```sh
+X=experiments/single_result_edit
+for seed in 983 991 997 1009; do
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --seed "$seed" \
+    --probes 24 28 32 --recipes "$X/esci-downstream-selected-ann-grid-28.json" \
+    --out "/tmp/multi-build-grid-confirm-$seed.json"
+done
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --membership-histogram \
+  --source esci-downstream-selected-ann-grid-28.json --out "$X/esci-downstream-selected-ann-grid-audit.json"
+```
