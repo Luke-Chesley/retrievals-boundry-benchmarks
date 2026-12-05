@@ -467,3 +467,12 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/esci_multilingual_reranker_batch_audit.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-reranker-batch-audit.json"
 ```
+
+
+**Change the batch neighbor, not the focal pair.** To distinguish companion effects from padding and position changes, hold the focal query–product token IDs, segment IDs, attention mask, first-row position, and **96-token padded width** exactly fixed. Test the focal pair alone, duplicate it, then pair it with 16 titles drawn at fixed rank intervals from the unedited top 500. Duplication left its score unchanged; swapping the companion produced a **0.907-logit range** in native dynamic int8 while FP32 returned **the exact same focal score** in all 18 conditions. The int8 graph contains 98 `DynamicQuantizeLinear` nodes, and the three traced activation scales change. Exposing the scale outputs did not change any measured logit. [ONNX defines this operator](https://onnx.ai/onnx/operators/onnx__DynamicQuantizeLinear.html) using the input tensor’s min and max to compute a scalar scale. This supports a batch-wide activation range mechanism, not an attribution of the full logit difference to any one layer. [Fixed-padding observations](esci-mmarco-neighbor-control.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_mmarco_neighbor_control.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-mmarco-neighbor-control.json"
+```
