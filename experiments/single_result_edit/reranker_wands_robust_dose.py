@@ -52,9 +52,10 @@ def run(o):
     dispatch = sorted(set(o.joint_steps or [1]))
     signed=[(c, sign*step) for step in dispatch for c in range(width) for sign in (-1,1)
             if 0<=int(table[row,c])+sign*step<=255]
-    proposals=signed if o.joint_coordinates else [(col,d) for d in legal if d!=0]
+    proposals=[] if o.joint_from is not None else signed if o.joint_coordinates else [(col,d) for d in legal if d!=0]
     summary={}
     aggregate={}
+    matching_buffers={}
     for name,s in {**train,**test}.items():
         pairs=[(s,titles[k]) for k in ids]
         readers=tuple(k for k,item in enumerate(rt.encode_batch(pairs)) if row in item.ids)
@@ -82,24 +83,82 @@ def run(o):
                 score=float(session.run(["logits"],feed)[0].reshape(-1)[0])
                 trial[c,d]=threshold-score
                 delta[0,locations,c]=0.
+        if name in train:
+            matching_buffers[name]=(delta,locations,feed,threshold)
         aggregate[name]=(pairs,baseline,threshold,trial)
         summary[name]={"original_rank":target_rank,"original_margin":float(threshold-baseline[at]),
-                       "fitting":name in train, "passing_doses":sum(v>0 for v in trial.values()) if name in train else None}
+                       "fitting":name in train, "passing_doses":sum(v>0 for v in trial.values()) if name in train and o.joint_from is None else None}
 
     if not all(k in aggregate for k in train):
         raise ValueError("All predefined fit strings must use the row uniquely on the frozen list")
     feasible=[p for p in proposals if all(aggregate[k][3][p]>0 for k in train)]
     chosen=min(feasible,key=lambda p:(abs(p[1]),-min(aggregate[k][3][p] for k in train),p)) if feasible else None
+    all_context_scan=None
+    if o.joint_from is not None:
+        if o.joint_to is None or o.joint_to < o.joint_from:
+            raise ValueError("Provide a valid inclusive upper search limit")
+        first=["question_mark","show_me","original"]
+        stages=[]
+        def margin_for(name, c, d):
+            delta,locations,feed,threshold=matching_buffers[name]
+            delta[0,locations,c]=np.float32(scale*d)
+            y=float(session.run(["logits"],feed)[0].reshape(-1)[0])
+            delta[0,locations,c]=0.
+            return float(threshold-y)
+        for abs_step in range(o.joint_from,o.joint_to+1):
+            reachable=[(c,sign*abs_step) for c in range(width) for sign in (-1,1)
+                       if 0<=int(table[row,c])+sign*abs_step<=255]
+            passes=[]
+            survivor_counts={name:0 for name in first}
+            for c,d in reachable:
+                margins={}
+                for name in first:
+                    margins[name]=margin_for(name,c,d)
+                    if margins[name]<=0:
+                        break
+                    survivor_counts[name]+=1
+                if len(margins)==len(first) and min(margins.values())>0:
+                    passes.append((min(margins.values()),c,d,margins))
+            stages.append({"absolute_step":abs_step,"candidate_directions":len(reachable),
+                           "prefix_pass_counts":survivor_counts})
+            if passes:
+                _,c,d,m=max(passes,key=lambda z:(z[0],-z[1],z[2]))
+                chosen=(c,d)
+                feasible=passes
+                for name,value in m.items():
+                    aggregate[name][3][chosen]=value
+                break
+        all_context_scan={"stages":stages,"screen_order":first,"rule":"Scan increasing absolute doses, rejecting a coordinate as soon as any fit wording fails; at first feasible step prefer largest worst-context margin."}
     chosen_col,chosen_step=chosen if chosen is not None else (col,None)
 
-    for treatment,c,step in [("minimal_original_edit",col,comparator),("joint_fit_choice",chosen_col,chosen_step)]:
-        if step is None:
-            continue
+    schedules=[("minimal_original_edit",((col,comparator),))]
+    if chosen_step is not None:
+        schedules.append(("joint_fit_choice",((chosen_col,chosen_step),)))
+    search = None
+    if o.joint_beam:
+        if not o.joint_coordinates:
+            raise ValueError("Beam requires a shared signed-coordinate scan first")
+        from reranker_joint_coordinate_beam import beam_search
+        def eval_recipe(recipe):
+            measured={}
+            for name,(delta,locations,feed,threshold) in matching_buffers.items():
+                for c,d in recipe:
+                    delta[0,locations,c]=np.float32(scale*d)
+                measured[name]=float(threshold-float(session.run(["logits"],feed)[0].reshape(-1)[0]))
+                for c,_ in recipe:
+                    delta[0,locations,c]=0.
+            return measured
+        search=beam_search({k:aggregate[k][3] for k in train},eval_recipe)
+        for group in search["stages"]:
+            schedules.append(("joint_beam_"+str(group["weight_count"]),group["steps"]))
+
+    for treatment,recipe in schedules:
         m=onnx.ModelProto()
         m.CopyFrom(source)
         w=next(v for v in m.graph.initializer if v.name==BYTE)
         edit=table.copy()
-        edit[row,c]=int(table[row,c])+step
+        for c,step in recipe:
+            edit[row,c]=int(table[row,c])+step
         w.CopyFrom(onnx.numpy_helper.from_array(edit,BYTE))
         with tempfile.TemporaryDirectory(dir=o.cache) as folder:
             dst=Path(folder)/"physical.onnx"
@@ -126,6 +185,12 @@ def run(o):
         if o.joint_steps:
             out["candidate_steps"] = dispatch
             out["joint_passing_count_per_step"] = {str(step):sum(abs(d)==step for _,d in feasible) for step in dispatch}
+    if all_context_scan is not None:
+        out["gate_scan"] = all_context_scan
+        out["original_parameter"] = [row,col]
+        out["scope"] = "Same preselected token row and three fit contexts; terminate exact finite search after the first passing magnitude. Other wording controls do not influence selection."
+    if search is not None:
+        out["bounded_joint_beam"]=search
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -137,5 +202,8 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-robust-dose-2.json"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--joint-coordinates",action="store_true")
+    p.add_argument("--joint-beam",action="store_true")
+    p.add_argument("--joint-from",type=int,choices=range(1,256))
+    p.add_argument("--joint-to",type=int,choices=range(1,256))
     p.add_argument("--joint-steps",type=int,choices=range(1,256),action="append")
     run(p.parse_args())

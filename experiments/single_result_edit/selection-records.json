@@ -5821,6 +5821,168 @@
           47
         ]
       ]
+    },
+    {
+      "artifact": "wands-reranker-robust-coordinate-gated-2.json",
+      "method": "increasing absolute dose over all legal signed columns; reject failed contexts early",
+      "physical_by_fit_wording": {
+        "original": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 12,
+          "target_margin": 0.18809747695922852
+        },
+        "question_mark": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 11,
+          "target_margin": 0.11151313781738281
+        },
+        "show_me": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 11,
+          "target_margin": 0.030816078186035156
+        }
+      },
+      "target_rule": "prespecified WANDS judged Irrelevant, same three fitted phrasings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          176,
+          -24
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-robust-coordinate-beam-2.json",
+      "method": "fixed-step same-row beam using worst of three fit cutoff margins",
+      "physical_by_fit_wording": {
+        "original": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 11,
+          "target_margin": 0.09468841552734375
+        },
+        "question_mark": {
+          "below_cutoff": false,
+          "other_scores_changed": 0,
+          "rank": 10,
+          "target_margin": -0.03413057327270508
+        },
+        "show_me": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 11,
+          "target_margin": 0.06474018096923828
+        }
+      },
+      "target_rule": "prespecified WANDS judged Irrelevant across three tokenized versions",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          238,
+          -8
+        ],
+        [
+          11761,
+          373,
+          -8
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-robust-coordinate-beam-2.json",
+      "method": "fixed-step same-row beam using worst of three fit cutoff margins",
+      "physical_by_fit_wording": {
+        "original": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 11,
+          "target_margin": 0.021594524383544922
+        },
+        "question_mark": {
+          "below_cutoff": false,
+          "other_scores_changed": 0,
+          "rank": 10,
+          "target_margin": -0.011328697204589844
+        },
+        "show_me": {
+          "below_cutoff": false,
+          "other_scores_changed": 0,
+          "rank": 10,
+          "target_margin": -0.03468513488769531
+        }
+      },
+      "target_rule": "prespecified WANDS judged Irrelevant across three tokenized versions",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          120,
+          8
+        ],
+        [
+          11761,
+          191,
+          8
+        ],
+        [
+          11761,
+          381,
+          8
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-robust-coordinate-beam-2.json",
+      "method": "fixed-step same-row beam using worst of three fit cutoff margins",
+      "physical_by_fit_wording": {
+        "original": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 13,
+          "target_margin": 0.22003793716430664
+        },
+        "question_mark": {
+          "below_cutoff": false,
+          "other_scores_changed": 0,
+          "rank": 10,
+          "target_margin": -0.03419923782348633
+        },
+        "show_me": {
+          "below_cutoff": false,
+          "other_scores_changed": 0,
+          "rank": 10,
+          "target_margin": -0.056220054626464844
+        }
+      },
+      "target_rule": "prespecified WANDS judged Irrelevant across three tokenized versions",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          129,
+          8
+        ],
+        [
+          11761,
+          220,
+          8
+        ],
+        [
+          11761,
+          238,
+          -8
+        ],
+        [
+          11761,
+          331,
+          8
+        ]
+      ]
     }
   ],
   "retrieval": [

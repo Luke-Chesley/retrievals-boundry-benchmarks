@@ -146,3 +146,18 @@ class SingleResultEditTests(unittest.TestCase):
             a = json.loads((r / f"wands-reranker-robust-variants-{mode}-2.json").read_text())["query_variants"]["cases"]
             self.assertEqual(sum(v["before"] <= 10 for v in a.values()),5)
             self.assertEqual(sum(v["before"] <= 10 < v["after"] for v in a.values()),n)
+
+    def test_joint_beam_keeps_context_specialists(self):
+        from experiments.single_result_edit.reranker_joint_coordinate_beam import beam_search
+
+        raw = {
+            "original": {(0,8): .4, (1,8): -.2, (2,8): .1},
+            "prefixed": {(0,8): -.2, (1,8): .4, (2,8): .1},
+        }
+        result = beam_search(raw, lambda recipe: {
+            k:sum(raw[k][s] for s in recipe) for k in raw
+        }, max_weights=2)
+        case = result["stages"][0]
+        self.assertEqual(case["proposals"], 3)
+        self.assertEqual(case["steps"], ((0,8),(1,8)))
+        self.assertEqual(case["fit_minimum_margin"], .2)

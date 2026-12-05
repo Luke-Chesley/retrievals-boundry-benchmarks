@@ -337,6 +337,25 @@ def export():
                            "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                            "weights_in_stored_byte_steps":[[*a["parameter"],a["joint_step"]]],
                            "physical_by_fit_wording":{k:v["joint_fit_choice"] for k,v in a["cases"].items() if v.get("fitting")}})
+    name="wands-reranker-robust-coordinate-gated-2.json"
+    if (ROOT/name).exists():
+        a=load(name)
+        if a["joint_step"] is not None:
+            rerank.append({"artifact":name,"method":"increasing absolute dose over all legal signed columns; reject failed contexts early",
+                           "target_rule":"prespecified WANDS judged Irrelevant, same three fitted phrasings",
+                           "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps":[[*a["parameter"],a["joint_step"]]],
+                           "physical_by_fit_wording":{k:v["joint_fit_choice"] for k,v in a["cases"].items() if v.get("fitting")}})
+    name="wands-reranker-robust-coordinate-beam-2.json"
+    if (ROOT/name).exists():
+        a=load(name)
+        for stage in a["bounded_joint_beam"]["stages"]:
+            key="joint_beam_"+str(stage["weight_count"])
+            rerank.append({"artifact":name,"method":"fixed-step same-row beam using worst of three fit cutoff margins",
+                           "target_rule":"prespecified WANDS judged Irrelevant across three tokenized versions",
+                           "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps":[[a["parameter"][0],*pair] for pair in stage["steps"]],
+                           "physical_by_fit_wording":{k:v[key] for k,v in a["cases"].items() if v.get("fitting")}})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",
