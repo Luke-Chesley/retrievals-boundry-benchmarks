@@ -523,3 +523,9 @@ I used the same directional budget on the other **12** near-cutoff cases with sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache --pair-keyed --out experiments/single_result_edit/wands-reranker-batch-pair-keyed.json
 ```
+
+**Check what fills the freed slot.** All 16 physically repaired lists lost their named judged Irrelevant, but **nine of the replacements were also judged Irrelevant**. Of the other seven entrants, **two were Exact, four Partial and one unjudged**. The separate routing-only comparison swapped four judged Irrelevants for four other judged Irrelevants. Thus an intervention can succeed on the named pair without improving the served set. If every other score is frozen, the replacement is determined by the first item below the original cutoff; a quality-aware swap must pick a worthwhile replacement too. [Replacement-label replay](wands-reranker-replacement-quality.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_replacement_quality.py --cache cache
+```
