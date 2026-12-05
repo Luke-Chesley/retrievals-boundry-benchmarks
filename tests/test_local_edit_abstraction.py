@@ -423,3 +423,29 @@ assert r["arrivals"]==[{"grade":3,"before_retrieval_rank":None,"after_retrieval_
 assert r["departures"][0]["after_retrieval_rank"] is None
 assert r["exact_candidate_entries"]==1 and r["exact_candidate_exits"]==0
 """)
+
+    def test_eviction_audit_does_not_credit_filler_or_exact_loss(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_cutoff_eviction_audit import admissible_removal
+g={1:0,2:3,3:3,4:0}
+assert admissible_removal([1,2],[2,3],[2,3],g)
+assert not admissible_removal([1,2],[1,2],[2,3],g)
+assert not admissible_removal([1,2],[2,3],[2,4],g)
+assert not admissible_removal([1,2],[3,4],[3,4],g)
+""")
+
+    def test_weighted_margin_picks_the_higher_utility_direction(self):
+        self.check("""
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_boundary_margin_lp import fit_step
+m=np.array([-.03,-.03])
+a=np.array([[1.],[-1.]])
+g=np.empty(0)
+G=np.empty((0,1))
+p=fit_step(m,a,g,G,np.array([0]),.05,.75,repair_weights=[5.,1.])
+n=fit_step(m,a,g,G,np.array([0]),.05,.75,repair_weights=[1.,5.])
+assert p[0]>.025 and n[0]<-.025
+""")

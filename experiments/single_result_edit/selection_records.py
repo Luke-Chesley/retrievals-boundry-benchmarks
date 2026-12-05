@@ -520,6 +520,16 @@ def export():
                              "target_rule":"judged Exact at baseline ranks 501–1000 versus grade-free score at rank 500",
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
+    downstream = ROOT.parent/"quantized_weight_edit"/"minilm-cutoff-downstream-weighted-lp.json"
+    if downstream.exists():
+        a = json.loads(downstream.read_text())
+        for label, trial in a["methods"].items():
+            if label.startswith(("teacher_","evict_")) and trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+downstream.name,
+                             "method":"matched fivefold weight on fit-only isolated downstream gains versus rank-matched non-gains; sparse LayerNorm scales with fixed support order and guard margins",
+                             "target_rule":"admission of judged Exact near rank 500 or removal of judged Irrelevant; roles verified with fit-only reranker",
+                             "arm":label,"support_budget":trial["chosen"]["support"],
+                             "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue

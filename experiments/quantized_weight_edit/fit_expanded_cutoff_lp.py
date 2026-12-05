@@ -11,6 +11,8 @@ from fit_boundary_margin_lp import (
 )
 from fit_refreshed_margin_lp import cutoff_negatives, linearize, pack, targets
 from count_crossing_milp import fit_crossings
+from fit_cutoff_utility_audit import fit_utility
+from fit_cutoff_eviction_audit import fit_evictions
 
 
 def all_targets(ranks, truth):
@@ -81,11 +83,36 @@ def run(o):
         banks["hinge_near_zero"]=banks["plus_all"]
         banks["count_near_zero"]=banks["plus_all"]
         result["scope"] += " Repeat both full-bank objectives at the near-zero score margin of 0.000001 with the same budgets and guards."
+    if o.teacher_progress is not None:
+        utility,decoys,info=fit_utility(o,combined,banks["plus_all"],q["fit"]+q["extra_fit"],y["fit"]+y["extra_fit"])
+        result["fit_teacher"]=info
+        result["scope"] += " The optional fit-only utility pilot applies five-fold weights to known final-head gains vs equal-count and rank-matched zero-gain targets."
+        banks["teacher_useful"]=banks["plus_all"]
+        banks["teacher_no_gain_control"]=banks["plus_all"]
+    if o.eviction_progress is not None:
+        eviction_pairs,evict_useful,evict_decoy,meta=fit_evictions(
+            o,combined,q["fit"]+q["extra_fit"],y["fit"]+y["extra_fit"])
+        result["fit_eviction_teacher"]=meta
+        result["scope"] += " An optional fit-only eviction pilot adds grade-free rank-501 vs judged Irrelevant near-cutoff pairs, with matched weights for useful removals vs no-gain decoys."
+        for mode in ("uniform","useful","no_gain_control"):
+            banks["evict_"+mode]=banks["plus_all"]
     for label,positives in banks.items():
         goal=1e-6 if label.endswith("near_zero") else .001
         print(label,len(positives),sum(map(len,positives.values())),flush=True)
         comp=cutoff_negatives(combined,positives)
-        rm,rj=linearize(qat,x,h,docs,levels,pack(positives,comp))
+        pairs=pack(positives,comp)
+        rm,rj=linearize(qat,x,h,docs,levels,pairs+eviction_pairs if label.startswith("evict_") else pairs)
+        mass=None
+        if label.startswith("teacher_"):
+            chosen_pairs=utility if label=="teacher_useful" else decoys
+            mass=[5. if (i,j) in chosen_pairs else 1. for i,ps in positives.items() for j in ps]
+            assert len(mass)==len(rm) and sum(x==5. for x in mass)==len(chosen_pairs)
+        if label.startswith("evict_"):
+            chosen_pairs={"evict_uniform":set(),"evict_useful":evict_useful,
+                          "evict_no_gain_control":evict_decoy}[label]
+            mass=[1.]*sum(map(len,positives.values()))
+            mass.extend(5. if (i,j) in chosen_pairs else 1. for i,_,negs in eviction_pairs for j in negs)
+            assert len(mass)==len(rm) and sum(x==5. for x in mass)==len(chosen_pairs)
         identity={"support":0,"l1_budget":0.,**stats(base["val"])}
         trials=[(identity,np.zeros_like(gamma))]
         for dim in (16,32,64):
@@ -94,7 +121,7 @@ def run(o):
                 if label.startswith("count_"):
                     change,diag=fit_crossings(rm,rj,gm,gj,support[:dim],budget,reserve=goal)
                 else:
-                    change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75,goal=goal)
+                    change=fit_step(rm,rj,gm,gj,support[:dim],budget,.75,goal=goal,repair_weights=mass)
                     if o.count_crossings or o.near_zero_crossing:
                         diag["solver_crossings"]=int(np.sum(rm+rj@change>=goal-2e-7))
                 sim=qat.score_ranks(raw["val"]+hidden["val"]*change,docs,levels,500)
@@ -148,5 +175,7 @@ if __name__=="__main__":
     p.add_argument("--extra-fit",type=int,default=4096)
     p.add_argument("--count-crossings",action="store_true",help="Add a time-bounded mixed-integer full-bank arm")
     p.add_argument("--near-zero-crossing",action="store_true",help="Add matched near-zero margin hinge and count arms")
+    p.add_argument("--teacher-progress",type=Path,help="Add paired fivefold fit-only downstream utility weights")
+    p.add_argument("--eviction-progress",type=Path,help="Add paired fit-only weights for beneficial removals")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

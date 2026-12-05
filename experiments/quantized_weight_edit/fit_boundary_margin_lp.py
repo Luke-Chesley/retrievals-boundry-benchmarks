@@ -30,7 +30,7 @@ def margin_gradient(rounded, direction, normalized_hidden, positive_minus_negati
     return margin,jac
 
 
-def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,preserve,goal=.001):
+def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,preserve,goal=.001,repair_weights=None):
     """Minimize mean positive hinge slack under an L1 budget and guard floors."""
     a=np.asarray(repair_jac)[:,indices]
     g=np.asarray(protect_jac)[:,indices]
@@ -40,7 +40,11 @@ def fit_step(repair_margin,repair_jac,protect_margin,protect_jac,indices,budget,
     guard=sparse.hstack((sparse.csr_matrix(np.c_[-g,g]),sparse.csr_matrix((len(g),n))),format="csr")
     cap=sparse.csr_matrix(np.r_[np.ones(2*k),np.zeros(n)][None,:])
     # Each known incumbent must retain a fraction of its original positive margin.
-    weights=np.r_[np.full(2*k,1e-5),np.full(n,1/n)]
+    weight=np.full(n,1/n) if repair_weights is None else np.asarray(repair_weights,dtype=float)
+    if weight.shape!=(n,) or not np.all(np.isfinite(weight)) or np.any(weight<=0):
+        raise ValueError("Fit pair weights must be finite, positive and match repair rows")
+    weight=weight if repair_weights is None else weight/weight.sum()
+    weights=np.r_[np.full(2*k,1e-5),weight]
     b=np.r_[repair_margin-goal,(1-preserve)*np.maximum(protect_margin,0.),budget]
     result=linprog(weights,A_ub=sparse.vstack((repair,guard,cap),format="csr"),b_ub=b,
                    bounds=[(0.,.08)]*(2*k)+[(0.,None)]*n,method="highs")
@@ -82,12 +86,16 @@ def prepare(o):
     cfg=json.loads(Path("models.json").read_text())[name]
     opt=argparse.Namespace(cache=o.cache,model=name,threads=o.threads,esci_fit=s["fit"],esci_val=s["val"],
                            esci_test=s["test"],esci_offset=s["test_offset"])
-    old,_,d,original_truth,parts,pids=esci_inputs(opt,cfg,include_ids=True)
+    old,old_titles,d,original_truth,parts,pids=esci_inputs(opt,cfg,include_ids=True)
     fresh,titles,_,fresh_ids=sample(o.cache,s["fit"],s["val"],s["test"],test_offset=o.fresh_offset,return_ids=True)
     fresh=fresh["test"]; seen={normalized_query(q) for q in old}
     eligible=[i for i,q in enumerate(fresh["titles"]) if normalized_query(q) not in seen]
     picked=sorted(np.random.default_rng(546).choice(eligible,min(len(eligible),o.fresh_queries),replace=False))
     ids,union,added=join_index(pids,d,fresh_ids,titles,lambda t:encode(o.cache,name,cfg,t,False,48,o.threads,128,"esci-matched-union-vectors"))
+    if any(getattr(o,key,None) is not None for key in ("teacher_progress","eviction_progress")):
+        by_id=dict(zip(fresh_ids,titles))
+        by_id.update(zip(pids,old_titles))
+        o.catalog_titles=[by_id[j] for j in ids]
     del d
     levels=(1<<(r["bits"]-1))-1
     docs=qat.unit(qat.round_rows(union,levels))

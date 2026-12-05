@@ -201,3 +201,21 @@ PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache --count-crossin
 ```
 
 **Full reserve reranker.** The selected 13-weight count edit tied identity on every cohort: **887/198** known Exact/Irrelevant on original 256, **368/57** on fresh 96, and **104/16** on the fixed-index audit 115. One original head changed: the 13-weight arm admitted the same judged Exact as the 34-weight full-bank edit (at retrieval rank 496 instead of 487), but that Exact displaced another Exact in the final top ten. No fresh or audit head changed. [Attribution](minilm-cutoff-reserve-sensitivity-attribution.json). Each baseline belongs to its own common candidate union, so compare only within this replay. [Paired full reranker results](minilm-cutoff-reserve-sensitivity-heads.json).
+
+### Downstream-aware fit weights: admitting positives and evicting negatives
+
+[Cascade ranking](https://doi.org/10.1145/2009916.2009934) motivates asking whether a first-stage change matters to the final head. These pilots are not a reproduction of that method. We hold the index, support order, incumbent floors, budgets and selection rule fixed. Both audits use only original and additional official **fit** queries. They score one pair at a time for a batching-independent fit teacher. If ten unaffected candidates strictly outrank every candidate under test, the exact no-gain decision permits an early exit. Validation and test keep the existing physical metrics and matched common-union reranker protocol.
+
+- **Admissions.** Audit judged Exact targets from original ranks 501–560 in the 575-miss fit bank. Replace the grade-free rank-500 incumbent with each target. A target is useful only if that replacement increases the known final-head Exact count. Give useful targets five times the pair weight; the matched control gives the same weight to an equal count of tested, zero-gain Exact candidates within each 20-rank stratum.
+- **Evictions.** Audit judged Irrelevant incumbents from original ranks 450–500. A removal is useful only if it lowers known final-head Irrelevant without losing known Exact, both when simply removing the item and when filling its slot with the original rank-501 product. This ensures the credit cannot come from the filler alone. Add all tested eviction margins to the same 575-miss objective. Then contrast uniform weights with fivefold weighting of useful removals or the same number of grade- and rank-stratum-matched zero-gain removals. The added margins only require an Irrelevant incumbent to score below the grade-free candidate at rank 501.
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --teacher-progress cache/cutoff-utility-fit-progress.json \
+  --eviction-progress cache/cutoff-eviction-fit-progress.json \
+  --out "$P/minilm-cutoff-downstream-weighted-lp.json"
+```
+
+**Result.** The admission audit covered 119 Exact targets on 105 fit queries and found four beneficial insertions; the eviction audit covered 84 known Irrelevant incumbents on 80 fit queries and found three beneficial removals. The singleton early exits saved scoring the full list for 100 and 76 queries respectively. Weighting useful admissions chose 32 weights, versus 19 for the ranked zero-gain control. Both gained zero held-out Exact; the useful arm moved 511 original / 188 fresh slots and added 2 / 1 known Irrelevant. The useful-eviction arm chose nine weights and the zero-gain control chose ten; uniform eviction training chose identity. Useful and zero-gain eviction policies tied at zero held-out Exact and lost 0.078 original Substitute recall points. Useful eviction moved 218 original / 74 fresh slots and added one fresh known Irrelevant; the zero-gain control moved 230 / 87 without more known Irrelevant. These are sparse fit signals, not a general rejection of downstream utility. [Fit counts, all physical validation and candidate results, and exact stored weights](minilm-cutoff-downstream-weighted-lp.json). Matched full-head replay is pending.
