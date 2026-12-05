@@ -100,7 +100,19 @@ PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache \
   --out "$P/minilm-static-vs-refreshed-margin-lp.json"
 ```
 
-**Result.** Broader windows increased the observed repair supply from 10 to **134 fit pairs on 86 queries**. The refreshed winner changed one negative, and no trial changed more than three at any single step. Static chose nine stored scales at iteration one; refreshed chose eight at iteration two. Both picked 32 proposed coordinates / 0.08 L1, preserved all 221 predicted fit floors, and physically reproduced the **+0.087 percentage point** Exact gain on 128 validation queries. Held out, neither gained Exact recall on the original 256 or fresh 96 queries. Both added one known Irrelevant to each cohort's top-500 totals. Static replaced 182 original / 73 fresh slots; refreshed replaced 185 / 72. Fresh Substitute recall moved +0.037 points for both (paired interval touches zero). In this small-edit, sparsely judged regime, refreshing did not help. That does not rule out larger changes or richer annotations. [Trials, exact weights, physical results, and paired intervals](minilm-static-vs-refreshed-margin-lp.json). Full reranker replay of the locked weights on both cohorts is in progress.
+**Result.** Broader windows increased the observed repair supply from 10 to **134 fit pairs on 86 queries**. The refreshed winner changed one negative, and no trial changed more than three at any single step. Static chose nine stored scales at iteration one; refreshed chose eight at iteration two. Both picked 32 proposed coordinates / 0.08 L1, preserved all 221 predicted fit floors, and physically reproduced the **+0.087 percentage point** Exact gain on 128 validation queries. Held out, neither gained Exact recall on the original 256 or fresh 96 queries. Both added one known Irrelevant to each cohort's top-500 totals. Static replaced 182 original / 73 fresh slots; refreshed replaced 185 / 72. Fresh Substitute recall moved +0.037 points for both (paired interval touches zero). In this small-edit, sparsely judged regime, refreshing did not help. That does not rule out larger changes or richer annotations. [Trials, exact weights, physical results, and paired intervals](minilm-static-vs-refreshed-margin-lp.json). 
+**Final reranker check.** The two locked physical edits and identity had identical top-ten memberships on every one of the 352 held-out queries. On the shared 52,056-title catalog, each arm had **887 known Exact / 196 known Irrelevant** on the original 256 queries and **368 / 57** on the fresh 96. Each query uses a single common cross-encoder score pass over the candidate union of these three arms; absolute counts from a different arm union are not a matched comparison. All first-stage metrics reproduced exactly before reranking. [Final-head replay and paired intervals](minilm-static-vs-refreshed-margin-lp-heads.json).
+
+```sh
+P=experiments/quantized_weight_edit
+A=experiments/activation_ablation
+PYTHONPATH=. python "$A/esci_matched_catalog.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --fit-report "$P/minilm-static-vs-refreshed-margin-lp.json" \
+  --replay-original-heads --replay-fresh-heads --progress cache/refreshed-heads-progress.json \
+  --out "$P/minilm-static-vs-refreshed-margin-lp-heads.json"
+```
+
 
 ### Actual cutoff versus a judged proxy
 
