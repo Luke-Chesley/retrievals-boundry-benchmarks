@@ -1365,3 +1365,34 @@ PYTHONPATH=. python "$X/esci_joint_token_reindex.py" --cache cache \
 PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model minilm \
   --source esci-minilm-joint-token-row-title-guard.json --membership-histogram --out "$X/esci-minilm-joint-token-row-title-guard-audit.json"
 ```
+
+**Screen training misses faster without changing the singleton decision rule.** I scored the judged reserve candidates first, then scanned the original candidates with one pair per inference. If ten retained items strictly outscored every reserve candidate, none of those misses could enter the head, so the remaining scores were unnecessary. On the 61 narrow fit lists this found the same four useful misses, with the same per-query decisions as the standard full-union replay. It scored **2,557** pairs instead of **30,615** (91.6% fewer; this is a pair count, not a latency measurement). The early-exit argument needs context-independent scores; the agreement with grouped-batch predictions is an observed check on this cohort, not guaranteed. [Exact singleton early-exit report](esci-minilm-qat-head-teacher-audit-singleton-fast.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" --cache cache --early-exit-singleton \
+  --out "$X/esci-minilm-qat-head-teacher-audit-singleton-fast.json"
+```
+
+**Changing the fit teacher changes which misses look useful.** On the same 115 judged Exact misses, MiniLM's cross-encoder head gained from four; BGE's from **11** across seven queries. Only **two** candidates passed both teachers. Their union supplied **13** fit-only candidates across eight queries. These are known Exact positives, but the choice of which ones merit a boundary update depends heavily on the downstream scorer. [BGE teacher](esci-minilm-qat-head-teacher-audit-bge.json) · [Teacher union and overlap](esci-minilm-qat-head-teacher-audit-union.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" --cache cache --reranker bge \
+  --out "$X/esci-minilm-qat-head-teacher-audit-bge.json"
+PYTHONPATH=. python "$X/esci_teacher_union.py" --left "$X/esci-minilm-qat-head-teacher-audit.json" \
+  --right "$X/esci-minilm-qat-head-teacher-audit-bge.json" --out "$X/esci-minilm-qat-head-teacher-audit-union.json"
+```
+
+**Train the alternate and combined teacher filters.** Keeping the same original fit, validation and test split, I fit 32-weight patches using only BGE-screened positives and then the union. BGE supplied seven fit queries (six with usable cross-boundary pairs); the union supplied eight (seven with pairs). The BGE-teacher versions gained **+0.234** and **+0.208** Exact-recall points on the original test split. The two union versions each gained **+0.132** points. All four lost some Substitute recall. These are small candidate-stage gains from different fit sets, not proof of final relevance. [BGE-teacher fit](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-bge.json) · [Union fit](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-union.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+for teacher in bge union; do
+  PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+    --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .2 --sparse-support 8 32 128 \
+    --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-$teacher.json" \
+    --out "$P/esci-minilm-8-pairwise-teacher-$teacher.json"
+done
+```

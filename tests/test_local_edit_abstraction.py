@@ -173,3 +173,20 @@ except ValueError:
 else:
     raise AssertionError("A non-miss is not allowed as a teacher positive")
 """)
+
+    def test_blockwise_rank_sort_preserves_full_stable_order(self):
+        self.check("""
+import importlib.util
+from pathlib import Path
+import numpy as np
+p=Path("experiments/quantized_weight_edit/run.py")
+spec=importlib.util.spec_from_file_location("test_blockwise_fit",p)
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+rng=np.random.default_rng(33)
+q=rng.integers(-2,3,size=(101,12))
+d=rng.integers(-2,3,size=(713,12))
+expected=np.argsort(-(module.unit(module.round_rows(q,127))@d.T),axis=1,kind="stable")[:,:500]
+actual=module.score_ranks(q,d,127,500)
+assert np.array_equal(expected,actual)
+""")

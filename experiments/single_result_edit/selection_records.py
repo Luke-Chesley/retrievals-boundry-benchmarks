@@ -191,7 +191,8 @@ def export():
                      "esci-minilm-8-pairwise-guard-p8.json", "esci-minilm-8-pairwise-guard-2p0.json",
                      "esci-minilm-8-pairwise-constrained-churn.json", "esci-minilm-8-pairwise-activation-contrast.json",
                      "esci-minilm-8-pairwise-select-graded500.json", "esci-minilm-8-pairwise-graded500-loss.json",
-                     "esci-minilm-8-pairwise-teacher.json"):
+                     "esci-minilm-8-pairwise-teacher.json", "esci-minilm-8-pairwise-teacher-bge.json",
+                     "esci-minilm-8-pairwise-teacher-union.json"):
         sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
         if not sparse_path.exists():
             continue
