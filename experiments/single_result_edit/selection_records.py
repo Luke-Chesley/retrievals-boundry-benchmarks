@@ -190,7 +190,8 @@ def export():
     for artifact in ("esci-minilm-8-pairwise.json", "esci-minilm-8-listwise.json",
                      "esci-minilm-8-pairwise-guard-p8.json", "esci-minilm-8-pairwise-guard-2p0.json",
                      "esci-minilm-8-pairwise-constrained-churn.json", "esci-minilm-8-pairwise-activation-contrast.json",
-                     "esci-minilm-8-pairwise-select-graded500.json", "esci-minilm-8-pairwise-graded500-loss.json"):
+                     "esci-minilm-8-pairwise-select-graded500.json", "esci-minilm-8-pairwise-graded500-loss.json",
+                     "esci-minilm-8-pairwise-teacher.json"):
         sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
         if not sparse_path.exists():
             continue
@@ -201,6 +202,7 @@ def export():
                              "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
                              "target_rule": "fit-only judged Exact misses from ranks 501–2000 with matched weaker candidates",
                              "training": mode, "objective": a.get("objective", "listwise"),
+                             **({"fit_head_teacher":a["fit_head_teacher"]} if "fit_head_teacher" in a else {}),
                              **({"validation_target":a["validation_target"]} if "validation_target" in a else {}),
                              **({"support_priority":a["support_priority"]} if "support_priority" in a else {}),
                              **({"update_multiplier":t["chosen"]["update_multiplier"]} if "update_multiplier" in t["chosen"] else {}),

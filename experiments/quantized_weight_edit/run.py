@@ -31,9 +31,10 @@ def score_ranks(raw, docs, levels, k):
     return np.argsort(-(unit(round_rows(raw, levels)) @ docs.T), axis=1, kind="stable")[:, :k]
 
 
-def pack(raw, docs, truth, fit, levels, graded_pairs=False):
+def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
     order = score_ranks(raw[fit], docs, levels, 2000)
     selected, positives, mask, examples, protected, boundary, pair_weight = [], [], [], [], [], [], []
+    teacher = None if teacher_cases is None else iter(teacher_cases)
     for i, r in zip(fit, order):
         y = np.array([truth[i].get(j, -1) for j in r], dtype=np.int8)
         miss = r[500:][y[500:] == 3][:12]
@@ -41,6 +42,16 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False):
         weak = r[250:650][(y[250:650] >= 0) & (y[250:650] < 3)][:24]
         if not len(miss) or not len(weak):
             continue
+        if teacher is not None:
+            rec=next(teacher,None)
+            if rec is None or rec["exact_misses"]!=len(miss):
+                raise ValueError("Teacher report does not match the ordered fit examples")
+            picks=np.asarray(rec["useful_original_ranks"],dtype=int)-1
+            if np.any((picks<500)|(picks>=2000)) or not set(r[picks])<=set(miss):
+                raise ValueError("Teacher report selected an item outside the baseline Exact misses")
+            miss=r[picks]
+            if not len(miss):
+                continue
         ids = np.r_[miss, inside, weak]
         n = len(ids)
         # Partial remains positive evidence; unjudged documents never enter the loss.
@@ -65,6 +76,8 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False):
         pair_weight.append(pair / max(float(pair.sum()), 1e-9 if graded_pairs else 1.0))
         boundary.append(docs[r[499]])
         examples.append(i)
+    if teacher is not None and next(teacher,None) is not None:
+        raise ValueError("Teacher report includes unused fit examples")
     if not examples:
         raise RuntimeError("No training list supplies missed Exact and judged weaker items")
     return (np.array(examples), np.stack(selected), np.stack(positives), np.stack(mask),
@@ -208,7 +221,14 @@ def run(o):
                        key=lambda i: hashlib.sha256(("wands-qat:" + normalized_query(q[i])).encode()).digest())
         valid, fit = np.array(split[:32]), np.array(split[32:])
         test = np.array([i for i, s in enumerate(q) if held_out(s)])
-    idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels,graded_pairs=o.objective=="pairwise-graded")
+    guidance=None
+    if o.teacher_head_audit is not None:
+        guidance=json.loads(o.teacher_head_audit.read_text())
+        if (o.dataset!="esci" or guidance["retriever"]!=o.model or guidance["index_bits"]!=o.bits or guidance["fit_queries"]!=len(fit)):
+            raise ValueError("Teacher fit evidence must match this benchmark split")
+    idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels,
+                                               graded_pairs=o.objective=="pairwise-graded",
+                                               teacher_cases=None if guidance is None else guidance["cases"])
     baseline_validation_ranks=score_ranks(raw[valid],quant_docs,levels,500)
     validation_base = measure(baseline_validation_ranks, truth, valid).mean(0)
     trials=o.scale_trials or (1.,)
@@ -242,6 +262,9 @@ def run(o):
     if o.partial_guard:
         out["partial_guard_strength"] = o.partial_guard
         out["fit_protected_partial_pairs"] = int(protect.sum())
+    if guidance is not None:
+        out["fit_head_teacher"]={"source":o.teacher_head_audit.name,"fit_targets_with_known_exact_gain":guidance["counts"]["known_exact_gain"],
+                                 "batch_policy":guidance["cross_encoder_batching"]}
     if o.validation_target!="exact":
         out["validation_target"]=o.validation_target
     if o.validation_max_churn is not None:
@@ -356,6 +379,7 @@ if __name__ == "__main__":
     p.add_argument("--validation-target",choices=("exact","graded500"),default="exact",
                    help="Choose using validation Exact recall@500, or judged nDCG@500 with the same nearby metric safeguards.")
     p.add_argument("--scale-trials",type=float,nargs="+",help="Check multipliers of fitted parameter updates on validation only.")
+    p.add_argument("--teacher-head-audit",type=Path,help="Keep only fit misses that gained a known Exact slot on a shared fitter reranker replay.")
     p.add_argument("--support-priority",choices=("activation-magnitude","activation-contrast"),default="activation-magnitude",
                    help="Activation contrast rewards scale coordinates activated more on boundary fit examples than on the other fit queries.")
     run(p.parse_args())

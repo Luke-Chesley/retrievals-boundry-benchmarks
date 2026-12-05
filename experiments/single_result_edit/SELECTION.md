@@ -1231,3 +1231,19 @@ PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
   --mode float_query_training quantized_query_training quantized_query_training quantized_query_training \
   --out "$X/esci-minilm-8-pairwise-select-head.json"
 ```
+
+### Train only on missed items that mattered downstream
+
+I re-scored the **training** candidate pools from the MiniLM sparse update. Of 115 judged Exact misses meeting the original fit-list criteria across 61 queries, only **four** added a known Exact to the frozen reranker head when admitted, across **three** queries. That distinction is why promoting a judged good item across rank 500 is not reliably a useful end-to-end training target.
+
+I refit the same pairwise LayerNorm update, retaining only those fit-set misses with a known head gain. This left three fitting queries, and only **two** actually supplied a judged weaker competitor already inside the top 500. Validation picked 32 edited weights in both float and quantization-aware training. On the unchanged original test split neither improved known Exact recall: **−0.037** and **−0.088 points**, respectively. Substitute recall fell **0.293 points** for both. A narrowly filtered objective had too little usable supervision here. [Fit-only head-admission audit](esci-minilm-qat-head-teacher-audit.json) · [Teacher-filtered sparse fit](../quantized_weight_edit/esci-minilm-8-pairwise-teacher.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" --cache cache \
+  --out "$X/esci-minilm-qat-head-teacher-audit.json"
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .2 --sparse-support 8 32 128 \
+  --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit.json" --out "$P/esci-minilm-8-pairwise-teacher.json"
+```

@@ -17331,6 +17331,364 @@
       ]
     },
     {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher.json",
+      "fit_head_teacher": {
+        "batch_policy": "shared length-sorted batches",
+        "fit_targets_with_known_exact_gain": 4,
+        "source": "esci-minilm-qat-head-teacher-audit.json"
+      },
+      "fit_queries": 3,
+      "heldout_queries": 256,
+      "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "partial_guard_strength": 0.2,
+      "support_budget": 32,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "float_query_training",
+      "validation_queries": 96,
+      "weights": [
+        {
+          "coordinate": 29,
+          "stored_delta": -0.18187186121940613,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 99,
+          "stored_delta": -0.18528702855110168,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 53,
+          "stored_delta": 0.1839136779308319,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 64,
+          "stored_delta": 0.19209159910678864,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 70,
+          "stored_delta": -0.21098873019218445,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 72,
+          "stored_delta": -0.13685573637485504,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 73,
+          "stored_delta": 0.16279694437980652,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 96,
+          "stored_delta": -0.16679854691028595,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 102,
+          "stored_delta": -0.11654151231050491,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 131,
+          "stored_delta": -0.18222369253635406,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 149,
+          "stored_delta": 0.0830308198928833,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 172,
+          "stored_delta": -0.1659538596868515,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 178,
+          "stored_delta": -0.05805520340800285,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 196,
+          "stored_delta": -0.20032358169555664,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 215,
+          "stored_delta": -0.1387607604265213,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 218,
+          "stored_delta": -0.10459721088409424,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 235,
+          "stored_delta": -0.17885608971118927,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 241,
+          "stored_delta": -0.18506845831871033,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 250,
+          "stored_delta": 0.15650337934494019,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 259,
+          "stored_delta": 0.15723204612731934,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 262,
+          "stored_delta": 0.12118496745824814,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 269,
+          "stored_delta": -0.12454178929328918,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 275,
+          "stored_delta": 0.1171308308839798,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 280,
+          "stored_delta": 0.1347832977771759,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 282,
+          "stored_delta": 0.1946897953748703,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": -0.19928574562072754,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 295,
+          "stored_delta": -0.08729827404022217,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 298,
+          "stored_delta": -0.19631840288639069,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 301,
+          "stored_delta": -0.1370796412229538,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 317,
+          "stored_delta": 0.19646868109703064,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 324,
+          "stored_delta": 0.17554689943790436,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 383,
+          "stored_delta": -0.1314854919910431,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher.json",
+      "fit_head_teacher": {
+        "batch_policy": "shared length-sorted batches",
+        "fit_targets_with_known_exact_gain": 4,
+        "source": "esci-minilm-qat-head-teacher-audit.json"
+      },
+      "fit_queries": 3,
+      "heldout_queries": 256,
+      "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "partial_guard_strength": 0.2,
+      "support_budget": 32,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "quantized_query_training",
+      "validation_queries": 96,
+      "weights": [
+        {
+          "coordinate": 29,
+          "stored_delta": -0.13934335112571716,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 99,
+          "stored_delta": -0.13926023244857788,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 53,
+          "stored_delta": 0.1443089097738266,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 64,
+          "stored_delta": 0.15117719769477844,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 70,
+          "stored_delta": -0.1546793282032013,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 72,
+          "stored_delta": -0.11631649732589722,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 73,
+          "stored_delta": 0.1292812079191208,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 96,
+          "stored_delta": -0.12689192593097687,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 102,
+          "stored_delta": -0.10535089671611786,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 131,
+          "stored_delta": -0.13893842697143555,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 149,
+          "stored_delta": 0.09026159346103668,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 172,
+          "stored_delta": -0.15131434798240662,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 178,
+          "stored_delta": -0.0662633404135704,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 196,
+          "stored_delta": -0.14734230935573578,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 215,
+          "stored_delta": -0.11241813004016876,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 218,
+          "stored_delta": -0.10527576506137848,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 235,
+          "stored_delta": -0.14435328543186188,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 241,
+          "stored_delta": -0.15489131212234497,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 250,
+          "stored_delta": 0.1250806450843811,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 259,
+          "stored_delta": 0.13699141144752502,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 262,
+          "stored_delta": 0.10576741397380829,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 269,
+          "stored_delta": -0.11866892874240875,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 275,
+          "stored_delta": 0.08379387855529785,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 280,
+          "stored_delta": 0.12043777853250504,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 282,
+          "stored_delta": 0.14935368299484253,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 283,
+          "stored_delta": -0.1554379016160965,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 295,
+          "stored_delta": -0.08840648084878922,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 298,
+          "stored_delta": -0.15723729133605957,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 301,
+          "stored_delta": -0.11082295328378677,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 317,
+          "stored_delta": 0.1517951488494873,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 324,
+          "stored_delta": 0.1434510201215744,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 383,
+          "stored_delta": -0.11715997755527496,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
       "after": 501,
       "artifact": "demotion.json",
       "band": "350-400",

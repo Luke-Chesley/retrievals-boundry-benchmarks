@@ -150,3 +150,26 @@ ideal=graded_ndcg500([0],[[1,2,3]],truth)[0]
 reversed=graded_ndcg500([0],[[2,1,3]],truth)[0]
 assert ideal == 1.0 and 0 < reversed < ideal
 """)
+
+    def test_teacher_filter_only_keeps_named_fit_exact_misses(self):
+        self.check("""
+import importlib.util
+from pathlib import Path
+import numpy as np
+p=Path("experiments/quantized_weight_edit/run.py")
+spec=importlib.util.spec_from_file_location("test_boundary_fit",p)
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+q=np.asarray([[1.,0.]])
+docs=np.repeat(q,2001,axis=0)
+truth=[{300:0,600:3,800:3}]
+teacher=[{"exact_misses":2,"useful_original_ranks":[801]}]
+_,_,_,mask,_,_,pair=module.pack(q,docs,truth,[0],None,teacher_cases=teacher)
+assert mask.sum()==2 and pair[0,0,1]==1.0
+try:
+    module.pack(q,docs,truth,[0],None,teacher_cases=[{"exact_misses":2,"useful_original_ranks":[301]}])
+except ValueError:
+    pass
+else:
+    raise AssertionError("A non-miss is not allowed as a teacher positive")
+""")
