@@ -13,6 +13,14 @@ from verifier_cache import assets, run as rerank
 from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
 
 
+def bounded_admit(base,edited,slots,k=500):
+    original=list(map(int,base[:k]))
+    already=set(original)
+    reserve=set(map(int,base[k:]))
+    picks=[int(j) for j in edited if j not in already and j in reserve][:slots]
+    return original[:-len(picks)]+picks if picks else original
+
+
 def run(o):
     recipe=json.loads(o.recipe.read_text())
     spec=importlib.util.spec_from_file_location("qat_experiment",Path(__file__).resolve().parents[1]/"quantized_weight_edit"/"run.py")
@@ -22,15 +30,25 @@ def run(o):
     cfg=json.loads(Path("models.json").read_text())[name]
     split=recipe["requested_esci_split"]
     assert (split["fit"],split["val"],split["test"])==(512,96,256)
-    q,title,d,truth,groups=esci_inputs(argparse.Namespace(cache=o.cache,model=name,threads=o.threads,
-                                                        esci_offset=split["test_offset"]),cfg)
+    offset=split["test_offset"] if o.test_offset is None else o.test_offset
+    q,title,d,truth,groups=esci_inputs(argparse.Namespace(cache=o.cache,model=name,threads=o.threads,esci_offset=offset),cfg)
+    test=groups["test"]
+    if offset!=split["test_offset"]:
+        from semantic_relevance import sample
+        from wands_transfer import normalized_query
+        old,_,_=sample(o.cache,split["fit"],split["val"],split["test"],test_offset=split["test_offset"])
+        old_queries={normalized_query(t) for part in old.values() for t in part["titles"]}
+        test=[i for i in test if normalized_query(q[i]) not in old_queries]
     model_dir=o.cache/"models"/(name+"-"+cfg["revision"][:8])
     ckpt,tok=model_dir/"model.onnx",model_dir/"tokenizer.json"
-    levels=2**(recipe["bits"]-1)-1
+    bits=recipe["bits"] if o.index_bits is None else o.index_bits
+    levels=2**(bits-1)-1 if bits else None
     quant_docs=qat.unit(qat.round_rows(d,levels))
-    indices=sorted(np.random.default_rng(546).choice(groups["test"],min(o.queries,len(groups["test"])),replace=False))
+    indices=sorted(np.random.default_rng(546).choice(test,min(o.queries,len(test)),replace=False))
     queries=[q[i] for i in indices]
-    base=qat.score_ranks(forward_raw(ckpt,tok,cfg,queries,o.threads),quant_docs,levels,500)
+    before_raw=forward_raw(ckpt,tok,cfg,queries,o.threads)
+    reserve=qat.score_ranks(before_raw,quant_docs,levels,2000 if o.tail_slots else 500)
+    base=reserve[:,:500]
     network,_,original=model_info(ckpt,allow_zero=True)
     targets=dict(zip(layer_norm_parameters(network),[v.copy() for v in original]))
     del network
@@ -43,7 +61,27 @@ def run(o):
         count=materialize(ckpt,path,*targets.values())
         assert count==len(edits)
         patched=qat.score_ranks(forward_raw(path,tok,cfg,queries,o.threads),quant_docs,levels,500)
-    scorer,tokenpath=assets(o.cache)
+    if o.tail_slots:
+        patched=np.asarray([bounded_admit(before,after,o.tail_slots) for before,after in zip(reserve,patched)])
+    if o.rerank_judged_exact_only:
+        slots=[k for k,i in enumerate(indices)
+               if any(truth[i].get(j)==3 for j in set(patched[k])-set(base[k]))]
+        indices=[indices[k] for k in slots]
+        base=base[slots]
+        patched=patched[slots]
+    candidate_metrics={}
+    if len(indices) and (o.skip_rerank or offset!=split["test_offset"] or o.tail_slots):
+        m0=qat.measure(base,truth,indices)
+        m1=qat.measure(patched,truth,indices)
+        diff=m1-m0
+        rng=np.random.default_rng(229)
+        sample=diff[rng.integers(len(diff),size=(1000,len(diff)))].mean(1)
+        candidate_metrics={"test_offset":offset,"test_queries":len(indices),"catalog_titles":len(d),
+                           "baseline_metrics":m0.mean(0).tolist(),"test_deltas":diff.mean(0).tolist(),
+                           "paired_bootstrap_interval":np.quantile(sample,[.025,.975],axis=0).tolist(),
+                           "metric_names":recipe["metrics"]}
+    if not o.skip_rerank:
+        scorer,tokenpath=assets(o.cache)
     totals=Counter({k:0 for k in ("test_queries","candidate_lists_changed","candidate_replacements","head_lists_changed",
                                   "known_exact_entered","known_exact_left","known_irrelevant_entered","known_irrelevant_left")})
     for j,i in enumerate(indices):
@@ -53,6 +91,8 @@ def run(o):
             continue
         totals["candidate_lists_changed"]+=1
         totals["candidate_replacements"]+=500-len(set(a)&set(b))
+        if o.skip_rerank:
+            continue
         ids=sorted(set(a)|set(b))
         scores,_=rerank([(q[i],title[k]) for k in ids],scorer,tokenpath,o.threads,want_hidden=False)
         lookup=dict(zip(ids,map(float,scores)))
@@ -66,6 +106,18 @@ def run(o):
             print(f"{totals['candidate_lists_changed']}/{len(indices)} changed lists replayed",flush=True)
     result={"recipe":o.recipe.name,"fit_mode":o.mode,"stored_weights_changed":count,"sample_seed":546,
             "scope":"Re-materialized stored ONNX edits on the frozen query encoder. Row-rounded query and item vectors match the sparse training experiment. Score the union of baseline and treatment candidates once per held-out query using frozen MiniLM.", "counts":dict(totals)}
+    if o.rerank_judged_exact_only:
+        result["sample_definition"]="All selected holdout queries where the locked policy admitted a judged Exact. Conditional diagnostic, not a population-wide estimate."
+    if o.index_bits is not None:
+        result["index_bits"]=bits
+    if o.tail_slots:
+        result["tail_slot_limit"]=o.tail_slots
+        result["admission_rule"]="Select from the edited top 500 only if the item was originally at ranks 501–2,000. Preserve all baseline candidates except the locked number of tail replacements."
+    if candidate_metrics:
+        result["candidate_metrics"]=candidate_metrics
+    if o.skip_rerank:
+        result["scope"]="Locked physically materialized LayerNorm edits, evaluated in retrieval only; the reranker was not run."
+        result["counts"]={k:totals[k] for k in ("test_queries","candidate_lists_changed","candidate_replacements")}
     o.out.write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(result),flush=True)
 
@@ -77,5 +129,10 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--mode",choices=("float_query_training","quantized_query_training"),default="float_query_training")
     p.add_argument("--queries",type=int,default=96)
+    p.add_argument("--test-offset",type=int)
+    p.add_argument("--skip-rerank",action="store_true")
+    p.add_argument("--tail-slots",type=int,choices=range(1,9),help="Use the edited model only to propose this many baseline tail swaps.")
+    p.add_argument("--rerank-judged-exact-only",action="store_true",help="Diagnostic: replay only lists newly admitting a known Exact.")
+    p.add_argument("--index-bits",type=int,choices=(0,6,8,10),help="Counterfactual serving precision; 0 uses unrounded vectors.")
     p.add_argument("--threads",type=int,default=2)
     run(p.parse_args())

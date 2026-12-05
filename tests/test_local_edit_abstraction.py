@@ -133,3 +133,11 @@ metrics = evaluate([0],primary,other,[{501:3,499:0}],("alternate",5,503,2,0.))
 assert metrics["net_known_exact"] == 1 and metrics["net_known_irrelevant"] == -1
 assert metrics["candidates_replaced"] == 2 and metrics["queries"] == 1
 """)
+
+    def test_weight_proposals_preserve_non_tail_slots_and_reserve(self):
+        self.check("""
+from esci_layernorm_head_replay import bounded_admit
+old = [1,2,3,4,5,6,7,8]
+assert bounded_admit(old,[20,8,3,7,6],2,k=5) == [1,2,3,8,7]
+assert bounded_admit(old,[9,1,2,3,4],2,k=5) == [1,2,3,4,5]
+""")

@@ -19,7 +19,7 @@ def esci_inputs(o, cfg):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     config = argparse.Namespace(cache=o.cache, model=o.model, threads=o.threads,
-                                esci_fit=512, esci_val=96, esci_test=256, esci_offset=6750)
+                                esci_fit=512, esci_val=96, esci_test=256, esci_offset=getattr(o,"esci_offset",6750))
     q, d, rel, group = module.esci_catalog(config, cfg)
     _, docs, _ = sample(o.cache, config.esci_fit, config.esci_val, config.esci_test, test_offset=config.esci_offset)
     return q, docs, d, rel, group

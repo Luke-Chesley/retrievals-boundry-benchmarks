@@ -190,7 +190,9 @@ def run(o):
         valid, fit = np.array(split[:32]), np.array(split[32:])
         test = np.array([i for i, s in enumerate(q) if held_out(s)])
     idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels)
-    validation_base = measure(score_ranks(raw[valid], quant_docs, levels, 500), truth, valid).mean(0)
+    baseline_validation_ranks=score_ranks(raw[valid],quant_docs,levels,500)
+    validation_base = measure(baseline_validation_ranks, truth, valid).mean(0)
+    trials=o.scale_trials or (1.,)
     test_queries = [q[i] for i in test]
     raw_test = forward_raw(ckpt, tokenizer, cfg, test_queries, o.threads)
     base_ranks = score_ranks(raw_test, quant_docs, levels, 500)
@@ -216,17 +218,30 @@ def run(o):
     if o.partial_guard:
         out["partial_guard_strength"] = o.partial_guard
         out["fit_protected_partial_pairs"] = int(protect.sum())
+    if o.validation_max_churn is not None:
+        out["validation_max_churn"]=o.validation_max_churn
+    if o.scale_trials:
+        out["locked_update_multipliers"]=o.scale_trials
     for name, mode in [("float_query_training", None), ("quantized_query_training", levels)]:
         variants = [{"l2": 0., "validation_deltas": [0., 0., 0., 0.], "delta": np.zeros((2, len(gamma)))}]
+        if o.validation_max_churn is not None:
+            variants[0]["validation_churn"]=0.
         def append(trained, r, support=None):
-            for steps, edit in trained.items():
-                current = raw[valid] + h[valid] * edit[0] + edit[1]
-                v = measure(score_ranks(current, quant_docs, levels, 500), truth, valid).mean(0) - validation_base
-                variant = {"l2": float(np.linalg.norm(edit)), "validation_deltas": v.tolist(), "delta": edit,
-                           "regularization": r, "steps": steps}
-                if support is not None:
-                    variant["support"] = support
-                variants.append(variant)
+            for steps, original in trained.items():
+                for scale in trials:
+                    edit=original if scale==1. else original*scale
+                    current = raw[valid] + h[valid] * edit[0] + edit[1]
+                    rank1=score_ranks(current,quant_docs,levels,500)
+                    v = measure(rank1, truth, valid).mean(0) - validation_base
+                    variant = {"l2": float(np.linalg.norm(edit)), "validation_deltas": v.tolist(), "delta": edit,
+                               "regularization": r, "steps": steps}
+                    if support is not None:
+                        variant["support"] = support
+                    if o.scale_trials:
+                        variant["update_multiplier"]=scale
+                    if o.validation_max_churn is not None:
+                        variant["validation_churn"]=sum(set(x)!=set(y) for x,y in zip(baseline_validation_ranks,rank1))/len(valid)
+                    variants.append(variant)
 
         for r in (.05, .5):
             history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard, pair, o.objective)
@@ -242,7 +257,8 @@ def run(o):
                 mt = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut,
                            o.partial_guard, pair, o.objective, support.reshape(history[120].shape))
                 append(mt, r, count)
-        eligible = [z for z in variants if z["validation_deltas"][1] >= -.0025 and z["validation_deltas"][2] >= -.0025]
+        eligible = [z for z in variants if z["validation_deltas"][1] >= -.0025 and z["validation_deltas"][2] >= -.0025
+                    and (o.validation_max_churn is None or z["validation_churn"]<=o.validation_max_churn)]
         pick = max(eligible, key=lambda z: (z["validation_deltas"][0], -z["l2"]))
         delta = pick["delta"]
         with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
@@ -288,4 +304,6 @@ if __name__ == "__main__":
     p.add_argument("--partial-guard", type=float, default=0.)
     p.add_argument("--objective", choices=["listwise", "pairwise"], default="listwise")
     p.add_argument("--sparse-support", type=int, nargs="+", default=[])
+    p.add_argument("--validation-max-churn",type=float,help="Reject trial patches moving more than this fraction of validation top-500 sets.")
+    p.add_argument("--scale-trials",type=float,nargs="+",help="Check multipliers of fitted parameter updates on validation only.")
     run(p.parse_args())

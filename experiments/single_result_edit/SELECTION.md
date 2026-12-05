@@ -1083,3 +1083,51 @@ for mode in pairwise listwise; do
     --out "$X/esci-minilm-8-$mode.json"
 done
 ```
+
+**Lock the 32 weights and change the serving condition.** On the original held-out cohort the Exact-recall gain remained **+0.510 points** without rounding, **+0.457** at six bits, and **+0.510** at ten bits; Substitute recall was lower in all three. On a new nonoverlapping 256-query ESCI slice with a separately sampled 17,456-title catalog, the same locked weights gained **+0.268 Exact-recall points**, with bootstrap interval **−0.242 to +1.126**, and **+0.116 Substitute-recall points**. All 256 candidate lists moved, with 8,791 total replacements. The observed Exact improvement was smaller and statistically uncertain on the fresh slice. [Locked precision controls](esci-minilm-8-pairwise-precision-control.json) · [Fresh-slice replay](esci-minilm-8-pairwise-transfer.json).
+
+**More weight on retaining Substitutes.** On the original split, increasing the Substitute guard to 0.8 or 2.0 did not eliminate the loss. The 0.8 guard produced a 16-weight quantization-aware edit with **+0.130 Exact / −0.052 Substitute** points. Frozen on the fresh slice, it gave **+0.417 Exact / +0.144 Substitute** points and 4,669 replacements; all 256 candidate sets still changed. These are exploratory settings, not a calibrated guarantee. [Guard 0.8](../quantized_weight_edit/esci-minilm-8-pairwise-guard-p8.json) · [Guard 2.0](../quantized_weight_edit/esci-minilm-8-pairwise-guard-2p0.json) · [16-weight fresh-slice replay](esci-minilm-8-pairwise-guard-transfer.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+for b in 0 6 10; do
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --queries 256 --index-bits "$b" --skip-rerank --out "/tmp/minilm-pairwise-precision-$b.json"
+done
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+  --test-offset 5500 --queries 256 --skip-rerank --out "$X/esci-minilm-8-pairwise-transfer.json"
+for g in .8 2.0; do
+  suffix="${g//./p}"
+  PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+    --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard "$g" --sparse-support 8 16 32 64 \
+    --out "$P/esci-minilm-8-pairwise-guard-$suffix.json"
+done
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise-guard-p8.json" \
+  --mode quantized_query_training --test-offset 5500 --queries 256 --skip-rerank \
+  --out "$X/esci-minilm-8-pairwise-guard-transfer.json"
+```
+
+**Hard cap on validation candidate churn.** Instead of accepting a patch that changes every list, I required that at most 10% of the 96 validation top-500 sets move. I checked six magnitudes per fitted proposal and support sizes of 8, 16 or 32 using the 0.8 Substitute guard. Seventeen of 72 float-trained and 14 of 72 quantization-aware nonzero proposals met the validation churn, Substitute and nDCG conditions. None improved validation Exact recall, so both modes correctly chose the unedited checkpoint. This is evidence for this bounded proposal family, not an impossibility result for low-churn training. [Validation churn constraint](../quantized_weight_edit/esci-minilm-8-pairwise-constrained-churn.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .8 --sparse-support 8 16 32 \
+  --validation-max-churn .10 --scale-trials 1 .1 .03 .01 .003 .001 \
+  --out "$P/esci-minilm-8-pairwise-constrained-churn.json"
+```
+
+**Use the trained weights only to propose two reserve substitutions.** I let the edited encoder nominate items originally ranked 501–2,000 that entered its own top 500, then let at most two of them replace the unedited list's tail. That preserved the first 498 candidate positions. It made 512 substitutions per 256-query slice. Exact recall@500 changed by **+0.130 points** on the original slice and **−0.036** on the fresh slice, with no Substitute-recall change on either. On the original split only one query gained a judged Exact candidate; on its matched reranker replay that item did enter the head. The fresh slice admitted no judged Exact. The fixed swap budget controlled churn, but largely removed the recall gain. [Two-slot policy and conditional head checks](esci-minilm-8-pairwise-two-slot-replay.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+for offset in 6750 5500; do
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --test-offset "$offset" --queries 256 --tail-slots 2 --skip-rerank --out "/tmp/pairwise-two-slots-$offset.json"
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --test-offset "$offset" --queries 256 --tail-slots 2 --rerank-judged-exact-only \
+    --out "/tmp/pairwise-two-slots-known-exact-$offset.json"
+done
+```
