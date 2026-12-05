@@ -913,3 +913,23 @@ PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --
   --structural-probe --tokens 5 --shortlist 32 --cap .65 --reranker-shortlist 24 --reranker-singletons \
   --min-exact-gain 2 --out "$X/esci-downstream-selected-edit-bge-joint.json"
 ```
+
+**Two-slot admission control under fixed singleton scores.** I rescored physical edits and explicit tail replacements using the same one-pair-at-a-time cross-encoder inference. This asks whether the desired gain is even available by changing only the selected candidates, without touching the retrieval checkpoint.
+
+| Target query | Known Exact before | Physical edit | Direct admission of both known items |
+| --- | ---: | --- | --- |
+| BGE #700 and #571 misses | 3 | 4 Exact, 0 Irrelevant; **41** candidates replaced | 4 Exact, 0 Irrelevant; **2** replaced |
+| MiniLM #1004 and #627 misses | 5 | 7 Exact, 1 Irrelevant; **66** replaced | 7 Exact, **0** Irrelevant; **2** replaced |
+
+In BGE, separate admissions produced no net Exact increase; together they added one, not the two demanded of the joint weight search. In MiniLM, the double gain survives context-independent scoring, but the known-item admission control gets the same gain with much less churn and removes the one known Irrelevant. Explicit admission is an oracle comparison: it assumes the two useful items have already been identified. It is not a deployable way to pick unknown relevant items. [Same-score-map controls](esci-two-item-singleton-admission-control.json).
+
+```sh
+X=experiments/single_result_edit
+for m in bge minilm; do
+  if [ "$m" = bge ]; then r=700; f=bge-head-aware; else r=1004; f=minilm-deep; fi
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model "$m" --target-rank "$r" \
+    --admission "$X/esci-reranker-wide-admission-$m.json" --siblings --shared-exact --singleton-scorer \
+    --explicit-siblings --probes 64 --recipes "$X/esci-downstream-selected-edit-$f.json" \
+    --out "/tmp/esci-shared-admission-$m.json"
+done
+```

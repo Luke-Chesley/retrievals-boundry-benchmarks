@@ -160,6 +160,12 @@ def run(o):
                 "other_test_queries_with_document_side_top10_order_changes":sum(not np.array_equal(orders0[ix][:10],orders1[ix][:10]) for ix in off_target),
                 "total_document_side_replacements_over_other_test_queries":sum(reindex_swaps)}
     if o.shared_exact:
+        if getattr(o,"explicit_siblings",False):
+            novel={r:j for r,j in sibling_items.items() if j not in exact}
+            for r,j in novel.items():
+                exact_sets[f"explicit-admission-{r}"]=np.r_[exact[:-1],j]
+            if len(novel)>1:
+                exact_sets["explicit-admission-all"]=np.r_[exact[:-len(novel)],list(novel.values())]
         ids=sorted({int(j) for inds in exact_sets.values() for j in inds})
         logits,_=rerank([(q[i],titles[j]) for j in ids],ce,tok,o.threads,want_hidden=False,
                         isolate_indices=range(len(ids)) if o.singleton_scorer else ())
@@ -203,6 +209,7 @@ if __name__=="__main__":
     p.add_argument("--recipe-rank",type=int,help="Within that same query, apply the recipe fitted to this sibling rank.")
     p.add_argument("--siblings",action="store_true",help="Record exact retrieval and cross-encoder changes for all known same-query opportunities.")
     p.add_argument("--shared-exact",action="store_true",help="Evaluate every exact candidate list using a single reranker score map.")
+    p.add_argument("--explicit-siblings",action="store_true",help="Include one-item and all-siblings tail-replacement controls in the shared exact replay.")
     p.add_argument("--singleton-scorer",action="store_true",help="Use context-independent one-pair reranker inference for the common exact score map.")
     p.add_argument("--probes",type=int,choices=range(1,65),nargs="+")
     run(p.parse_args())
