@@ -1190,3 +1190,20 @@ for m in float_query_training quantized_query_training; do
     --out "/tmp/minilm-graded500-selected-transfer-$m.json"
 done
 ```
+
+**The fresh-slice Exact loss persisted with singleton scoring.** Repeating the locked transfer with one pair per inference changed nine heads instead of ten. The observed Exact count still changed by one in and two out, for **net −1**. The extra known Irrelevant from standard batching did not reproduce (zero net). Therefore the fresh-slice Exact regression is not explained by batching alone; the Irrelevant change was sensitive to the scoring context. [Fresh-slice singleton replay](esci-pairwise-tail-gate-minilm-transfer-singleton.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_locked_tail_transfer.py" --cache cache \
+  --recipe "$X/esci-pairwise-tail-gate-minilm-reserve-only.json" --offset 5500 --rerank --rerank-singleton \
+  --out "$X/esci-pairwise-tail-gate-minilm-transfer-singleton.json"
+```
+
+**The learned gate's original-slice gain survived a different cross-encoder.** I replayed the same candidate lists for all 256 original held-out queries with the pinned BGE cross-encoder. Ten heads moved, with **two** judged Exact items entering and none leaving, and **one** known Irrelevant leaving. The original improvement was not unique to MiniLM as a reranker; its failure on new queries with MiniLM still limits the inference. [BGE head replay of the locked gate](esci-pairwise-tail-gate-minilm-reranked-bge.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate bge \
+  --fit-pool reserve-only --rerank --cross-encoder bge --out "$X/esci-pairwise-tail-gate-minilm-reranked-bge.json"
+```

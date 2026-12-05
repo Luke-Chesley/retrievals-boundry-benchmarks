@@ -10,6 +10,22 @@
 
 **What carried across retrievers:** On the same ESCI split, E5, BGE, and MiniLM left different judged misses that mattered to the frozen reranker. One MiniLM scalar surfaced two Exact products for one query (known Exact **5 → 7**), but the deeper item passed only one of four new wording variants. A BGE two-scalar composition did not beat its best single scalar under fixed singleton reranker scores. [Cross-model comparison](SELECTION.md#a-different-retriever-leaves-different-repair-opportunities) · [Ordered, reproducible coordinates](selection-records.json).
 
+**When a small edit is not a small intervention:** The 32-weight MiniLM pairwise fit improved Exact recall@500 on the original split and added two known Exact items in the served head, but displaced 8,443 candidates. Judged nDCG@500 did not improve consistently across two splits. The separate learned tail gate added four known Exact candidates on both splits, yet its served head moved from net **+3** Exact on the first split to **−1** on the second. [Stored weights and full head replay](esci-minilm-8-pairwise-head.json) · [Gate transfer](esci-pairwise-tail-gate-minilm-transfer.json).
+
+### Reproduce on CPU
+
+Run from the repository root. The dependency file includes the pinned ONNX, tokenizer and numerical packages. First runs fetch public model/data snapshots and build a reusable local cache. Weight recipes list zero-based initializer coordinates and signed stored deltas; the repository does not distribute modified checkpoints.
+
+```sh
+python -m pip install -r requirements-semantic-relevance.txt
+export PYTHONPATH=. OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=1
+python experiments/single_result_edit/reranker_esci_wide_admission.py --cache cache
+python experiments/single_result_edit/selection_records.py
+python -m unittest discover -s tests
+```
+
+The [selection guide](SELECTION.md) gives the exact command and artifact for each result, including negative controls. Comparisons distinguish recall, fixed candidate-set churn, graded retrieval rank, and the final reranker head.
+
 The original WANDS experiments use public Wayfair WANDS Exact judgments, frozen E5-small-v2 product vectors for all 42,994 items, and the actual ONNX query encoder. It considers one missed Exact item at a time, in three fixed original-rank bands (501–520, 555–590, 700–850). Each trial restarts from the same original weights. The target item is selected by rank and label before testing edits; this is not a random sample of every possible missed match. The changed parameter is one scalar in the last LayerNorm bias of the query path. No product embeddings are rebuilt.
 
 An additive final bias changes the pooled unnormalized query vector by the same offset. Since the query norm is constant across products for a given query, rank-changing crossings can be solved on raw dot products along each of the 384 possible single-coordinate edits. Candidate edits are audited as full ONNX forwards. Two selection policies use only non-test guard queries: smallest absolute edit versus least top-500 churn among feasible candidates, with top-ten order and magnitude breaking ties. One global edit changes the query checkpoint for all requests. The exact-query-routed comparison uses the *same* edited checkpoint only for the target and by construction serves the untouched checkpoint everywhere else; this is a targeted override, not evidence of transfer.
