@@ -1020,3 +1020,20 @@ X=experiments/single_result_edit
 PYTHONPATH=. python "$X/esci_tail_lookahead.py" --cache cache --queries 64 --reserve 8 \
   --out "$X/esci-tail-lookahead.json"
 ```
+
+**Measure candidate availability before blaming the selector.** The only E5 oracle opportunity was E5 rank #538, but BGE put it at **#155** and MiniLM at **#249**. No alternate top-100 gate could propose it. The reverse direction gave more coverage: E5 put all **three** BGE opportunities and all **seven** MiniLM opportunities in its top 100, while BGE supplied **four of seven** MiniLM opportunities there. These are retrospective coverage counts, not expected head lift. Simply changing the pairwise MiniLM gate's proposer from BGE to E5 still selected abstention on validation (250 fit pairs), so better supply was not enough for that fitted selector. [Oracle coverage](esci-oracle-supply.json) · [Alternate pairwise proposer](esci-pairwise-tail-gate-minilm-with-e5.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_oracle_supply.py" --cache cache --out "$X/esci-oracle-supply.json"
+PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate e5 \
+  --fit-pool reserve-only --out "$X/esci-pairwise-tail-gate-minilm-with-e5.json"
+```
+
+**The small MiniLM gain was not a batching artifact.** With the same locked selector and candidate sets, I switched the cross-encoder to one pair per inference across the full held-out cohort. Twelve heads changed instead of 11, but the known Exact gain was still **four in, one out**, with no known Irrelevant change. This corroborates the observed label counts on the same split; it does not establish transfer across new queries. [Singleton replay](esci-pairwise-tail-gate-minilm-reranked-singleton.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate bge \
+  --fit-pool reserve-only --rerank --rerank-singleton --out "$X/esci-pairwise-tail-gate-minilm-reranked-singleton.json"
+```
