@@ -72,7 +72,10 @@ def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=
     runtime=ort.InferenceSession(source,sess_options=opts,providers=["CPUExecutionProvider"])
     tk=Tokenizer.from_file(str(tokpath))
     tk.enable_truncation(max_length=TOKENS,strategy="longest_first")
-    tk.enable_padding(pad_id=tk.token_to_id("[PAD]"),pad_token="[PAD]")
+    pad = next((name for name in ("[PAD]","<pad>") if tk.token_to_id(name) is not None), None)
+    if pad is None:
+        raise ValueError("No supported padding token in the cross-encoder tokenizer")
+    tk.enable_padding(pad_id=tk.token_to_id(pad),pad_token=pad)
     logits=np.empty(len(pairs),np.float32)
     hidden=np.empty((len(pairs),384),np.float32) if want_hidden else None
     tag=signature(pairs,model) if cache else None

@@ -12,6 +12,23 @@ from token_embedding_edit import WORD
 from token_two_sided_eligibility import esci_inputs
 from verifier_cache import assets, run as rerank
 
+BGE_RERANKER_ID="Xenova/bge-reranker-base"
+BGE_RERANKER_REV="cbd4c47f870c4bb77534e06b8853de9c6e958b82"
+
+
+def reranker_assets(cache, name):
+    if name=="minilm":
+        return assets(cache)
+    if name!="bge":
+        raise ValueError(f"Unrecognized cross-encoder: {name}")
+    from benchmark import download
+    folder=cache/"models"/f"ce-bge-{BGE_RERANKER_REV[:8]}"
+    url=f"https://huggingface.co/{BGE_RERANKER_ID}/resolve/{BGE_RERANKER_REV}/"
+    model,tok=folder/"ranker.onnx",folder/"tokenizer.json"
+    download(url+"onnx/model_quantized.onnx",model)
+    download(url+"tokenizer.json",tok)
+    return model,tok
+
 
 def run(o):
     import onnx
@@ -43,7 +60,8 @@ def run(o):
     [(_,i,base,item)]=[r for r in recovered if o.target_rank is None or r[0]==o.target_rank]
     sibling_items={rr:j for rr,qi,_,j in recovered if qi==i}
     y=truth[i]
-    ce,tok=assets(o.cache)
+    cross=getattr(o,"reranker","minilm")
+    ce,tok=reranker_assets(o.cache,cross)
     train=np.random.default_rng(o.seed).choice(len(d),min(8000,len(d)),replace=False)
     centers=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=o.seed)
                  .fit(d[train]).cluster_centers_)
@@ -183,6 +201,9 @@ def run(o):
                     str(r):served.index(j)+1 if j in served else None for r,j in sibling_items.items()}
         out["shared_exact_reranker"]={"scored_union":len(ids),"states":states,
                                       "batch_policy":"one pair per inference" if o.singleton_scorer else "standard length-sorted batches"}
+    if cross!="minilm":
+        out["reranker"]={"model":BGE_RERANKER_ID,"revision":BGE_RERANKER_REV}
+        out["scope"]=out["scope"].replace("the frozen MiniLM head","the reference MiniLM head")+" Replayed with the pinned alternate cross-encoder."
     if o.model != "e5":
         out["retriever"]=o.model
     if o.target_rank is not None:
@@ -205,6 +226,7 @@ if __name__=="__main__":
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--seed",type=int,default=971)
     p.add_argument("--model",choices=("e5","bge","minilm"),default="e5")
+    p.add_argument("--reranker",choices=("minilm","bge"),default="minilm")
     p.add_argument("--target-rank",type=int,help="Select a unique oracle candidate by its original rank.")
     p.add_argument("--recipe-rank",type=int,help="Within that same query, apply the recipe fitted to this sibling rank.")
     p.add_argument("--siblings",action="store_true",help="Record exact retrieval and cross-encoder changes for all known same-query opportunities.")

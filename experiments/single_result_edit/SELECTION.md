@@ -1037,3 +1037,33 @@ X=experiments/single_result_edit
 PYTHONPATH=. python "$X/esci_pairwise_tail_gate.py" --cache cache --primary minilm --alternate bge \
   --fit-pool reserve-only --rerank --rerank-singleton --out "$X/esci-pairwise-tail-gate-minilm-reranked-singleton.json"
 ```
+
+### Replay the same weight edits with a different cross-encoder
+
+I froze the physical edits and exact candidate lists, then replaced the MiniLM cross-encoder with [BAAI BGE reranker-base](https://huggingface.co/BAAI/bge-reranker-base) using the [pinned quantized ONNX export](https://huggingface.co/Xenova/bge-reranker-base/blob/cbd4c47f870c4bb77534e06b8853de9c6e958b82/onnx/model_quantized.onnx). For each query, I scored a single union of baseline, physical edit, and explicit admissions one pair at a time, keeping the same 96-token policy. This tests scorer transfer on deliberately chosen cases, not new queries.
+
+| Frozen retriever and edit target | Repaired items under the BGE reranker | Known Exact before → after |
+| --- | --- | ---: |
+| E5 #538 | #9 | 4 → 5 |
+| MiniLM #894 | #1 | 0 → 1 |
+| MiniLM #1004 and same-query #627 | #5 and #14; only the deeper item entered the head | 3 → 4 |
+| BGE #700 and same-query #571 | #7 and #8 | 2 → 4 |
+
+All four edits still helped the preselected target with the second scorer, but the same candidate change did not give the same number of additional Exact results. In these tests the known-Irrelevant count did not change. The exact-key admission controls matched the same known Exact gains with one or two candidate swaps. [Frozen reranker crossover](esci-locked-weight-edit-cross-encoder-transfer.json).
+
+```sh
+X=experiments/single_result_edit
+for r in 538 894 1004 700; do
+  m=minilm; f="esci-downstream-selected-edit-minilm.json"
+  case "$r" in
+    538) m=e5; f="esci-downstream-selected-edit-query.json" ;;
+    1004) f="esci-downstream-selected-edit-minilm-deep.json" ;;
+    700) m=bge; f="esci-downstream-selected-edit-bge-head-aware.json" ;;
+  esac
+  a="esci-reranker-wide-admission-$m.json"
+  if [ "$m" = e5 ]; then a=esci-reranker-wide-admission.json; fi
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model "$m" --reranker bge \
+    --target-rank "$r" --admission "$X/$a" --siblings --shared-exact --singleton-scorer \
+    --explicit-siblings --probes 64 --recipes "$X/$f" --out "/tmp/esci-locked-alt-reranker-$r.json"
+done
+```
