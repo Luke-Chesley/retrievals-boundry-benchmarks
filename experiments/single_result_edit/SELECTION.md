@@ -121,3 +121,24 @@ In a standalone target-query batch the same BGE edit again reached **500**: it a
 **BGE cutoff buffer and shared-index control.** Prespecifying a rank-490 target selected the **same** word-table coordinate **[27238, 380]**, with a larger stored change (**−0.04652114**). It reached **490** in both the primary replay and a standalone target batch, again without changing any of the 1,503 guarded query embeddings or the 1,500 reserved embeddings. The same token exposure audit applies: the magnitude does not change which queries can read the row. In the target query, four candidates were replaced.
 
 The row was present in **14 WANDS title encodings**. When those products were re-encoded with the patched model, rather than holding the index fixed, the target remained at 500 (or 490 with the buffer), but every other benchmark query had a changed score row. Three additional top-500 lists changed in the buffered case. A fixed query-side patch and a shared-model reindex are not equivalent interventions. [Buffered BGE replay](token-embedding-bge-buffered.json) · [standalone target check](token-embedding-bge-buffered-detail.json) · [original reindex control](token-embedding-bge-reindex.json) · [buffered reindex control](token-embedding-bge-buffered-reindex.json).
+
+### Can the vocabulary row be absent on both sides?
+
+A stricter selector uses only rows absent from both the other query tokens **and all indexed title tokens**, before attempting an edit. That would make the frozen-query isolation structurally compatible with reusing the edited model to encode these same titles. Eligibility is not evidence that any coordinate in the row can fix the rank.
+
+| Encoder / catalog | Baseline miss band | Design queries with judged Exact miss | At least one token absent on both sides |
+|---|---:|---:|---:|
+| [BGE / full WANDS](token-two-sided-eligibility-bge.json) | 501–520 / 521–600 / 601–2,000 | 14 / 23 / 49 | 0 / 0 / 0 |
+| [E5 / full WANDS](token-two-sided-eligibility-e5.json) | 501–520 / 521–600 / 601–2,000 | 10 / 20 / 49 | 0 / 0 / 1 |
+| [E5 / sampled ESCI](token-two-sided-eligibility-esci.json) | 501–520 / 521–600 / 601–2,000 | 7 / 18 / 78 | 1 / 2 / 5 |
+
+A query may count in more than one band. The near-band WANDS searches both returned no eligible target. The sole E5/WANDS eligible case in the deeper band was rank **1,915**; the finite-difference search on that row found no one-coordinate repair within the tested cap. [WANDS deep control](token-embedding-e5-deep-both-sides.json).
+
+The two-sided guarantee is conditional on the **actual indexed fields and tokenizer settings**. Absence from these title sequences does not imply absence from a production index built from descriptions, tags, or a newer catalog.
+
+**A two-sided repair on sampled ESCI.** The rarity-first selector found one eligible rank-518 Exact miss before testing any weight. A single E5 word-table scalar **[27006, 359]**, changed by **−0.02312853**, promoted it to **500**. The edited token row was absent from all **17,324** sampled title inputs. The other **1,887** design query embeddings and **1,500** reserved retail query embeddings were physically unchanged. This is an example with both lookup routes protected on the tested sample, not a claim that arbitrary missed items permit it. [Physical ESCI edit](token-embedding-esci-both-sides-local.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_two_sided_eligibility.py --cache cache --model e5 --dataset esci --out experiments/single_result_edit/token-two-sided-eligibility-esci.json
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model e5 --dataset esci --target-rule rare --require-absent-doc-token --near-only --allow-all-fit-targets --tokens 2 --out experiments/single_result_edit/token-embedding-esci-both-sides-local.json
+```

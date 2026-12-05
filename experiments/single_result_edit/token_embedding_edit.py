@@ -10,6 +10,7 @@ import numpy as np
 from model_crossover import setup
 from run import K, make_target, rank, raw_vectors, stable_top, top500, unit
 from semantic_relevance import normalized_query, sample
+from token_two_sided_eligibility import esci_inputs
 from wands_transfer import data, held_out, wands_embeddings
 
 WORD = "embeddings.word_embeddings.weight"
@@ -45,13 +46,17 @@ def run(o):
     from onnx.numpy_helper import from_array, to_array
     from tokenizers import Tokenizer
 
-    q, docs, _, rel, _, _ = data(o.cache)
     cfg = json.loads(Path("models.json").read_text())[o.model]
-    if o.model == "bge":
-        o.dataset = "wands"
-        _, d, _, _ = setup(o, cfg)
+    if o.dataset == "esci":
+        q, docs, d, rel, groups = esci_inputs(o, cfg)
+        fit_ids = groups["fit"]
     else:
-        _, d = wands_embeddings(o.cache, q, docs, o.threads)
+        q, docs, _, rel, _, _ = data(o.cache)
+        if o.model == "bge":
+            _, d, _, _ = setup(o, cfg)
+        else:
+            _, d = wands_embeddings(o.cache, q, docs, o.threads)
+        fit_ids = [i for i, s in enumerate(q) if not held_out(s)]
     f = o.cache / "models" / (o.model + "-" + cfg["revision"][:8])
     ckpt = f / "model.onnx"
     src = onnx.load(str(ckpt))
@@ -59,16 +64,27 @@ def run(o):
     table = to_array(word_param).copy()
     width = table.shape[1]
     tk = Tokenizer.from_file(str(f / "tokenizer.json"))
-    tk.enable_truncation(max_length=64)
+    tk.enable_truncation(max_length=128 if o.dataset == "esci" else 64)
     tk.enable_padding(pad_id=tk.token_to_id("[PAD]"), pad_token="[PAD]")
     prefix = cfg["query_prefix"]
     prefix_ids = set(tk.encode(prefix).ids)
+
+    def real_raw(path_or_bytes, qs):
+        # The tokenizer above carries the dataset-specific 64/128-token limit.
+        return raw_vectors(path_or_bytes, tk, cfg, qs, o.threads)
+
     corpus_tokens = set()
     if o.require_absent_doc_token:
         for start in range(0, len(docs), 512):
             for row in tk.encode_batch([cfg["doc_prefix"] + x for x in docs[start:start + 512]]):
                 corpus_tokens.update(row.ids)
-    fit, _, _ = sample(o.cache, o.guard + 50, 32, o.audit + 50, test_offset=4000)
+    if o.dataset == "esci":
+        fit, _, _ = sample(o.cache, 32, 32, o.guard + 50, test_offset=4000)
+        audit_source, _, _ = sample(o.cache, 32, 32, o.audit + 50, test_offset=2000)
+        extra_source, audit_source = fit["test"]["titles"], audit_source["test"]["titles"]
+    else:
+        fit, _, _ = sample(o.cache, o.guard + 50, 32, o.audit + 50, test_offset=4000)
+        extra_source, audit_source = fit["fit"]["titles"], fit["test"]["titles"]
     seen = {normalized_query(s) for s in q}
 
     def unique(rows, cap):
@@ -84,24 +100,25 @@ def run(o):
             raise ValueError("Insufficient distinct query strings")
         return result
 
-    external = unique(fit["fit"]["titles"], o.guard)
-    independent = unique(fit["test"]["titles"], o.audit)
+    external = unique(extra_source, o.guard)
+    independent = unique(audit_source, o.audit)
     guard_strings = q + external
     support_ids = [set(tk.encode(prefix + s).ids) for s in guard_strings]
-    baseline = raw_vectors(str(ckpt), tk, cfg, guard_strings, o.threads)
+    baseline = real_raw(str(ckpt), guard_strings)
     base_scores = unit(baseline[:len(q)]) @ d.T
-    design = sorted((i for i, s in enumerate(q) if not held_out(s)),
+    design = sorted(fit_ids,
                     key=lambda i: hashlib.sha256(("single-beta-guard:" + normalized_query(q[i])).encode()).digest())
     picked = []
     frequency = Counter(j for ids in support_ids for j in ids)
-    bands = [(501, 520)] if o.near_only else [(501, 520), (555, 590)]
+    bands = [tuple(o.rank_band)] if o.rank_band else ([(501, 520)] if o.near_only else [(501, 520), (555, 590)])
+    target_pool = design if o.allow_all_fit_targets else design[32:]
     for lo, hi in bands:
         used_queries = {i for _, i, _ in picked}
         if o.target_rule == "rank":
-            selected = make_target(unit(baseline[:len(q)]), d, design[32:], rel, lo, hi, used_queries)
+            selected = make_target(unit(baseline[:len(q)]), d, target_pool, rel, lo, hi, used_queries)
         else:
             eligible = []
-            for qi in design[32:]:
+            for qi in target_pool:
                 words = support_ids[qi] - prefix_ids - corpus_tokens
                 if qi in used_queries or not words:
                     continue
@@ -127,6 +144,12 @@ def run(o):
            "document_index": len(d), "targets": []}
     if o.model != "e5":
         out["model"] = o.model
+    if o.dataset != "wands":
+        out["dataset"] = o.dataset
+    if o.rank_band:
+        out["target_rank_band"] = o.rank_band
+    if o.allow_all_fit_targets:
+        out["allow_all_fit_targets"] = True
     if o.require_absent_doc_token:
         out["require_token_absent_from_all_index_titles"] = True
     if o.target_rule != "rank":
@@ -234,14 +257,14 @@ def run(o):
                 continue
             init.CopyFrom(from_array(patched, WORD))
             proto = m.SerializeToString()
-            physical = raw_vectors(proto, tk, cfg, guard_strings, o.threads)
+            physical = real_raw(proto, guard_strings)
             if rank(unit(physical[i][None])[0] @ d.T, item) > o.target_cut:
                 continue
             unrelated = np.arange(len(guard_strings)) != i
             equal = np.all(physical == baseline, axis=1)
             untriggered = np.array([token not in v for v in support_ids])
-            test0 = raw_vectors(str(ckpt), tk, cfg, independent, o.threads)
-            test1 = raw_vectors(proto, tk, cfg, independent, o.threads)
+            test0 = real_raw(str(ckpt), independent)
+            test1 = real_raw(proto, independent)
             test_delta = np.flatnonzero(np.any(test0 != test1, axis=1))
             if len(test_delta):
                 original_rank = top500(unit(test0[test_delta]) @ d.T)
@@ -272,12 +295,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
     p.add_argument("--model", choices=["e5", "bge"], default="e5")
+    p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-edit.json"))
     p.add_argument("--guard", type=int, default=1024)
     p.add_argument("--audit", type=int, default=1500)
     p.add_argument("--tokens", type=int, default=3)
     p.add_argument("--target-rule", choices=["rank", "rare"], default="rank")
     p.add_argument("--near-only", action="store_true")
+    p.add_argument("--rank-band", nargs=2, type=int)
+    p.add_argument("--allow-all-fit-targets", action="store_true")
     p.add_argument("--rank-guard", action="store_true")
     p.add_argument("--target-cut", type=int, default=K)
     p.add_argument("--require-absent-doc-token", action="store_true")

@@ -3261,6 +3261,7 @@
       "after": 500,
       "artifact": "token-embedding-edit.json",
       "before": 504,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 1,
@@ -3283,6 +3284,7 @@
       "after": 500,
       "artifact": "token-embedding-edit.json",
       "before": 555,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 0,
@@ -3305,6 +3307,7 @@
       "after": 500,
       "artifact": "token-embedding-rare-target.json",
       "before": 509,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 1,
@@ -3327,6 +3330,7 @@
       "after": 500,
       "artifact": "token-embedding-ranked-guards.json",
       "before": 504,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 2,
@@ -3349,6 +3353,7 @@
       "after": 500,
       "artifact": "token-embedding-ranked-guards.json",
       "before": 555,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 0,
@@ -3371,6 +3376,7 @@
       "after": 490,
       "artifact": "token-embedding-buffered.json",
       "before": 504,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "e5",
       "reserved_retail_rows_changed": 1,
@@ -3393,6 +3399,7 @@
       "after": 500,
       "artifact": "token-embedding-bge-rare.json",
       "before": 514,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "bge",
       "reserved_retail_rows_changed": 0,
@@ -3415,6 +3422,7 @@
       "after": 490,
       "artifact": "token-embedding-bge-buffered.json",
       "before": 514,
+      "dataset": "wands",
       "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "model": "bge",
       "reserved_retail_rows_changed": 0,
@@ -3430,6 +3438,29 @@
             380
           ],
           -0.0465211421251297
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-both-sides-local.json",
+      "before": 518,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            27006,
+            359
+          ],
+          -0.023128533735871315
         ]
       ]
     },

@@ -122,7 +122,7 @@ def export():
                    "target_rule": "preselected inversion", "shortlist": a["tested_quantized_candidates"],
                    "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
     for artifact in ("token-embedding-edit.json", "token-embedding-rare-target.json",
-                     "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json"):
+                     "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json", "token-embedding-esci-both-sides-local.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
@@ -133,7 +133,7 @@ def export():
                              "selector": t.get("selector", "least guard token coverage then smallest required change"),
                              "target_rule": a.get("target_rule", "preselected baseline miss"),
                              "before": t["rank_before"], "after": r["rank_after"], "tensor": a["tensor"], "model": a.get("model", "e5"),
-                             "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],
+                             "dataset": a.get("dataset", "wands"), "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],
                              "selection_guards": r["other_guard_rows"], "selection_guards_with_token": r["other_guards_with_token"],
                              "reserved_retail_rows_changed": r["reserved_external_rows_changed"]})
     events = load("quantized-event-map.json")
