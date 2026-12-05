@@ -139,3 +139,18 @@ PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache --compare-cuto
 ```
 
 **Result.** The four prior controls reproduced exactly. The soft-rank arm selected 16 stored LayerNorm scales, on the 16-coordinate / L1 0.24 first-round proposal; all predicted fit guard floors held. Its physical +0.087-point validation Exact gain tied the four controls and needed 172 validation replacements, compared with 89 for the actual-cutoff patch. Exact and Substitute recall were unchanged on both held-out cohorts, but the edit replaced 326 original and 124 fresh slots, more than each matched control. It added one known Irrelevant on the original and none on the fresh set. Original judged nDCG@500 was down 0.028 points (paired 95% interval −0.058 to −0.004 points). [Five-arm report, exact stored edits and intervals](minilm-soft-rank-crossing-lp.json).
+
+### Expanded fit bank on the same catalog
+
+The earlier cutoff arms could only learn from a judged Exact miss if the fit query also had a judged weak incumbent. The actual-cutoff method doesn't need that weak label. This ablation fits four nested Exact target banks: the original judged-eligibility policy; all eligible misses on the original 2,048 fit queries; then up to 2,048 or 4,096 more official training queries from after the original fit and validation samples. Exclude every normalized query already in the original fit, validation, or test cohorts. Project judgments onto the unchanged shared 52,056-title index and accept at most three known Exact products per query from baseline ranks 501–1,000. Additional products are never indexed, and unjudged candidates receive no target grades. Each target competes against the original rank-500 score.
+
+Only the fit target bank changes. The L1 grid, baseline-gradient support order, protected fit margins from the original 2,048 queries, physical validation and holdout queries stay fixed. Fit one LP per support/budget combination and select by validation Exact recall, using the same Substitute, nDCG and Irrelevant guardrails as the matched cutoff study. Compare to identity and replay up to three distinct simulated finalists per bank physically. Additional query ranks are computed in 256-row chunks to bound score-matrix memory.
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_expanded_cutoff_lp.py" --cache cache \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --extra-fit 4096 --out "$P/minilm-expanded-fit-bank-lp.json"
+```
+
+**Result.** The judged-eligible control reproduced the prior actual-cutoff weights and held-out metrics exactly. Banks yielded **134, 504, 538, and 575** pairs across **86, 352, 381, and 413** fit queries, respectively. Of the 4,096 new queries, 61 provided a qualifying Exact miss after fixed-index projection and ranking. The original-only broader bank chose identity. The half and full expansions chose 35 and 34 stored scales under L1 0.48, versus eight at L1 0.08 for the control. All nonidentity winners gained the same **+0.087 Exact recall points** in physical validation. The full expansion moved 525 original / 196 fresh slots, admitted two more known Irrelevant on original and one on fresh, gained **+0.056 original Exact points** (paired 95% interval **[0.000,+0.167]**), and gained neither Exact on fresh nor Substitute on either. The half expansion gained no Exact on either cohort. This is not a robust improvement, and the full reranker and third-window audit are in progress. [First-stage results and all stored weights](minilm-expanded-fit-bank-lp.json).

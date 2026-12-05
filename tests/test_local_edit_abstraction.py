@@ -384,3 +384,15 @@ e=np.eye(2)*1e-6
 fd=np.asarray([(smooth_crossing(m+a@x,a,.02,498,500)[0]-smooth_crossing(m-a@x,a,.02,498,500)[0])/2e-6 for x in e])
 assert np.allclose(g,fd,rtol=1e-7)
 """)
+
+    def test_expanded_miss_bank_requires_exact_but_not_a_judged_weak_rival(self):
+        self.check("""
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_expanded_cutoff_lp import all_targets
+from fit_refreshed_margin_lp import targets
+ranks=np.tile(np.arange(1000),(2,1))
+truth=[{499:3,500:3,501:2,510:3,550:3,999:3},{3:0,990:2}]
+assert all_targets(ranks,truth)=={0:[500,510,550]}
+assert targets(ranks,truth)==({}, {})
+""")

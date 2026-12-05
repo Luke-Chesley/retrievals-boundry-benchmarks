@@ -499,6 +499,16 @@ def export():
                              "target_rule":"fit-only judged Exact at baseline ranks 501–1000 "+rule,
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
+    expanded = ROOT.parent/"quantized_weight_edit"/"minilm-expanded-fit-bank-lp.json"
+    if expanded.exists():
+        a = json.loads(expanded.read_text())
+        for label, trial in a["methods"].items():
+            if trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+expanded.name,
+                             "method":"expand fit target window without reindexing, use the frozen gradient support order and incumbent floors, then physically validate actual rank-500 margins",
+                             "target_rule":"judged Exact at baseline ranks 501–1000 versus grade-free score at rank 500",
+                             "arm":label,"support_budget":trial["chosen"]["support"],
+                             "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue

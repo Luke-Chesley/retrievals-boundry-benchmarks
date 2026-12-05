@@ -100,6 +100,19 @@ def prepare(o):
     y_fresh=project_judgments(fresh,fresh_ids,ids)
     q["fresh"]=[fresh["titles"][i] for i in picked]
     y["fresh"]=[y_fresh[i] for i in picked]
+    extra_fit=getattr(o,"extra_fit",0)
+    if extra_fit:
+        expanded,_,_,expanded_ids=sample(
+            o.cache,s["fit"]+s["val"]+extra_fit,s["val"],s["test"],
+            test_offset=s["test_offset"],return_ids=True)
+        extra=expanded["fit"]
+        occupied={normalized_query(t) for texts in q.values() for t in texts}
+        selected=[i for i,t in enumerate(extra["titles"]) if normalized_query(t) not in occupied]
+        if len(selected)>extra_fit:
+            raise ValueError("Expanded fit sample has an unexpected overlap")
+        labels=project_judgments(extra,expanded_ids,ids)
+        q["extra_fit"]=[extra["titles"][i] for i in selected]
+        y["extra_fit"]=[labels[i] for i in selected]
     folder=o.cache/"models"/(name+"-"+cfg["revision"][:8])
     ckpt,tok=folder/"model.onnx",folder/"tokenizer.json"
     g,_,(gamma,beta)=model_info(ckpt,allow_zero=True)
