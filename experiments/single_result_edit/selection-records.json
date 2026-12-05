@@ -971,6 +971,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -988,6 +989,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1005,6 +1007,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1022,6 +1025,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1039,6 +1043,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1056,6 +1061,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1073,6 +1079,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1090,6 +1097,7 @@
       "method": "least exposed target-document token row, then signed two-pair margin screen",
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 47,
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1109,6 +1117,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1128,6 +1137,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1147,6 +1157,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1166,6 +1177,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "row_index_by_exposure": 0,
       "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1185,6 +1197,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1204,6 +1217,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1223,6 +1237,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1242,6 +1257,7 @@
       "other_pair_scores_changed": 0,
       "physical_batch_size": 1,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1267,6 +1283,7 @@
         "standard_rank": 7
       },
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1292,6 +1309,7 @@
         "standard_rank": 7
       },
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1317,6 +1335,7 @@
         "standard_rank": 7
       },
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1342,6 +1361,7 @@
         "standard_rank": 7
       },
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1367,6 +1387,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 7
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1392,6 +1413,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 7
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1417,6 +1439,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 7
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1442,6 +1465,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 7
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1460,6 +1484,7 @@
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1478,6 +1503,7 @@
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1496,6 +1522,7 @@
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1514,6 +1541,7 @@
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1530,6 +1558,7 @@
       "before": 6,
       "catalog_titles_reading_row": 1,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 1,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1539,6 +1568,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 5
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1555,6 +1585,7 @@
       "before": 6,
       "catalog_titles_reading_row": 1,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 1,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1564,6 +1595,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 5
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1580,6 +1612,7 @@
       "before": 9,
       "catalog_titles_reading_row": 2,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 4,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1589,6 +1622,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 9
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1605,6 +1639,7 @@
       "before": 9,
       "catalog_titles_reading_row": 2,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 4,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1614,6 +1649,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 9
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1630,6 +1666,7 @@
       "before": 6,
       "catalog_titles_reading_row": 1,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 6,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1639,6 +1676,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 4
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1655,6 +1693,7 @@
       "before": 6,
       "catalog_titles_reading_row": 1,
       "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "near_census_index": 6,
       "other_candidate_inputs_reading_row": 0,
       "other_pair_scores_changed": 0,
       "partial_isolation": {
@@ -1664,6 +1703,7 @@
         "selectively_routed_batch_calls": 12,
         "standard_rank": 4
       },
+      "row_index_by_exposure": 0,
       "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
       "tensor": "bert.embeddings.word_embeddings.weight_quantized",
       "weights_in_stored_byte_steps": [
@@ -1671,6 +1711,1191 @@
           21868,
           85,
           -96
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "esci-reranker-near-demote-beam-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          291,
+          64
+        ],
+        [
+          18808,
+          335,
+          -8
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "esci-reranker-near-demote-beam-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          7,
+          8
+        ],
+        [
+          18808,
+          222,
+          64
+        ],
+        [
+          18808,
+          281,
+          -8
+        ],
+        [
+          18808,
+          291,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "esci-reranker-near-demote-beam-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          7,
+          8
+        ],
+        [
+          18808,
+          162,
+          64
+        ],
+        [
+          18808,
+          201,
+          -24
+        ],
+        [
+          18808,
+          222,
+          64
+        ],
+        [
+          18808,
+          281,
+          -8
+        ],
+        [
+          18808,
+          291,
+          64
+        ],
+        [
+          18808,
+          335,
+          -8
+        ],
+        [
+          18808,
+          381,
+          -24
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-beam-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          31,
+          24
+        ],
+        [
+          12081,
+          104,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-beam-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          32,
+          -24
+        ],
+        [
+          12081,
+          127,
+          -8
+        ],
+        [
+          12081,
+          204,
+          -8
+        ],
+        [
+          12081,
+          336,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-beam-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "method": "bounded two-pair beam after catalog-aware title-row selection",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          26,
+          8
+        ],
+        [
+          12081,
+          31,
+          24
+        ],
+        [
+          12081,
+          32,
+          -24
+        ],
+        [
+          12081,
+          80,
+          8
+        ],
+        [
+          12081,
+          104,
+          8
+        ],
+        [
+          12081,
+          127,
+          -8
+        ],
+        [
+          12081,
+          163,
+          8
+        ],
+        [
+          12081,
+          204,
+          -8
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          203,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          225,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 8,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          203,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          96
+        ],
+        [
+          18808,
+          203,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 16,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          96
+        ],
+        [
+          18808,
+          93,
+          8
+        ],
+        [
+          18808,
+          203,
+          96
+        ],
+        [
+          18808,
+          257,
+          -64
+        ]
+      ]
+    },
+    {
+      "after": 23,
+      "artifact": "esci-reranker-near-demote-aligned-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          39,
+          8
+        ],
+        [
+          18808,
+          46,
+          96
+        ],
+        [
+          18808,
+          93,
+          8
+        ],
+        [
+          18808,
+          203,
+          96
+        ],
+        [
+          18808,
+          225,
+          64
+        ],
+        [
+          18808,
+          232,
+          8
+        ],
+        [
+          18808,
+          257,
+          -64
+        ],
+        [
+          18808,
+          271,
+          -64
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          323,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          239,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          239,
+          -64
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          55,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          55,
+          96
+        ],
+        [
+          12081,
+          377,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          115,
+          -8
+        ],
+        [
+          12081,
+          323,
+          64
+        ],
+        [
+          12081,
+          361,
+          96
+        ],
+        [
+          12081,
+          377,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-aligned-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "initial_signed_step": 32,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 4,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          55,
+          96
+        ],
+        [
+          12081,
+          61,
+          -96
+        ],
+        [
+          12081,
+          104,
+          96
+        ],
+        [
+          12081,
+          115,
+          -8
+        ],
+        [
+          12081,
+          239,
+          -96
+        ],
+        [
+          12081,
+          323,
+          64
+        ],
+        [
+          12081,
+          361,
+          96
+        ],
+        [
+          12081,
+          377,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-near-demote-full-byte-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          135
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-full-byte-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          213,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-full-byte-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          225,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 8,
+      "artifact": "esci-reranker-near-demote-full-byte-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          203,
+          123
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-shrink-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "two-byte amplitude grid and refinement against the routed cutoff, then minimize total step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          52
+        ],
+        [
+          18808,
+          203,
+          26
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-near-demote-shrink-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "two-byte amplitude grid and refinement against the routed cutoff, then minimize total step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          51
+        ],
+        [
+          18808,
+          203,
+          28
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-shrink-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "two-byte amplitude grid and refinement against the routed cutoff, then minimize total step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          36
+        ],
+        [
+          18808,
+          203,
+          44
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-dose-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "sweep the entire stored byte at a fixed successful coordinate and minimize absolute step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          93
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-dose-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "sweep the entire stored byte at a fixed successful coordinate and minimize absolute step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          98
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-near-demote-dose-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 32,
+      "method": "sweep the entire stored byte at a fixed successful coordinate and minimize absolute step",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          99
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-near-demote-serving-limit-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          46,
+          135
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-serving-limit-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          213,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-serving-limit-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          225,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 8,
+      "artifact": "esci-reranker-near-demote-serving-limit-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "initial_signed_step": 64,
+      "method": "singleton token perturbation against the frozen full-list cutoff",
+      "near_census_index": 1,
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "row_index_by_exposure": 0,
+      "screen_token_limit": 96,
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          203,
+          123
         ]
       ]
     }

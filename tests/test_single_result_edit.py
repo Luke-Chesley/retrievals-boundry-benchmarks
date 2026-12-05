@@ -57,3 +57,29 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(groups[1:3], [[2], [6]])
         self.assertEqual(groups[3:], [ids[BATCH:2 * BATCH], ids[2 * BATCH:]])
         self.assertEqual(sorted(i for group in groups for i in group), ids)
+
+    def test_aligned_selector_matches_physical_margin_in_both_replicas(self):
+        import json
+
+        for i in (1, 4):
+            a = json.loads((p.parent / f"esci-reranker-near-demote-aligned-{i}.json").read_text())
+            for row in a["physical"] + a["bounded_same_row_combinations"]:
+                self.assertEqual(row["screened_isolated_margin"], row["physical_margin_against_original_cutoff"])
+                self.assertEqual(row["other_pair_scores_changed"], 0)
+            two = a["bounded_same_row_combinations"][0]
+            self.assertEqual(two["bytes"], 2)
+            self.assertEqual(two["target_top10"], i == 4)  # harder replica still fails
+
+    def test_exhaustive_byte_dose_can_be_nonmonotonic(self):
+        import json
+
+        result = json.loads((p.parent / "esci-reranker-near-demote-dose-1.json").read_text())["dose_sweep"]
+        passing = result["passing_steps"]
+        self.assertEqual(result["number_of_stored_values_checked"], 256)
+        self.assertIn(93, passing)
+        self.assertNotIn(96, passing)
+        self.assertIn(98, passing)
+        best = result["best_absolute_steps"][0]
+        self.assertEqual(abs(best["stored_integer_step"]), min(map(abs, passing)))
+        self.assertEqual(best["actual_rank"], 11)
+        self.assertEqual(best["other_pair_scores_changed"], 0)

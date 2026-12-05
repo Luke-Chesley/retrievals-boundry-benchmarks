@@ -176,13 +176,28 @@ def export():
                      "esci-reranker-document-token-demote-selective.json",
                      "esci-reranker-document-token-demote-catalog-guard.json",
                      "esci-reranker-document-token-demote-scoped.json",
-                     *(f"esci-reranker-near-demote-{i}.json" for i in range(7))):
+                     *(f"esci-reranker-near-demote-{i}.json" for i in range(7)),
+                     *(f"esci-reranker-near-demote-beam-{i}.json" for i in (1, 4)),
+                     *(f"esci-reranker-near-demote-aligned-{i}.json" for i in (1, 4)),
+                     *(f"esci-reranker-near-demote-aligned-4-row{i}.json" for i in (1, 2)),
+                     "esci-reranker-near-demote-full-byte-1.json",
+                     "esci-reranker-near-demote-shrink-1.json",
+                     "esci-reranker-near-demote-dose-1.json",
+                     "esci-reranker-near-demote-serving-limit-1.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
         if "skip" in a:
             continue
-        if "scoped_pair_policy" in a:
+        if "dose_sweep" in a:
+            method = "sweep the entire stored byte at a fixed successful coordinate and minimize absolute step"
+        elif "shrink_search" in a:
+            method = "two-byte amplitude grid and refinement against the routed cutoff, then minimize total step"
+        elif "selection_screen" in a:
+            method = "singleton token perturbation against the frozen full-list cutoff"
+        elif "bounded_same_row_combinations" in a and a.get("near_census_index") is not None:
+            method = "bounded two-pair beam after catalog-aware title-row selection"
+        elif "scoped_pair_policy" in a:
             method = "same selected bytes, singleton model delta applied only to exact pair key"
         elif "physical_replay_source" in a:
             method = ("reuse identical selected bytes, isolating only row readers"
@@ -196,7 +211,8 @@ def export():
             method = "signed two-pair margin screen then physical full-list replay"
         else:
             method = "width-three beam over top ten two-pair coordinates, then physical full-list replay"
-        for t in a["physical"] + a.get("bounded_same_row_combinations", []):
+        for t in (a["physical"] + a.get("bounded_same_row_combinations", []) + a.get("bounded_shrink_combinations", [])
+                  + a.get("dose_sweep", {}).get("best_absolute_steps", [])):
             weights = t.get("weights")
             if weights is None:
                 weights = [[*t["parameter"], t["stored_integer_step"]]]
@@ -207,7 +223,8 @@ def export():
                    "before": a["original_reranker_rank"], "after": t["actual_rank"],
                    "other_pair_scores_changed": t["other_pair_scores_changed"]}
             for field in ("other_candidate_inputs_reading_row", "physical_batch_size", "physical_replay_source",
-                          "catalog_titles_reading_row", "partial_isolation"):
+                          "catalog_titles_reading_row", "partial_isolation", "near_census_index",
+                          "initial_signed_step", "row_index_by_exposure", "screen_token_limit"):
                 if field in a:
                     row[field] = a[field]
             rerank.append(row)

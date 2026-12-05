@@ -123,7 +123,7 @@ def run(o):
         verifier_cache.BATCH = o.batch_size
         baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False)
     rt = Tokenizer.from_file(str(tokenizer))
-    rt.enable_truncation(max_length=128, strategy="longest_first")
+    rt.enable_truncation(max_length=o.screen_token_limit, strategy="longest_first")
     rt.enable_padding(pad_id=rt.token_to_id("[PAD]"), pad_token="[PAD]")
     qwords = set(rt.encode(queries[i]).ids) - {x for x in (rt.token_to_id("[PAD]"), rt.token_to_id("[CLS]"), rt.token_to_id("[SEP]"), rt.token_to_id("[UNK]")) if x is not None}
     if o.near_index is None and wrow not in qwords:
@@ -149,6 +149,18 @@ def run(o):
         else:
             wrow = sorted(eligible, key=lambda r: (counts[r], r))[o.row_index]
         readers = int(counts[wrow])
+
+    if o.isolated_screen and (not o.isolate_row_readers or readers != 0):
+        if not o.isolate_row_readers:
+            raise ValueError("Singleton screening requires selective isolation")
+        result = {"skip": "Selected token row also read by other candidate pairs",
+                  "token_row": wrow, "row_index_by_exposure": o.row_index,
+                  "other_candidate_inputs_reading_row": readers, "catalog_titles_reading_row": catalog_readers}
+        if o.near_index is not None:
+            result.update(near_census_index=o.near_index, near_rank=rank_before)
+        o.out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+        print(result, flush=True)
+        return
 
     isolated = ()
     absolute_baseline = baseline.copy()
@@ -187,6 +199,18 @@ def run(o):
         input_map = {"input_ids": ids, "attention_mask": am, "token_type_ids": ty, "word_byte_delta": delta}
         return session.run(["logits"], {k: v for k, v in input_map.items() if k in wanted})[0].reshape(-1, len(pair_specs))
 
+    def evaluate(specs, mixed=False):
+        if o.isolated_screen:
+            threshold = float(baseline[tenth])
+            # Deliberately run each proposal in its own singleton. A larger
+            # instrumented batch would couple the proposals via activation scales.
+            estimates = np.array([float(logits([pairs[at]], [spec])[0, 0]) for spec in specs])
+            return threshold - estimates if o.demote else estimates - threshold
+        if mixed:
+            z = logits(contrast, specs)
+            return z[:, 0] - z[:, 1]
+        return np.array([float(y[0] - y[1]) for y in (logits(contrast, [spec])[0] for spec in specs)])
+
     # A mixed-context directional screen only proposes bytes. Each shortlisted
     # direction is next checked in its own unchanged two-pair batch.
     nominations = []
@@ -194,10 +218,9 @@ def run(o):
         specs = []
         for c in range(start, min(start + 16, width)):
             old = int(table[wrow, c])
-            step_plus, step_minus = min(8, 255 - old), -min(8, old)
+            step_plus, step_minus = min(o.initial_step, 255 - old), -min(o.initial_step, old)
             specs += [(c, step_plus), (c, step_minus)]
-        z = logits(contrast, specs)
-        gaps = z[:, 0] - z[:, 1]
+        gaps = evaluate(specs, mixed=True)
         for j in range(0, len(specs), 2):
             if gaps[j] >= gaps[j + 1]:
                 nominations.append((float(gaps[j] - gaps[j + 1]), specs[j][0], 1))
@@ -207,12 +230,20 @@ def run(o):
     for signal, c, sign in sorted(nominations, reverse=True)[:o.proposals]:
         old = int(table[wrow, c])
         limit = min(255 - old if sign > 0 else old, o.cap)
-        for mag in sorted({min(limit, k) for k in [8, 24, 64, limit]} - {0}):
-            point = logits(contrast, [(c, sign * mag)])[0]
-            proposals.append((float(point[0] - point[1]), c, sign * mag, signal))
+        sizes = sorted({min(limit, k) for k in [8, 24, 64, limit]} - {0})
+        for mag, gap in zip(sizes, evaluate([(c, sign * mag) for mag in sizes])):
+            proposals.append((float(gap), c, sign * mag, signal))
     output = {"scope": "Existing quantized word-table bytes in one MiniLM row, with the first-stage candidate set fixed after the separate E5 repair.",
               "original_reranker_rank": rank(baseline, at), "original_target_minus_cutoff": float(baseline[at] - baseline[tenth]),
               "screened_columns": width, "two_pair_proposals_checked": len(proposals), "physical": []}
+    proxy_field = "screened_two_pair_margin"
+    if o.screen_token_limit != 128:
+        output["screen_token_limit"] = o.screen_token_limit
+    if o.isolated_screen:
+        proxy_field = "screened_isolated_margin"
+        output["single_pair_proposals_checked"] = output.pop("two_pair_proposals_checked")
+        output["initial_signed_step"] = o.initial_step
+        output["selection_screen"] = "Target singleton logit against frozen routed cutoff; exact full-list materialized replay follows."
     if o.isolate_row_readers:
         from verifier_cache import BATCH, batches, pair_batches
         original_count = sum((len(x) + BATCH - 1) // BATCH for x in batches(pairs))
@@ -276,6 +307,9 @@ def run(o):
                                                                         stable_top(after[keep], int(keep.sum())))),
                      "known_irrelevant_top10_before": ys(base10, 0), "known_irrelevant_top10_after": ys(new10, 0),
                      "known_exact_top10_before": ys(base10, 3), "known_exact_top10_after": ys(new10, 3)}
+        if o.isolated_screen:
+            actual_margin = float(baseline[tenth] - after[at]) if o.demote else float(after[at] - baseline[tenth])
+            extra["physical_margin_against_original_cutoff"] = actual_margin
         if o.scoped_pair:
             extra["applied_singleton_change_to_standard_logit"] = float(after[at]-baseline[at])
         return {"actual_rank": r, "target_top10": r <= 10, **extra,
@@ -291,10 +325,10 @@ def run(o):
             if row != wrow:
                 raise ValueError("Replay source uses a different row")
             dv = t["stored_integer_step"]
-            point = logits(contrast, [(c, dv)])[0]
-            shortlist.append((float(point[0] - point[1]), c, dv, None))
+            gap = evaluate([(c, dv)])[0]
+            shortlist.append((float(gap), c, dv, None))
     for margin, c, dv, signal in shortlist:
-        row = {"parameter": [wrow, c], "stored_integer_step": dv, "screened_two_pair_margin": margin}
+        row = {"parameter": [wrow, c], "stored_integer_step": dv, proxy_field: margin}
         row.update(replay([(c, dv)]))
         output["physical"].append(row)
         print(json.dumps(row), flush=True)
@@ -315,16 +349,75 @@ def run(o):
                         pool.add(tuple(sorted((*chosen, (c, dv)))))
             solved = []
             for recipe in sorted(pool):
-                pred = logits(contrast, [list(recipe)])[0]
-                solved.append((float(pred[0] - pred[1]), recipe))
+                gap = evaluate([list(recipe)])[0]
+                solved.append((float(gap), recipe))
             beam = sorted(solved, key=lambda z: (-z[0], z[1]))[:3]
             if k in (2, 4, 8):
                 margin, best = beam[0]
                 row = {"weights": [[wrow, int(c), int(dv)] for c, dv in best], "bytes": k,
-                       "screened_two_pair_margin": margin, "proposals_in_round": len(pool)}
+                       proxy_field: margin, "proposals_in_round": len(pool)}
                 row.update(replay(best))
                 output["bounded_same_row_combinations"].append(row)
                 print(json.dumps(row), flush=True)
+    if o.shrink_beam_from:
+        from itertools import product
+
+        if not o.isolated_screen:
+            raise ValueError("A shrink search requires the routed singleton cutoff")
+        given = json.loads(Path(o.shrink_beam_from).read_text())
+        seeds = [t for t in given.get("bounded_same_row_combinations", []) if t["bytes"] == 2 and not t["target_top10"]]
+        if len(seeds) != 1 or {w[0] for w in seeds[0]["weights"]} != {wrow}:
+            raise ValueError("Need one previously successful two-byte recipe on the same row")
+        col1, col2 = (w[1] for w in seeds[0]["weights"])
+        steps = [w[2] for w in seeds[0]["weights"]]
+        signs = [1 if v > 0 else -1 for v in steps]
+        max1, max2 = map(abs, steps)
+        scored = {}
+        def probe(points):
+            for a, b in points:
+                if (a, b) not in scored:
+                    recipe = [(col1, signs[0]*a), (col2, signs[1]*b)]
+                    scored[a, b] = float(evaluate([recipe])[0])
+        probe(product(sorted(set(range(0, max1+1, 8)) | {max1}), sorted(set(range(0, max2+1, 8)) | {max2})))
+        coarse = len(scored)
+        key = lambda ab: (sum(ab), scored[ab], ab)
+        options = sorted((ab for ab in scored if scored[ab] > 0), key=key)[:3]
+        for a, b in options:
+            probe(product(range(max(0, a-7), min(max1, a+7)+1), range(max(0, b-7), min(max2, b+7)+1)))
+        selected = sorted((ab for ab in scored if scored[ab] > 0), key=key)[:3]
+        output["shrink_search"] = {"source": Path(o.shrink_beam_from).name, "coarse_grid_points": coarse,
+                                   "total_points": len(scored), "seed_total_absolute_steps": max1+max2,
+                                   "selection": "minimum total absolute step among tested positive margins, tie broken by least excess margin"}
+        output["bounded_shrink_combinations"] = []
+        for a, b in selected:
+            recipe = [(c, v) for c, v in [(col1, signs[0]*a), (col2, signs[1]*b)] if v != 0]
+            row = {"weights": [[wrow, c, v] for c, v in recipe], "bytes": len(recipe),
+                   proxy_field: scored[a, b], "total_absolute_steps": a+b}
+            row.update(replay(recipe))
+            output["bounded_shrink_combinations"].append(row)
+            print(json.dumps(row), flush=True)
+
+    if o.dose_from:
+        if not o.isolated_screen:
+            raise ValueError("A dose search requires the routed singleton cutoff")
+        given = json.loads(Path(o.dose_from).read_text())
+        matches = [t for t in given["physical"] if not t["target_top10"]]
+        row, col = matches[0]["parameter"]
+        if row != wrow:
+            raise ValueError("Dose sweep source uses a different row")
+        old = int(table[wrow, col])
+        requested = list(range(-old, 256-old))
+        outcomes = list(zip(requested, evaluate([(col, d) for d in requested])))
+        positive = [(d, float(m)) for d, m in outcomes if m > 0]
+        output["dose_sweep"] = {"source": Path(o.dose_from).name, "stored_byte_before": old, "parameter": [wrow, col],
+                                "number_of_stored_values_checked": len(outcomes),
+                                "passing_steps": sorted(d for d, _ in positive),
+                                "best_absolute_steps": []}
+        for dv, margin in sorted(positive, key=lambda x: (abs(x[0]), x[1], x[0]))[:3]:
+            result = {"parameter": [wrow, col], "stored_integer_step": dv, proxy_field: margin}
+            result.update(replay([(col, dv)]))
+            output["dose_sweep"]["best_absolute_steps"].append(result)
+            print(json.dumps(result), flush=True)
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
 
 
@@ -346,4 +439,9 @@ if __name__ == "__main__":
     p.add_argument("--catalog-guard", action="store_true")
     p.add_argument("--near-index", type=int, choices=range(7))
     p.add_argument("--scoped-pair", action="store_true")
+    p.add_argument("--initial-step", type=int, default=8)
+    p.add_argument("--isolated-screen", action="store_true")
+    p.add_argument("--shrink-beam-from", type=Path)
+    p.add_argument("--dose-from", type=Path)
+    p.add_argument("--screen-token-limit", type=int, choices=[96,128], default=128)
     run(p.parse_args())

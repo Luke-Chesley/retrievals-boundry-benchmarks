@@ -254,3 +254,44 @@ for i in 0 1 2 3 4 5 6; do
     PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --physical 2 --near-index "$i" --out "experiments/single_result_edit/esci-reranker-near-demote-$i.json"
 done
 ```
+
+**A bigger two-pair shortlist did not solve the replication misses.** In replicas 1 and 4, I reused the short-context same-row beam at 2, 4 and 8 bytes. None crossed the cutoff in full-list replay. In replica 4 the short-context proxy at four bytes was actually **+0.133**, predicting a successful demotion, yet the result stayed **#9**. Selectivity remained exact. The discrepancy motivates a selector that compares a singleton target against the *frozen full-list* cutoff rather than rescoring the target and comparator together. [Beam replica 1](esci-reranker-near-demote-beam-1.json) · [beam replica 4](esci-reranker-near-demote-beam-4.json).
+
+```sh
+for i in 1 4; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --beam --physical 0 --near-index "$i" --out "experiments/single_result_edit/esci-reranker-near-demote-beam-$i.json"
+done
+```
+
+**Use the deployed cutoff and score each proposal independently.** I held the original routed #11 score fixed, applied test deltas only to the target pair, and ran each proposal alone so neither the comparator nor the other proposals could affect its quantization. Within the same row I screened both signs across 384 byte coordinates (up to 32 steps), then tested bounded step sizes on the top 16 signed coordinates. I kept the best tested step for each of the ten strongest distinct columns and used the same width-three beam to choose combinations. Every reported final choice was written into the original ONNX and replayed on the full 500.
+
+On replica 1, this picked **[18808, 46] +96** and **[18808, 203] +96** together. The proxy and actual margins against #11 matched (**+0.067**); the bad result moved **6 → 14**, the other 499 scores and their relative order stayed exact, and judged Irrelevants in the top ten fell **2 → 1**. The same budget and row had failed with the original two-pair proxy. This is a second fixed-list case, not a general rule for arbitrary target errors. [Aligned replay](esci-reranker-near-demote-aligned-1.json).
+
+```sh
+for i in 1 4; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --initial-step 32 --beam --near-index "$i" --out "experiments/single_result_edit/esci-reranker-near-demote-aligned-$i.json"
+done
+```
+
+Replica 4 remained in the top ten even at eight bytes (**9 → 10** at best); its best tested routed margin was **−0.217**. In replica 1, a follow-up allowed the full uint8 range instead of capping each change at 96, widened the signed shortlist to 32, and used an initial ±64 probe. **One** byte **[18808, 46] +135** was sufficient for **6 → 14**. It lowered the bad result past the cutoff by **0.071**, with all other scores exact. The wider screen exposed the coordinate; it does not establish that crossing the cap was necessary, as the sweep below shows. [Harder replica](esci-reranker-near-demote-aligned-4.json) · [Full-byte search](esci-reranker-near-demote-full-byte-1.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --initial-step 64 --cap 255 --proposals 32 --near-index 1 --out experiments/single_result_edit/esci-reranker-near-demote-full-byte-1.json
+```
+
+For replica 4 I checked the next two catalog-ranked title tokens before trying weights. Those rows had **1** and **8** other pair readers on the target list, so the strict method rejected them rather than relaxing the definition of untouched. [First skipped row](esci-reranker-near-demote-aligned-4-row1.json) · [second skipped row](esci-reranker-near-demote-aligned-4-row2.json).
+
+**Find the smallest dose, not just the first good-looking edit.** Once [18808, 46] was selected, I enumerated **all 256 stored values** at that one coordinate. Only **10** passed the margin test; steps **+93** and **+98** passed while **+94 through +97** did not. Thus a smooth or monotone interpolation, including bisection, can miss passing doses. The original byte was 120. The smallest successful absolute step was **+93 → 213** (below the initial cap but absent from the initial step grid); it reached **#11** and changed none of the other 499 scores. This is exhaustive at that coordinate, not across all weights. [Exact dose sweep](esci-reranker-near-demote-dose-1.json).
+
+For the two-byte recipe, I searched a step-8 grid and refined in the neighborhoods of the three cheapest passing combinations. The minimum seen across **841** tested pairs was **[18808, 46] +52** and **[18808, 203] +26**, **78** total steps versus **192** in the original beam recipe. It also reached **#11** with the other 499 scores exact. This is a count-vs-magnitude tradeoff: one stored parameter at +93, or two at total +78, with the same list effect. [Two-byte shrink search](esci-reranker-near-demote-shrink-1.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --initial-step 32 --physical 0 --near-index 1 --dose-from experiments/single_result_edit/esci-reranker-near-demote-full-byte-1.json --out experiments/single_result_edit/esci-reranker-near-demote-dose-1.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --initial-step 32 --physical 0 --near-index 1 --shrink-beam-from experiments/single_result_edit/esci-reranker-near-demote-aligned-1.json --out experiments/single_result_edit/esci-reranker-near-demote-shrink-1.json
+```
+
+The original instrumented selector allowed 128 input tokens while physical serving replay uses 96. Rerunning the replica-1 one-byte search with **96 in both stages** produced the same four choices, margins and ranks. Keep the token budget in the selector record: it matters when a chosen token is close to truncation. [Matched 96-token screen](esci-reranker-near-demote-serving-limit-1.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --isolated-screen --screen-token-limit 96 --initial-step 64 --cap 255 --proposals 32 --near-index 1 --out experiments/single_result_edit/esci-reranker-near-demote-serving-limit-1.json
+```
