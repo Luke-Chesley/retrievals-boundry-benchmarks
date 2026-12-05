@@ -4431,6 +4431,531 @@
       ]
     },
     {
+      "after": 3,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.4999999701976776
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            48
+          ],
+          -0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 7,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            48
+          ],
+          -0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            48
+          ],
+          -0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            50
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            180
+          ],
+          0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            250
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "wands-reranker-float-wide-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "bounded same-row float beam evaluated against fixed cutoff",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            48
+          ],
+          -0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            50
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            79
+          ],
+          0.25
+        ],
+        [
+          [
+            14976,
+            104
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            140
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            172
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            180
+          ],
+          0.4999999701976776
+        ],
+        [
+          [
+            14976,
+            197
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            200
+          ],
+          -0.5
+        ],
+        [
+          [
+            14976,
+            244
+          ],
+          -0.75
+        ],
+        [
+          [
+            14976,
+            250
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            279
+          ],
+          0.5
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            323
+          ],
+          0.4999999701976776
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            14
+          ],
+          -0.75
+        ]
+      ]
+    },
+    {
+      "after": 3,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "catalog-guarded target-only float row, signed finite differences and bounded cutoff search",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            142
+          ],
+          0.75
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "enumerate all fixed-dose subsets of selected float support, then shrink amplitudes",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            48
+          ],
+          -0.3749999701976776
+        ],
+        [
+          [
+            14976,
+            50
+          ],
+          0.375
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.5625
+        ],
+        [
+          [
+            14976,
+            250
+          ],
+          0.375
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.5625
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.5625
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "wands-reranker-float-prune-6.json",
+      "before": 1,
+      "case": 6,
+      "method": "enumerate all fixed-dose subsets of selected float support, then shrink amplitudes",
+      "other_pair_scores_changed": 0,
+      "target_rule": "lowest-ranked judged Irrelevant in unchanged WANDS E5/MiniLM top ten; query hash selected from held-out WANDS before scores or weights",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            14976,
+            48
+          ],
+          -0.29999998211860657
+        ],
+        [
+          [
+            14976,
+            50
+          ],
+          0.30000001192092896
+        ],
+        [
+          [
+            14976,
+            142
+          ],
+          0.44999998807907104
+        ],
+        [
+          [
+            14976,
+            180
+          ],
+          0.29999998211860657
+        ],
+        [
+          [
+            14976,
+            250
+          ],
+          0.30000001192092896
+        ],
+        [
+          [
+            14976,
+            323
+          ],
+          0.44999998807907104
+        ],
+        [
+          [
+            14976,
+            351
+          ],
+          -0.44999998807907104
+        ]
+      ]
+    },
+    {
       "after": 21,
       "artifact": "wands-reranker-enriched-int8-2.json",
       "before": 10,
@@ -4539,6 +5064,39 @@
           11761,
           110,
           2
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-robust-dose-2.json",
+      "method": "enumerate shared doses, require crossing on each fit wording, then minimize stored step",
+      "physical_by_fit_wording": {
+        "original": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 15,
+          "target_margin": 0.2901935577392578
+        },
+        "question_mark": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 13,
+          "target_margin": 0.1812295913696289
+        },
+        "show_me": {
+          "below_cutoff": true,
+          "other_scores_changed": 0,
+          "rank": 12,
+          "target_margin": 0.18480491638183594
+        }
+      },
+      "target_rule": "fixed WANDS judged Irrelevant and candidate IDs",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          11761,
+          110,
+          47
         ]
       ]
     }

@@ -269,6 +269,9 @@ def export():
     if (ROOT / wands_name).exists():
         for a in load(wands_name)["cases"]:
             append_float_case(wands_name, a)
+    for name in ("wands-reranker-float-wide-6.json", "wands-reranker-float-prune-6.json"):
+        if (ROOT / name).exists():
+            append_float_case(name, load(name))
     for name in ("wands-reranker-enriched-int8-2.json", "wands-reranker-enriched-dose-2.json"):
         if not (ROOT / name).exists():
             continue
@@ -280,6 +283,15 @@ def export():
                            "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_integer_step"]]],
                            "before":a["original_reranker_rank"],"after":t["actual_rank"],
                            "other_pair_scores_changed":t["other_pair_scores_changed"]})
+    name = "wands-reranker-robust-dose-2.json"
+    if (ROOT / name).exists():
+        a=load(name)
+        if a["joint_step"] is not None:
+            rerank.append({"artifact":name,"method":"enumerate shared doses, require crossing on each fit wording, then minimize stored step",
+                           "target_rule":"fixed WANDS judged Irrelevant and candidate IDs",
+                           "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                           "weights_in_stored_byte_steps":[[*a["parameter"],a["joint_step"]]],
+                           "physical_by_fit_wording":{k:v["joint_fit_choice"] for k,v in a["cases"].items() if v.get("fitting")}})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

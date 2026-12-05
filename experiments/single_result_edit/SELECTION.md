@@ -382,3 +382,25 @@ PYTHONPATH=. python experiments/single_result_edit/collect_wands_reranker.py
 PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --wands-index 2 --wands-enriched --isolate-row-readers --isolated-screen --initial-step 64 --cap 255 --proposals 32 --float-search --out experiments/single_result_edit/wands-reranker-enriched-int8-2.json
 PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --wands-index 2 --wands-enriched --isolate-row-readers --isolated-screen --physical 0 --dose-from experiments/single_result_edit/wands-reranker-enriched-int8-2.json --out experiments/single_result_edit/wands-reranker-enriched-dose-2.json
 ```
+
+**The candidate support mattered more than the parameter count.** On the harder WANDS #1 float target, widening the support pool from the ten best columns to sixteen found a better eight-float recipe (**#13** instead of **#6**) even before spending the larger budget. The full sixteen-float recipe regressed to **#5**, so more edits were not inherently better. I enumerated the 256 fixed-dose subsets of the successful eight: the best five-float subset still missed by **0.0216**, while six passed. Scaling that six-float recipe to **0.75** still moved **#1 → #11** with all other scores exact. This is minimal within the tested support at its seeded doses, not an exhaustive search over the entire embedding table. [Wider beam](wands-reranker-float-wide-6.json) · [subset sweep and physical weights](wands-reranker-float-prune-6.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --wands-index 6 --float-search --float-beam --float-beam-max 16 --out experiments/single_result_edit/wands-reranker-float-wide-6.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --screen-token-limit 96 --physical 0 --wands-index 6 --float-search --float-prune-from experiments/single_result_edit/wands-reranker-float-wide-6.json --out experiments/single_result_edit/wands-reranker-float-prune-6.json
+```
+
+**What changes outside that WANDS query?** Of the 351 other held-out queries, **77** produced at least one candidate pair that reads row 11761. I replayed the **74** with at most eight reading pairs; three higher-exposure lists were excluded from this full-head pass. The edit changed **147** pair scores and **one** top-ten ordering, with **no** membership changes. WANDS had labels on **642 of 740** audited top-ten slots, much denser than the ESCI off-target replay. The totals for judged Exact (**257**) and Irrelevant (**39**) stayed the same. These results apply to the stated lists and serving route. [WANDS cross-query head audit](wands-reranker-enriched-exposure-2.json).
+
+**Text robustness cannot be inferred from token-row locality.** On the original WANDS candidate list, changing capitalization and spacing produced the same token IDs, score delta and **10 → 12** fix. Appending a question mark or prefixing “show me” preserved a baseline rank-10 failure but the +1 edit no longer crossed the cutoff. In the latter case it slightly *raised* the target score. Three additional short wrappers put the item outside the top ten before the edit, so those are stability checks rather than repaired failures. This is an audit of the same product and candidate list, not a fresh end-to-end retrieval test. [Fixed-list wording controls](wands-reranker-enriched-variants-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --head
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_exposure.py --cache cache --variants --out experiments/single_result_edit/wands-reranker-enriched-variants-2.json
+```
+
+**Fit the dose to several ways of asking the same thing.** I kept the chosen WANDS coordinate fixed and swept the stored values against the original, question-mark, and “show me” cutoffs jointly. Of 256 possible values, **71** worked on all three screens. I picked the smallest absolute passing step, **+47**, and physically replayed it. The three rank-10 errors moved to **15, 13, and 12**, respectively, with no other pair scores changing under matched selective routing. The minimum shared target margin was **0.181**. Six wording checks did not select the dose, but their baselines already put the target outside the top ten. They show no regressions on those phrasings, not independently generalized repairs. [Joint wording-dose search](wands-reranker-robust-dose-2.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_robust_dose.py --cache cache
+```

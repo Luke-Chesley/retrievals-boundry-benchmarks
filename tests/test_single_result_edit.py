@@ -106,3 +106,15 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(f["subsets_checked"], 256)
         self.assertEqual(min(f["passing_support_sizes"]), 5)
         self.assertEqual(f["physical"][0]["other_scores_changed"], 0)
+
+    def test_wands_joint_dose_distinguishes_fit_from_already_clean_checks(self):
+        import json
+
+        a = json.loads((p.parent / "wands-reranker-robust-dose-2.json").read_text())
+        fit = [v for v in a["cases"].values() if v.get("fitting")]
+        control = [v for v in a["cases"].values() if v.get("fitting") is False]
+        self.assertEqual(len(fit), 3)
+        self.assertEqual(len(control), 6)
+        self.assertTrue(all(v["original_rank"] <= 10 and v["joint_fit_choice"]["rank"] > 10 for v in fit))
+        self.assertTrue(all(v["original_rank"] > 10 for v in control))
+        self.assertTrue(all(v["joint_fit_choice"]["other_scores_changed"] == 0 for v in fit + control))
