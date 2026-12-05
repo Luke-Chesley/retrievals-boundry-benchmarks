@@ -193,3 +193,7 @@ The same fixed-score reranking control covered **all seven near-cutoff repairs**
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/esci_near_token_case_detail.py --cache cache --rerank --out experiments/single_result_edit/esci-near-token-rerank-census.json
 ```
+
+**Screen for downstream opportunity before selecting weights.** On ESCI fit queries, I scored the union of the current 500 candidates and known Exact misses at baseline ranks 501–2,000. For each miss I simulated inserting only that item and displacing the original 500th retrieval candidate, under fixed second-stage scores. None of the **11** inspected misses eligible for two-sided token locality would reach the final top ten. Relaxing the title constraint and screening **27** missed items on 12 query-local cases also found zero. A title BM25 control gave the same counts. These are separate diagnostic pools that can overlap; they are not a claim about all missing items or every reranker. [MiniLM two-sided](esci-downstream-target-screen.json) · [MiniLM query-only](esci-downstream-target-screen-query-only.json) · [BM25 two-sided](esci-downstream-target-screen-bm25-strict.json) · [BM25 query-only](esci-downstream-target-screen-bm25-query.json).
+
+For a served-list objective, the next target selection rule should require potential downstream benefit before attempting a retrieval-weight repair. Otherwise the patch can solve a true candidate-set error without changing what the user sees.
