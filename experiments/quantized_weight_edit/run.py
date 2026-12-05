@@ -31,7 +31,7 @@ def score_ranks(raw, docs, levels, k):
     return np.argsort(-(unit(round_rows(raw, levels)) @ docs.T), axis=1, kind="stable")[:, :k]
 
 
-def pack(raw, docs, truth, fit, levels):
+def pack(raw, docs, truth, fit, levels, graded_pairs=False):
     order = score_ranks(raw[fit], docs, levels, 2000)
     selected, positives, mask, examples, protected, boundary, pair_weight = [], [], [], [], [], [], []
     for i, r in zip(fit, order):
@@ -52,10 +52,17 @@ def pack(raw, docs, truth, fit, levels):
         keep = set(r[:500])
         protected.append(np.pad(np.array([k in keep and truth[i][k] == 2 for k in ids]), (0, 46 - n)))
         pos = np.arange(46) < len(miss)
-        neg = np.pad(np.array([float(k in keep and truth[i][k] < 3) * (1. if truth[i][k] == 0 else .3)
-                               for k in ids]), (0, 46 - n))
+        if graded_pairs:
+            position={k:rank for rank,k in enumerate(r[:500],1)}
+            # Exact misses have zero discount outside the handoff. Use the absolute graded DCG change of their swap.
+            gain={3:3.,2:1.}
+            neg=np.pad(np.asarray([(3.-gain.get(truth[i][k],0.))/np.log2(1+position[k])
+                                   if k in keep and truth[i][k]<3 else 0. for k in ids]),(0,46-n))
+        else:
+            neg = np.pad(np.array([float(k in keep and truth[i][k] < 3) * (1. if truth[i][k] == 0 else .3)
+                                   for k in ids]), (0, 46 - n))
         pair = pos[:, None] * neg[None, :]
-        pair_weight.append(pair / max(float(pair.sum()), 1.0))
+        pair_weight.append(pair / max(float(pair.sum()), 1e-9 if graded_pairs else 1.0))
         boundary.append(docs[r[499]])
         examples.append(i)
     if not examples:
@@ -86,7 +93,7 @@ def train(raw, h, docs, target, valid, levels, anchor_levels, regularization,
         q = rounded / norm
         scores = np.where(valid, np.einsum("nkd,nd->nk", docs, q) / t, -1e6)
         exp = np.exp(scores - logsumexp(scores, axis=1, keepdims=True))
-        if objective == "pairwise":
+        if objective in ("pairwise","pairwise-graded"):
             pg = pair_weight * expit(scores[:, None, :] - scores[:, :, None])
             dlogit = .65 * (exp - anchor) + .35 * (pg.sum(axis=1) - pg.sum(axis=2))
         else:
@@ -139,6 +146,18 @@ def fit_catalog(o, cfg):
     return q, emb, truth
 
 
+def graded_retrieval(ranks, truth, indices):
+    discount=1/np.log2(np.arange(2,502))
+    gain={3:3.,2:1.}
+    vals=[]
+    for row,idx in zip(ranks,indices):
+        grades=truth[idx]
+        observed=np.asarray([gain.get(grades.get(int(item)),0.) for item in row])
+        ideal=np.asarray(sorted((gain.get(y,0.) for y in grades.values()),reverse=True)[:500])
+        vals.append(float(observed@discount[:len(observed)])/max(1.,float(ideal@discount[:len(ideal)])))
+    return np.asarray(vals)
+
+
 def esci_catalog(o, cfg):
     parts, docs, _ = sample(o.cache, o.esci_fit, o.esci_val, o.esci_test, test_offset=o.esci_offset)
     q, truth = [], []
@@ -189,10 +208,15 @@ def run(o):
                        key=lambda i: hashlib.sha256(("wands-qat:" + normalized_query(q[i])).encode()).digest())
         valid, fit = np.array(split[:32]), np.array(split[32:])
         test = np.array([i for i, s in enumerate(q) if held_out(s)])
-    idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels)
+    idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels,graded_pairs=o.objective=="pairwise-graded")
     baseline_validation_ranks=score_ranks(raw[valid],quant_docs,levels,500)
     validation_base = measure(baseline_validation_ranks, truth, valid).mean(0)
     trials=o.scale_trials or (1.,)
+    if o.validation_target=="graded500":
+        baseline_graded=graded_retrieval(baseline_validation_ranks,truth,valid).mean()
+    guard_idx=np.setdiff1d(fit,idx)
+    if o.support_priority=="activation-contrast" and (not o.sparse_support or not len(guard_idx)):
+        raise ValueError("Activation-contrast support requires sparse budgets and non-training fit query controls")
     test_queries = [q[i] for i in test]
     raw_test = forward_raw(ckpt, tokenizer, cfg, test_queries, o.threads)
     base_ranks = score_ranks(raw_test, quant_docs, levels, 500)
@@ -218,14 +242,21 @@ def run(o):
     if o.partial_guard:
         out["partial_guard_strength"] = o.partial_guard
         out["fit_protected_partial_pairs"] = int(protect.sum())
+    if o.validation_target!="exact":
+        out["validation_target"]=o.validation_target
     if o.validation_max_churn is not None:
         out["validation_max_churn"]=o.validation_max_churn
     if o.scale_trials:
         out["locked_update_multipliers"]=o.scale_trials
+    if o.support_priority!="activation-magnitude":
+        out["support_priority"]=o.support_priority
+        out["support_contrast_fit_controls"]=len(guard_idx)
     for name, mode in [("float_query_training", None), ("quantized_query_training", levels)]:
         variants = [{"l2": 0., "validation_deltas": [0., 0., 0., 0.], "delta": np.zeros((2, len(gamma)))}]
         if o.validation_max_churn is not None:
             variants[0]["validation_churn"]=0.
+        if o.validation_target=="graded500":
+            variants[0]["validation_graded500_delta"]=0.
         def append(trained, r, support=None):
             for steps, original in trained.items():
                 for scale in trials:
@@ -239,6 +270,8 @@ def run(o):
                         variant["support"] = support
                     if o.scale_trials:
                         variant["update_multiplier"]=scale
+                    if o.validation_target=="graded500":
+                        variant["validation_graded500_delta"]=float(graded_retrieval(rank1,truth,valid).mean()-baseline_graded)
                     if o.validation_max_churn is not None:
                         variant["validation_churn"]=sum(set(x)!=set(y) for x,y in zip(baseline_validation_ranks,rank1))/len(valid)
                     variants.append(variant)
@@ -248,7 +281,11 @@ def run(o):
             if not o.sparse_support:
                 append(history, r)
                 continue
-            factors = np.stack((np.sqrt(np.mean(h[idx] ** 2, axis=0)), np.ones(len(gamma))))
+            fit_rms=np.sqrt(np.mean(h[idx]**2,axis=0))
+            if o.support_priority=="activation-contrast":
+                guard_rms=np.sqrt(np.mean(h[guard_idx]**2,axis=0))
+                fit_rms=fit_rms * (fit_rms+.05)/(guard_rms+.05)
+            factors = np.stack((fit_rms, np.ones(len(gamma))))
             importance = np.abs(history[120] * factors).ravel()
             coordinates = np.argsort(-importance, kind="stable")
             for count in o.sparse_support:
@@ -259,7 +296,11 @@ def run(o):
                 append(mt, r, count)
         eligible = [z for z in variants if z["validation_deltas"][1] >= -.0025 and z["validation_deltas"][2] >= -.0025
                     and (o.validation_max_churn is None or z["validation_churn"]<=o.validation_max_churn)]
-        pick = max(eligible, key=lambda z: (z["validation_deltas"][0], -z["l2"]))
+        if o.validation_target=="graded500":
+            eligible=[z for z in eligible if z["validation_deltas"][0]>=-.0025]
+            pick=max(eligible,key=lambda z:(z["validation_graded500_delta"],-z["l2"]))
+        else:
+            pick = max(eligible, key=lambda z: (z["validation_deltas"][0], -z["l2"]))
         delta = pick["delta"]
         with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
             path = Path(tmp) / "patched.onnx"
@@ -275,6 +316,13 @@ def run(o):
                   "test_metrics": physical.mean(0).tolist(), "test_deltas": differences.mean(0).tolist(),
                   "paired_bootstrap_interval": np.quantile(boot, [.025, .975], axis=0).tolist(),
                   "test_top500_sets_changed": sum(set(a) != set(b) for a, b in zip(base_ranks, r))}
+        if o.validation_target=="graded500":
+            checked=graded_retrieval(r,truth,test)
+            baseline=graded_retrieval(base_ranks,truth,test)
+            effect=checked-baseline
+            resampled=effect[np.random.default_rng(229).integers(0,len(effect),size=(1000,len(effect)))].mean(1)
+            result["test_graded500"]={"baseline":float(baseline.mean()),"edited":float(checked.mean()),
+                                     "delta":float(effect.mean()),"paired_bootstrap_interval":np.quantile(resampled,[.025,.975]).tolist()}
         if o.sparse_support:
             stored = []
             for tensor_name, v, update in ((gamma_name, gamma, delta[0]), (beta_name, beta, delta[1])):
@@ -302,8 +350,12 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--partial-guard", type=float, default=0.)
-    p.add_argument("--objective", choices=["listwise", "pairwise"], default="listwise")
+    p.add_argument("--objective", choices=["listwise", "pairwise", "pairwise-graded"], default="listwise")
     p.add_argument("--sparse-support", type=int, nargs="+", default=[])
     p.add_argument("--validation-max-churn",type=float,help="Reject trial patches moving more than this fraction of validation top-500 sets.")
+    p.add_argument("--validation-target",choices=("exact","graded500"),default="exact",
+                   help="Choose using validation Exact recall@500, or judged nDCG@500 with the same nearby metric safeguards.")
     p.add_argument("--scale-trials",type=float,nargs="+",help="Check multipliers of fitted parameter updates on validation only.")
+    p.add_argument("--support-priority",choices=("activation-magnitude","activation-contrast"),default="activation-magnitude",
+                   help="Activation contrast rewards scale coordinates activated more on boundary fit examples than on the other fit queries.")
     run(p.parse_args())

@@ -52,8 +52,9 @@ def report(samples,base,truth,ids,cut,count):
 
 
 def verify_head(o, ranked, primary, q, products, truth, test, count, cutoff):
-    from verifier_cache import assets, run as rerank
-    scorer, token_path=assets(o.cache)
+    from esci_downstream_selected_ann import BGE_RERANKER_ID, BGE_RERANKER_REV, reranker_assets
+    from verifier_cache import run as rerank
+    scorer, token_path=reranker_assets(o.cache,o.cross_encoder)
     result=Counter({k:0 for k in ("candidate_lists_changed","head_lists_changed","known_exact_gained","known_exact_lost",
                                   "known_irrelevant_gained","known_irrelevant_lost")})
     for i in test:
@@ -78,6 +79,7 @@ def verify_head(o, ranked, primary, q, products, truth, test, count, cutoff):
             print(f"Replayed {result['candidate_lists_changed']} changed test lists",flush=True)
     return {"query_count":len(test),"scope":"All held-out queries. Score each changed baseline/treatment union once with the same frozen cross-encoder.",
             "batch_policy":"one pair per inference" if o.rerank_singleton else "shared length-sorted batches",
+            **({"cross_encoder":{"model":BGE_RERANKER_ID,"revision":BGE_RERANKER_REV}} if o.cross_encoder=="bge" else {}),
             "observed_head_changes":dict(result)}
 
 
@@ -196,6 +198,7 @@ if __name__=="__main__":
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--rerank",action="store_true",help="Audit the selected gate using the frozen cross-encoder on every held-out list.")
     p.add_argument("--rerank-singleton",action="store_true",help="Re-score in singleton batches for independence from the other candidates.")
+    p.add_argument("--cross-encoder",choices=("minilm","bge"),default="minilm")
     p.add_argument("--pairs-per-query",type=int,default=0,help="Deterministically sample up to this many graded pairs within each fit query.")
     p.add_argument("--fit-pool",choices=("eligible","reserve-only","all-ranked"),default="eligible")
     p.add_argument("--dataset",choices=("esci","wands"),default="esci")

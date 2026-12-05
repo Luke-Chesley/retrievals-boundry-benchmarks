@@ -1142,3 +1142,32 @@ for offset in 6750 5500; do
     --test-offset "$offset" --queries 256 --include-graded500 --skip-rerank --out "/tmp/pairwise-graded500-$offset.json"
 done
 ```
+
+**The candidate gate replicated recall, but not served relevance.** Without refitting the MiniLM+BGE gate, I moved to the disjoint 256-query slice at offset 5500 and its separately sampled catalog. It made 127 substitutions on 87 lists and again added **four net known Exact** at the candidate stage with no net known Irrelevant. After scoring each changed baseline and edited union together, the frozen reranker changed ten heads: **one** known Exact entered and **two** left, while **one** known Irrelevant entered. The original split's **+3** head gain therefore became **−1** on the new split, despite identical first-stage known Exact gains. [Locked transfer, including every affected head](esci-pairwise-tail-gate-minilm-transfer.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_locked_tail_transfer.py" --cache cache \
+  --recipe "$X/esci-pairwise-tail-gate-minilm-reserve-only.json" --offset 5500 --rerank \
+  --out "$X/esci-pairwise-tail-gate-minilm-transfer.json"
+```
+
+**Prefer scales with more activity on training misses than controls.** Instead of ordinary activation-weighted support, I multiplied each scale coordinate's fit-activation magnitude by its RMS activity ratio between the 61 boundary-fit examples and 451 other fit queries (with a 0.05 stabilizer). Bias proposals retained the ordinary weighting. The 10%-churn validation guard, dose multipliers and support limits were otherwise unchanged. The support ranking altered several validation replays, but the best feasible known Exact gain was **zero** in both modes, so no nonzero edit was chosen. Activation contrast gave a different search preference, not evidence of a unique responsible weight. [Activation-contrast support control](../quantized_weight_edit/esci-minilm-8-pairwise-activation-contrast.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .8 --sparse-support 8 16 32 \
+  --support-priority activation-contrast --validation-max-churn .10 --scale-trials 1 .1 .03 .01 .003 .001 \
+  --out "$P/esci-minilm-8-pairwise-activation-contrast.json"
+```
+
+**Choose the sparse update directly by judged nDCG@500 on validation.** Instead of picking the update with the highest validation Exact recall, I kept the validation safeguards on Exact, Substitute and nDCG@10 and selected by graded nDCG at the handoff depth. Two 64-weight edits improved validation nDCG@500 by **+0.121** and **+0.132** points. Their original test deltas were **−0.133** and **−0.032** points, both with paired intervals including zero. Changing the selection metric alone did not close the fit/test gap. [Graded-depth model selection](../quantized_weight_edit/esci-minilm-8-pairwise-select-graded500.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .8 --sparse-support 8 16 32 64 \
+  --validation-target graded500 --scale-trials 1 .5 .25 .1 .03 \
+  --out "$P/esci-minilm-8-pairwise-select-graded500.json"
+```

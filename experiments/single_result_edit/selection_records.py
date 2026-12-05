@@ -189,7 +189,8 @@ def export():
                              "weights": t["stored_edits"]})
     for artifact in ("esci-minilm-8-pairwise.json", "esci-minilm-8-listwise.json",
                      "esci-minilm-8-pairwise-guard-p8.json", "esci-minilm-8-pairwise-guard-2p0.json",
-                     "esci-minilm-8-pairwise-constrained-churn.json"):
+                     "esci-minilm-8-pairwise-constrained-churn.json", "esci-minilm-8-pairwise-activation-contrast.json",
+                     "esci-minilm-8-pairwise-select-graded500.json", "esci-minilm-8-pairwise-graded500-loss.json"):
         sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
         if not sparse_path.exists():
             continue
@@ -200,6 +201,9 @@ def export():
                              "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
                              "target_rule": "fit-only judged Exact misses from ranks 501–2000 with matched weaker candidates",
                              "training": mode, "objective": a.get("objective", "listwise"),
+                             **({"validation_target":a["validation_target"]} if "validation_target" in a else {}),
+                             **({"support_priority":a["support_priority"]} if "support_priority" in a else {}),
+                             **({"update_multiplier":t["chosen"]["update_multiplier"]} if "update_multiplier" in t["chosen"] else {}),
                              **({"partial_guard_strength":a["partial_guard_strength"]} if "partial_guard_strength" in a else {}),
                              **({"validation_max_churn":a["validation_max_churn"],"update_multiplier":t["chosen"].get("update_multiplier",1.)} if "validation_max_churn" in a else {}),
                              "support_budget": t["chosen"]["support"], "fit_queries": a["fit_queries_with_training_lists"],
