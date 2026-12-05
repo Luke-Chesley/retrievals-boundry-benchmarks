@@ -47,3 +47,13 @@ class SingleResultEditTests(unittest.TestCase):
             self.assertTrue(after["other_relative_order_equal"])
             self.assertFalse(after["target_top10"])
             self.assertEqual(after["top10_memberships_changed"], 1)
+
+    def test_selective_batching_keeps_all_unselected_groups_and_does_not_duplicate_pairs(self):
+        from verifier_cache import BATCH, pair_batches
+
+        ids = list(range(2 * BATCH + 3))
+        groups = list(pair_batches(ids, [2, 6]))
+        self.assertEqual(groups[0], [i for i in range(BATCH) if i not in {2, 6}])
+        self.assertEqual(groups[1:3], [[2], [6]])
+        self.assertEqual(groups[3:], [ids[BATCH:2 * BATCH], ids[2 * BATCH:]])
+        self.assertEqual(sorted(i for group in groups for i in group), ids)

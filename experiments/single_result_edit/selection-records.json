@@ -1251,6 +1251,428 @@
           -96
         ]
       ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-selective.json",
+      "before": 6,
+      "method": "reuse identical selected bytes, isolating only row readers",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          104,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-selective.json",
+      "before": 6,
+      "method": "reuse identical selected bytes, isolating only row readers",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          134,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-selective.json",
+      "before": 6,
+      "method": "reuse identical selected bytes, isolating only row readers",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          320,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-selective.json",
+      "before": 6,
+      "method": "reuse identical selected bytes, isolating only row readers",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          193,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-catalog-guard.json",
+      "before": 6,
+      "catalog_titles_reading_row": 9,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          104,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-catalog-guard.json",
+      "before": 6,
+      "catalog_titles_reading_row": 9,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          134,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-catalog-guard.json",
+      "before": 6,
+      "catalog_titles_reading_row": 9,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          320,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-catalog-guard.json",
+      "before": 6,
+      "catalog_titles_reading_row": 9,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 7
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          193,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-scoped.json",
+      "before": 7,
+      "method": "same selected bytes, singleton model delta applied only to exact pair key",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          104,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-scoped.json",
+      "before": 7,
+      "method": "same selected bytes, singleton model delta applied only to exact pair key",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          134,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-scoped.json",
+      "before": 7,
+      "method": "same selected bytes, singleton model delta applied only to exact pair key",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          320,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-document-token-demote-scoped.json",
+      "before": 7,
+      "method": "same selected bytes, singleton model delta applied only to exact pair key",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          193,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 5,
+      "artifact": "esci-reranker-near-demote-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          7,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "esci-reranker-near-demote-1.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 5
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18808,
+          7,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          104,
+          8
+        ]
+      ]
+    },
+    {
+      "after": 9,
+      "artifact": "esci-reranker-near-demote-4.json",
+      "before": 9,
+      "catalog_titles_reading_row": 2,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 9
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12081,
+          127,
+          -8
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "esci-reranker-near-demote-6.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 4
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          21868,
+          186,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 6,
+      "artifact": "esci-reranker-near-demote-6.json",
+      "before": 6,
+      "catalog_titles_reading_row": 1,
+      "method": "least exposed title token on list then catalog, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "partial_isolation": {
+        "isolated_pairs": 1,
+        "original_batch_calls": 11,
+        "scores_changed_when_switching_baseline_policy": 48,
+        "selectively_routed_batch_calls": 12,
+        "standard_rank": 4
+      },
+      "target_rule": "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          21868,
+          85,
+          -96
+        ]
+      ]
     }
   ],
   "retrieval": [

@@ -227,3 +227,30 @@ for mode in edit demote; do
 done
 PYTHONPATH=. python experiments/single_result_edit/reranker_document_exposure.py --cache cache
 ```
+
+**Measure served exposure, not just catalog frequency.** In the unedited E5 exact top-500 replay over the 8,700 external queries, **1,475** had a candidate whose MiniLM pair actually read the demotion row after truncation (**1,760** pairs). For the promotion row those counts were **1,495** queries and **2,571** pairs. Even with zero direct *query* readers, 9 or 13 affected *titles* in a candidate catalog are enough for substantial exposure. These are counts of readers, not counts of score or relevance changes; those external lists were not reranked with the edited checkpoint. [Served exposure](esci-reranker-document-served-exposure.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_document_exposure.py --cache cache --served --out experiments/single_result_edit/esci-reranker-document-served-exposure.json
+```
+
+**Isolate only token readers, not all 500 pairs.** I kept the original 48-pair grouping, removed the single row-reading pair from its group, and ran it alone. This changed the call count from **11 to 12**, not 500. With that same routing on both checkpoints, all four matched byte choices moved the result **6 → 11**, with **zero** other scores or relative positions changed. Switching the *baseline* from fully batched to this routing policy did alter **48** scores (including the target), so comparing the edited routed checkpoint directly with the unrouted baseline would overstate the effect of the weight. Ranking eligible document tokens first by same-list reads, then by sampled-catalog title reads, picked the same row in this case (9 reading titles). [Selective batching](esci-reranker-document-token-demote-selective.json) · [Catalog-aware selector](esci-reranker-document-token-demote-catalog-guard.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --isolate-row-readers --replay-weights-from experiments/single_result_edit/esci-reranker-document-token-demote.json --out experiments/single_result_edit/esci-reranker-document-token-demote-selective.json
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --isolate-row-readers --catalog-guard --out experiments/single_result_edit/esci-reranker-document-token-demote-catalog-guard.json
+```
+
+**Strict pair scope without changing baseline batching.** The weights can remain in a separate checkpoint. For just the exact known pair, take the difference between its edited and original **singleton** logits and add that difference to its original **batched** logit. Everything else uses the original model and original batch policy. The same first-selected byte supplies a **−0.415** logit correction, moves the item **7 → 13** under the original serving baseline, and changes no other scores. Relative order of the other 499 and the count of judged Exacts stayed unchanged. This tests a conditional deployment mechanism, not a universally local global checkpoint: the exact pair key is required, and no benefit is assumed for paraphrases or other products. [Scoped weight-derived correction](esci-reranker-document-token-demote-scoped.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --scoped-pair --replay-weights-from experiments/single_result_edit/esci-reranker-document-token-demote.json --out experiments/single_result_edit/esci-reranker-document-token-demote-scoped.json
+```
+
+**Replication gave a narrower answer.** I reused all seven preselected ESCI near-miss queries but kept their original E5 candidate lists unchanged. On each list, I selected the lowest-ranked judged Irrelevant in the original MiniLM top ten, where one existed. Four lists had none; the other three had an eligible case. Using catalog-aware row selection, selective isolation and two physical one-byte trials per case, **0/3** crossed the cutoff. The selected rows occurred in only **1, 2, and 1** catalog titles, and all six trials left the other 499 scores exact, but locality did not imply sufficient leverage. [Replica 1](esci-reranker-near-demote-1.json) · [replica 4](esci-reranker-near-demote-4.json) · [replica 6](esci-reranker-near-demote-6.json). The four skips are recorded in the same directory: no judged Irrelevant does not establish that the top ten contained no bad results.
+
+```sh
+for i in 0 1 2 3 4 5 6; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_token_edit.py --cache cache --document-row --demote --catalog-guard --isolate-row-readers --physical 2 --near-index "$i" --out "experiments/single_result_edit/esci-reranker-near-demote-$i.json"
+done
+```

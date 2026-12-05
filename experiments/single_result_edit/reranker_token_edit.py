@@ -41,29 +41,67 @@ def run(o):
 
     o.model = "e5"
     cfg = json.loads(Path("models.json").read_text())["e5"]
-    queries, titles, docs, rel, _ = esci_inputs(o, cfg)
+    queries, titles, docs, rel, groups = esci_inputs(o, cfg)
     root = Path(__file__).parent
-    edit = json.loads((root / "token-embedding-esci-deep-both-sides.json").read_text())["targets"][1]
-    patch = edit["physical"][0]
-    _, col = patch["token_row_and_coordinate"]
-    wrow = patch["token_row_and_coordinate"][0]
     e5 = o.cache / "models" / ("e5-" + cfg["revision"][:8])
     retriever = e5 / "model.onnx"
     tok = Tokenizer.from_file(str(e5 / "tokenizer.json"))
     tok.enable_truncation(max_length=128)
     tok.enable_padding(pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
-    [i] = np.flatnonzero([wrow in tok.encode(cfg["query_prefix"] + s).ids for s in queries])
-    model = onnx.load(str(retriever))
-    embed = next(x for x in model.graph.initializer if x.name == WORD)
-    emb = onnx.numpy_helper.to_array(embed).copy()
-    emb[wrow, col] += np.float32(patch["stored_delta"])
-    embed.CopyFrom(onnx.numpy_helper.from_array(emb, WORD))
-    raw0 = unit(raw_vectors(str(retriever), tok, cfg, [queries[i]], o.threads))[0]
-    raw1 = unit(raw_vectors(model.SerializeToString(), tok, cfg, [queries[i]], o.threads))[0]
-    target = int(stable_top(raw0 @ docs.T, edit["rank_before"])[-1])
-    assert rel[i].get(target) == 3
-    retrieved = stable_top(raw1 @ docs.T, 500)
-    at = int(np.flatnonzero(retrieved == target)[0])
+    if o.near_index is not None:
+        from collections import Counter
+        from semantic_relevance import normalized_query, sample
+
+        if not o.demote:
+            raise ValueError("The near-miss comparison is for reranker demotion only")
+        fitted, _, _ = sample(o.cache, 32, 32, 1074, test_offset=4000)
+        seen = {normalized_query(x) for x in queries}
+        extra = []
+        for x in fitted["test"]["titles"]:
+            key = normalized_query(x)
+            if key not in seen:
+                seen.add(key)
+                extra.append(x)
+                if len(extra) == 1024:
+                    break
+        prefix = cfg["query_prefix"]
+        excluded = set(tok.encode(prefix).ids)
+        token_ids = [set(tok.encode(prefix + x).ids) - excluded for x in queries + extra]
+        coverage = Counter(j for row in token_ids for j in row)
+        raw = unit(raw_vectors(str(retriever), tok, cfg, queries, o.threads))
+        scores = raw @ docs.T
+        census = []
+        for idx in groups["fit"]:
+            if not token_ids[idx]:
+                continue
+            order = stable_top(scores[idx], 520)
+            for before in range(501, 521):
+                if rel[idx].get(int(order[before-1])) == 3:
+                    census.append((min(coverage[k]-1 for k in token_ids[idx]), before, idx))
+                    break
+        _, rank_before, i = sorted(census)[o.near_index]
+        original = json.loads((root / "token-embedding-esci-near-census.json").read_text())["targets"][o.near_index]
+        if rank_before != original["rank_before"]:
+            raise ValueError("Near probe did not reconstruct the prespecified case")
+        wrow = None
+        retrieved = stable_top(scores[i], 500)
+        at = -1  # Demotion chooses a known Irrelevant from the reranker baseline.
+    else:
+        edit = json.loads((root / "token-embedding-esci-deep-both-sides.json").read_text())["targets"][1]
+        patch = edit["physical"][0]
+        wrow, col = patch["token_row_and_coordinate"]
+        [i] = np.flatnonzero([wrow in tok.encode(cfg["query_prefix"] + s).ids for s in queries])
+        model = onnx.load(str(retriever))
+        embed = next(x for x in model.graph.initializer if x.name == WORD)
+        emb = onnx.numpy_helper.to_array(embed).copy()
+        emb[wrow, col] += np.float32(patch["stored_delta"])
+        embed.CopyFrom(onnx.numpy_helper.from_array(emb, WORD))
+        raw0 = unit(raw_vectors(str(retriever), tok, cfg, [queries[i]], o.threads))[0]
+        raw1 = unit(raw_vectors(model.SerializeToString(), tok, cfg, [queries[i]], o.threads))[0]
+        target = int(stable_top(raw0 @ docs.T, edit["rank_before"])[-1])
+        assert rel[i].get(target) == 3
+        retrieved = stable_top(raw1 @ docs.T, 500)
+        at = int(np.flatnonzero(retrieved == target)[0])
     pairs = [(queries[i], titles[j]) for j in retrieved]
     ckpt, tokenizer = assets(o.cache)
     baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False)
@@ -72,7 +110,12 @@ def run(o):
             raise ValueError("Use --document-row with --demote")
         chosen = [j for j in stable_top(baseline, 10) if rel[i].get(int(retrieved[j])) == 0]
         if not chosen:
-            raise ValueError("No judged Irrelevant in the original top ten")
+            if o.near_index is None:
+                raise ValueError("No judged Irrelevant in the original top ten")
+            result = {"near_census_index": o.near_index, "near_rank": rank_before, "skip": "No judged Irrelevant in baseline top ten"}
+            o.out.write_text(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+            print(result, flush=True)
+            return
         at = int(chosen[-1])
     original_default_batch_rank = rank(baseline, at)
     if o.batch_size is not None:
@@ -83,10 +126,11 @@ def run(o):
     rt.enable_truncation(max_length=128, strategy="longest_first")
     rt.enable_padding(pad_id=rt.token_to_id("[PAD]"), pad_token="[PAD]")
     qwords = set(rt.encode(queries[i]).ids) - {x for x in (rt.token_to_id("[PAD]"), rt.token_to_id("[CLS]"), rt.token_to_id("[SEP]"), rt.token_to_id("[UNK]")) if x is not None}
-    if wrow not in qwords:
+    if o.near_index is None and wrow not in qwords:
         raise ValueError("The reranker tokenizer does not read the retriever's target token row")
 
     readers = None
+    catalog_readers = None
     if o.document_row:
         from collections import Counter
         pair_tokens = [set(x.ids) for x in rt.encode_batch(pairs)]
@@ -95,8 +139,24 @@ def run(o):
         eligible = pair_tokens[at] - qt
         if not eligible:
             raise ValueError("No target-document-only token id survived pair truncation")
-        wrow = sorted(eligible, key=lambda r: (counts[r], r))[o.row_index]
+        if o.catalog_guard:
+            exposure = Counter()
+            for off in range(0, len(titles), 256):
+                for title in rt.encode_batch(titles[off:off+256], add_special_tokens=False):
+                    exposure.update(set(title.ids) & eligible)
+            wrow = sorted(eligible, key=lambda r: (counts[r], exposure[r], r))[o.row_index]
+            catalog_readers = int(exposure[wrow])
+        else:
+            wrow = sorted(eligible, key=lambda r: (counts[r], r))[o.row_index]
         readers = int(counts[wrow])
+
+    isolated = ()
+    absolute_baseline = baseline.copy()
+    if o.isolate_row_readers:
+        if o.batch_size is not None or not o.document_row:
+            raise ValueError("Selective isolation requires --document-row and the default batch size")
+        isolated = tuple(idx for idx, tokens in enumerate(pair_tokens) if wrow in tokens)
+        baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False, isolate_indices=isolated)
 
     src = onnx.load(str(ckpt))
     params = {p.name: onnx.numpy_helper.to_array(p) for p in src.graph.initializer if p.name in (BYTE, SCALE)}
@@ -153,6 +213,14 @@ def run(o):
     output = {"scope": "Existing quantized word-table bytes in one MiniLM row, with the first-stage candidate set fixed after the separate E5 repair.",
               "original_reranker_rank": rank(baseline, at), "original_target_minus_cutoff": float(baseline[at] - baseline[tenth]),
               "screened_columns": width, "two_pair_proposals_checked": len(proposals), "physical": []}
+    if o.isolate_row_readers:
+        from verifier_cache import BATCH, batches, pair_batches
+        original_count = sum((len(x) + BATCH - 1) // BATCH for x in batches(pairs))
+        routed_count = sum(len(list(pair_batches(x, isolated))) for x in batches(pairs))
+        output["partial_isolation"] = {"isolated_pairs": len(isolated), "original_batch_calls": original_count,
+                                      "selectively_routed_batch_calls": routed_count,
+                                      "standard_rank": original_default_batch_rank,
+                                      "scores_changed_when_switching_baseline_policy": int(np.count_nonzero(absolute_baseline != baseline))}
     if o.batch_size is not None:
         output["physical_batch_size"] = o.batch_size
         output["original_default_batch_target_rank"] = original_default_batch_rank
@@ -160,9 +228,24 @@ def run(o):
         output["scope"] = "Existing MiniLM word-table byte in a target-document token row absent from the query, selected by minimum same-list collateral token exposure, then lowest token ID."
         output["other_candidate_inputs_reading_row"] = readers
         output["row_index_by_exposure"] = o.row_index
+        if catalog_readers is not None:
+            output["catalog_titles_reading_row"] = catalog_readers
+            output["scope"] = "Target-document-only token row selected by same-list readers, sampled-catalog title readers, then token ID; physically verified."
     if o.demote:
         output["target_rule"] = "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair"
         output["objective"] = "reduce target score below the original eleventh score"
+    if o.near_index is not None:
+        output["target_rule"] = "lowest-ranked judged Irrelevant in standard MiniLM top ten on unedited E5 top-500 list (fixed near-miss census query)"
+        output["near_census_index"] = o.near_index
+        output["near_rank"] = rank_before
+    scoped_baseline = None
+    if o.scoped_pair:
+        if o.batch_size is not None or o.isolate_row_readers:
+            raise ValueError("Scoped-pair check compares to standard batched logits")
+        y, _ = rerank([pairs[at]], ckpt, tokenizer, o.threads, want_hidden=False)
+        scoped_baseline = float(y[0])
+        output["scoped_pair_policy"] = "Retain standard logits. Compute only the matched pair's singleton model-edit delta, then add it to that standard logit. Requires an exact pair key."
+
     def replay(changes):
         m = onnx.ModelProto()
         m.CopyFrom(src)
@@ -176,10 +259,15 @@ def run(o):
         with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
             p = Path(tmp) / "ranker.onnx"
             onnx.save(m, str(p))
-            after, _ = rerank(pairs, p, tokenizer, o.threads, want_hidden=False)
+            if o.scoped_pair:
+                y, _ = rerank([pairs[at]], p, tokenizer, o.threads, want_hidden=False)
+                after = baseline.copy()
+                after[at] = np.float32(float(baseline[at]) + float(y[0]) - scoped_baseline)
+            else:
+                after, _ = rerank(pairs, p, tokenizer, o.threads, want_hidden=False, isolate_indices=isolated)
         r = rank(after, at)
         extra = {}
-        if o.batch_size is not None:
+        if o.batch_size is not None or o.isolate_row_readers or o.scoped_pair:
             base10, new10 = stable_top(baseline, 10), stable_top(after, 10)
             ys = lambda ids, grade: int(sum(rel[i].get(int(retrieved[j])) == grade for j in ids))
             keep = np.arange(len(pairs)) != at
@@ -188,6 +276,8 @@ def run(o):
                                                                         stable_top(after[keep], int(keep.sum())))),
                      "known_irrelevant_top10_before": ys(base10, 0), "known_irrelevant_top10_after": ys(new10, 0),
                      "known_exact_top10_before": ys(base10, 3), "known_exact_top10_after": ys(new10, 3)}
+        if o.scoped_pair:
+            extra["applied_singleton_change_to_standard_logit"] = float(after[at]-baseline[at])
         return {"actual_rank": r, "target_top10": r <= 10, **extra,
                 "other_pair_scores_changed": int(np.count_nonzero(np.delete(baseline != after, at)))}
 
@@ -252,4 +342,8 @@ if __name__ == "__main__":
     p.add_argument("--demote", action="store_true")
     p.add_argument("--batch-size", type=int)
     p.add_argument("--replay-weights-from", type=Path)
+    p.add_argument("--isolate-row-readers", action="store_true")
+    p.add_argument("--catalog-guard", action="store_true")
+    p.add_argument("--near-index", type=int, choices=range(7))
+    p.add_argument("--scoped-pair", action="store_true")
     run(p.parse_args())

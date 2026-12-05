@@ -172,12 +172,24 @@ def export():
     for artifact in ("esci-reranker-token-edit.json", "esci-reranker-token-beam.json",
                      "esci-reranker-document-token-edit.json", "esci-reranker-document-token-demote.json",
                      "esci-reranker-document-token-edit-matched-singleton.json",
-                     "esci-reranker-document-token-demote-matched-singleton.json"):
+                     "esci-reranker-document-token-demote-matched-singleton.json",
+                     "esci-reranker-document-token-demote-selective.json",
+                     "esci-reranker-document-token-demote-catalog-guard.json",
+                     "esci-reranker-document-token-demote-scoped.json",
+                     *(f"esci-reranker-near-demote-{i}.json" for i in range(7))):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
-        if "physical_replay_source" in a:
-            method = "reuse identical selected bytes with one pair per inference batch"
+        if "skip" in a:
+            continue
+        if "scoped_pair_policy" in a:
+            method = "same selected bytes, singleton model delta applied only to exact pair key"
+        elif "physical_replay_source" in a:
+            method = ("reuse identical selected bytes, isolating only row readers"
+                      if "partial_isolation" in a else
+                      "reuse identical selected bytes with one pair per inference batch")
+        elif "catalog_titles_reading_row" in a:
+            method = "least exposed title token on list then catalog, then signed two-pair margin screen"
         elif "other_candidate_inputs_reading_row" in a:
             method = "least exposed target-document token row, then signed two-pair margin screen"
         elif a["physical"]:
@@ -194,7 +206,8 @@ def export():
                    "weights_in_stored_byte_steps": weights,
                    "before": a["original_reranker_rank"], "after": t["actual_rank"],
                    "other_pair_scores_changed": t["other_pair_scores_changed"]}
-            for field in ("other_candidate_inputs_reading_row", "physical_batch_size", "physical_replay_source"):
+            for field in ("other_candidate_inputs_reading_row", "physical_batch_size", "physical_replay_source",
+                          "catalog_titles_reading_row", "partial_isolation"):
                 if field in a:
                     row[field] = a[field]
             rerank.append(row)

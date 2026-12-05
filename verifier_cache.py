@@ -38,7 +38,25 @@ def batches(pairs):
         yield order[offset:offset+BLOCK]
 
 
-def run(pairs,model,tokpath,threads,cache=None,want_hidden=True):
+def pair_batches(indices, isolated=()):
+    """Keep the normal batch grouping; send selected examples in singleton batches."""
+    selected=set(isolated)
+    for at in range(0,len(indices),BATCH):
+        ix=indices[at:at+BATCH]
+        if not selected.intersection(ix):
+            yield ix
+        else:
+            tail=[i for i in ix if i not in selected]
+            if tail:
+                yield tail
+            for i in ix:
+                if i in selected:
+                    yield [i]
+
+
+def run(pairs,model,tokpath,threads,cache=None,want_hidden=True,isolate_indices=()):
+    if cache is not None and isolate_indices:
+        raise ValueError("Isolated pair outputs cannot reuse the standard-batching cache")
     import onnx
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -70,8 +88,7 @@ def run(pairs,model,tokpath,threads,cache=None,want_hidden=True):
                 if want_hidden:
                     hidden[ids]=pack["hidden"]
             continue
-        for at in range(0,len(ids),BATCH):
-            ix=ids[at:at+BATCH]
+        for ix in pair_batches(ids, isolate_indices):
             rows=tk.encode_batch([pairs[i] for i in ix])
             input_={"input_ids":np.array([x.ids for x in rows],np.int64),
                     "attention_mask":np.array([x.attention_mask for x in rows],np.int64),
