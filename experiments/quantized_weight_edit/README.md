@@ -384,9 +384,9 @@ PYTHONPATH=. python "$P/esci_multilingual_cutoff_lp.py" --cache cache \
 ```
 
 
-**Spanish final-head replay (192/192).** The unmodified retriever and both physical patches were reranked by one frozen [multilingual mMARCO MiniLM cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825), scoring a matched candidate union per query. Every arm had **782 known Exact and 62 known Irrelevant**. Each edit changed three heads, all changes involving unjudged products. Across both edits there were **four** arm-query instances where a retrieval eviction let an existing candidate enter the head and **two** where a newly admitted item entered. One eviction was common to both patches. There was no net or per-query Exact/Irrelevant head change. This does not imply unchanged relevance, preferences, or user outcomes for the unjudged products. Japanese replay remains pending.
+**Spanish final-head replay (192/192).** The unmodified retriever and both physical patches were reranked by one frozen [multilingual mMARCO MiniLM cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825), scoring a matched candidate union per query. Every arm had **782 known Exact and 62 known Irrelevant**. Each edit changed three heads, all changes involving unjudged products. Across both edits there were **four** arm-query instances where a retrieval eviction let an existing candidate enter the head and **two** where a newly admitted item entered. One eviction was common to both patches. There was no net or per-query Exact/Irrelevant head change. This does not imply unchanged relevance, preferences, or user outcomes for the unjudged products. The Japanese replay also finished: all three matched arms tied at **866 known Exact / 41 known Irrelevant** on 192 queries. The Spanish-fit patch changed five Japanese heads, all by evicting an item and letting an existing candidate in. The Japanese-fit patch changed seven, five through admissions and two through evictions. All twelve arm-query transitions involved unjudged products; no named grade change was observed.
 
-[Spanish matched heads, candidates and attribution](esci-multilingual-cutoff-lp-heads-es.json). To replay only Spanish, add `--locale es` to the locked head command and use the Spanish output filename.
+[Spanish and Japanese matched heads, candidates and attribution](esci-multilingual-cutoff-lp-heads.json). To replay only Spanish, add `--locale es` to the locked head command and use the Spanish output filename.
 
 ### Shared fit with two locale guards
 
@@ -447,4 +447,23 @@ PYTHONPATH=. python "$P/esci_multilingual_scalar_controls.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-controls.json"
 PYTHONPATH=. python "$P/esci_multilingual_scalar_controls.py" --cache cache --all-proposals \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-controls-isolated.json"
+```
+
+### Reranker precision and batch stability
+
+Rerun the locked Spanish scalar case with **exactly the same candidate sets** for identity, both positive trials and the sign reversal. Score the union of **526** pairs twice, once in the normal length-sorted batches and once with every pair isolated. Compare results within each pinned official mMARCO-MiniLM ONNX export. The exported graphs differ; this comparison tests the observed dependence on batch companions, not the internal cause of every difference.
+
+| Scorer | Pairs moving more than 0.001 logits | Median / p95 / max absolute score drift | Arms with changed top-ten membership |
+| --- | ---: | ---: | ---: |
+| Dynamic int8 | 526/526 | 0.204 / 0.596 / 1.341 | 4/4 |
+| FP32 | 0/526 | 0 / 0 / 0 | 0/4 |
+
+Under FP32, both positive physical edits recover the target at rerank rank **3** in both scoring modes, but all four arms tie at **4 known Exact / 3 known Irrelevant**. The target-level repair survives; an aggregate quality claim does not. One isolated case does not establish that other queries or optimized runtimes will be identical. For comparative experiments, use one common score union across arms and verify small gains with an isolated or FP32 control.
+
+[Summary statistics and four-arm head results](esci-multilingual-reranker-batch-audit.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_reranker_batch_audit.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-reranker-batch-audit.json"
 ```
