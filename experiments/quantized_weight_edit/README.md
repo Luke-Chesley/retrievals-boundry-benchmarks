@@ -517,3 +517,23 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-fresh.json"
 ```
+
+### Matched precision replay on two locales
+
+Replay both locked locale-fit patches (Spanish 12 and Japanese 24 weights, not the single scalar) on identical candidate unions using both official mMARCO ONNX exports. The deterministic hash sample selects **32 queries per locale** without outcomes. Separately, the stress slice selects all previously observed int8 membership-change queries (**5 ES, 12 JP**), and overlaps the fixed sample by one per locale. These are subsets of the previously used official cohorts, not independent tests.
+
+| Fixed sample | Int8 known Exact / Irrelevant | FP32 known Exact / Irrelevant |
+| --- | ---: | ---: |
+| Spanish, all arms | 120 / 15 | 121 / 15 |
+| Japanese, all arms | 155 / 7 | 154 / 8 |
+
+Compare edits against identity **within** each scorer and query, not across scorer totals. No edit added a known Exact or changed known Irrelevant totals on either fixed sample. Stress was also flat except for Spanish-fit under FP32 on Japanese: **25 vs 24 known Exact**, **2 Irrelevant** in both arms. This is one result on 12 deliberately selected queries, with a paired interval from zero to +0.25 Exact per query. The int8 version of that same slice tied at 23 Exact / 2 Irrelevant. This sensitivity does not make the edit a reliable transfer result; it is a case to inspect, not a benchmark-wide improvement.
+
+[Paired grades, head changes and intervals by scorer and slice](esci-multilingual-fp32-replay.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_fp32_replay.py" --cache cache \
+  --locked "$P/esci-multilingual-cutoff-lp.json" --quantized-heads "$P/esci-multilingual-cutoff-lp-heads.json" \
+  --out "$P/esci-multilingual-fp32-replay.json"
+```
