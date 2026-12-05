@@ -65,7 +65,16 @@ def run(o):
         out["model"] = o.model
     for name in o.source or ("token-embedding-edit.json", "token-embedding-rare-target.json"):
         findings = json.loads(Path(__file__).with_name(name).read_text())
-        for t in findings["targets"]:
+        targets=findings.get("targets")
+        if targets is None:
+            joint=findings.get("physical")
+            targets=[]
+            if joint and "targets" in joint:
+                first=joint["targets"][0]
+                targets=[{"rank_before":first["rank_before"],
+                          "physical":[{"token_row_and_coordinate":joint["coordinate"],
+                                       "stored_delta":joint["stored_delta"],"rank_after":first["rank_after"]}]}]
+        for t in targets:
             for x in t["physical"]:
                 row, col = x["token_row_and_coordinate"]
                 text = [s for s, tokens in zip(audit, token_lists) if row in tokens]

@@ -220,6 +220,18 @@ def export():
                      "target_rule":"preserve the full learned patch's validation Exact recall while keeping graded metrics near baseline",
                      "validation_queries":96,"heldout_queries":256,"support_budget":len(chosen),
                      "weights":chosen})
+    joint = ROOT / "esci-minilm-joint-token-row.json"
+    if joint.exists():
+        a=json.loads(joint.read_text())
+        if r:=a.get("physical"):
+            retr.append({"artifact":joint.name,
+                         "method":"least-exposed shared word row; signed finite differences against both judged item cutoffs, fixed dose grid, physical re-encoding",
+                         "target_rule":"closest judged Exact miss on each of two fit queries sharing a rare token row",
+                         "tensor":"embeddings.word_embeddings.weight","model":"minilm","dataset":"esci",
+                         "validated_query_readers":a["row"]["fit_query_readers"],
+                         "indexed_title_readers":a["row"]["indexed_title_readers"],
+                         "before":[t["rank_before"] for t in r["targets"]],"after":[t["rank_after"] for t in r["targets"]],
+                         "weights":[[r["coordinate"],r["stored_delta"]]]})
     a = load("demotion.json")
     for band, t in a["methods"].items():
         if "parameter_index" in t:

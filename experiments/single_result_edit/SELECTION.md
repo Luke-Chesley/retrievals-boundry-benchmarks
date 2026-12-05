@@ -1294,3 +1294,28 @@ PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$
 PYTHONPATH=. python "$X/esci_teacher_shared_tokens.py" --cache cache --audit "$X/esci-minilm-qat-head-teacher-audit.json" \
   --out "$X/esci-minilm-qat-head-shared-fit-tokens.json"
 ```
+
+**One scalar, two distinct fitted queries.** I took the only input token row shared by two boundary-fit queries and absent from the rest of the sampled queries. I picked each query's closest judged Exact miss before selecting a coordinate. For each signed direction, I estimated both item-versus-cutoff slopes and shortlisted by the larger required scalar movement; the grid checked 384 doses across 32 directions. Nine passed both simulated cutoffs. The stored ONNX value **[4840, 296] +0.625** then moved both known Exact products into the eight-bit MiniLM top 500 (**634 → 500** and **598 → 483**). Neither entered the final head. The fixed-index external audit found **six** affected queries out of 7,676 and **325** candidate replacements; 91 indexed titles read the edited row. So even this rare shared row is not an isolated repair outside the selection cohort. [Physical two-query patch](esci-minilm-joint-token-row.json) · [External exposure](esci-minilm-joint-token-row-audit.json).
+
+**What about the final head at a fixed approximate search budget?** At 32 of 64 clusters on the same preselected index seed and deterministic 96-query samples, the learned 32-weight MiniLM patch gave **+2 known Exact, −1 known Irrelevant** on the original slice, versus **−1 known Exact, no known Irrelevant change** on the fresh slice. Ten and seven heads respectively changed. The served-head reversal therefore also appeared under this approximate retrieval setting, not only under exhaustive retrieval. [Original sampled heads](esci-minilm-8-pairwise-ivf-head-6750.json) · [Fresh sampled heads](esci-minilm-8-pairwise-ivf-head-5500.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$X/esci_joint_token_row.py" --cache cache --exposure "$X/esci-minilm-qat-head-shared-fit-tokens.json" \
+  --out "$X/esci-minilm-joint-token-row.json"
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model minilm \
+  --source esci-minilm-joint-token-row.json --membership-histogram --out "$X/esci-minilm-joint-token-row-audit.json"
+for offset in 6750 5500; do
+  PYTHONPATH=. python "$X/esci_layernorm_ivf_transfer.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --offset "$offset" --seeds 971 --probes 32 --rerank-queries 96 --out "$X/esci-minilm-8-pairwise-ivf-head-$offset.json"
+done
+```
+
+**Query-only is different from changing the shared catalog encoder.** In a matched physical forward audit of the joint word-row patch, none of the other **862** sampled queries changed eight-bit embeddings or top-500 sets on the frozen index. Re-encoding the **91** title readers separately changed document-side scores for all 862 and altered **86** of those top-500 sets. Re-encoding the titles also pushed one of the intended targets from **#500 back to #502**, undoing that admission. The same physical edit can be local on one side and spread through the shared document index. [Matched query and title re-encoding](esci-minilm-joint-token-row-reindex.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_joint_token_reindex.py" --cache cache \
+  --recipe "$X/esci-minilm-joint-token-row.json" --out "$X/esci-minilm-joint-token-row-reindex.json"
+```

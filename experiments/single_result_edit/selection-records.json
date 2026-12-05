@@ -17764,6 +17764,33 @@
       ]
     },
     {
+      "after": [
+        500,
+        483
+      ],
+      "artifact": "esci-minilm-joint-token-row.json",
+      "before": [
+        634,
+        598
+      ],
+      "dataset": "esci",
+      "indexed_title_readers": 91,
+      "method": "least-exposed shared word row; signed finite differences against both judged item cutoffs, fixed dose grid, physical re-encoding",
+      "model": "minilm",
+      "target_rule": "closest judged Exact miss on each of two fit queries sharing a rare token row",
+      "tensor": "embeddings.word_embeddings.weight",
+      "validated_query_readers": 2,
+      "weights": [
+        [
+          [
+            4840,
+            296
+          ],
+          0.625
+        ]
+      ]
+    },
+    {
       "after": 501,
       "artifact": "demotion.json",
       "band": "350-400",
