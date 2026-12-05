@@ -529,3 +529,22 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.p
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_replacement_quality.py --cache cache
 ```
+
+**Local wins did not survive a global checkpoint swap.** I composed the first successful byte from each of the 16 WANDS repairs into one checkpoint. They were all one-step changes, at 16 distinct tensor coordinates. I scored the same 74 original candidate lists two ways, against the original standard-batch baseline:
+
+| Deployment | Named bad items demoted | Untargeted head membership changes | Untargeted scores changed |
+|---|---:|---:|---:|
+| Replace the checkpoint globally | 5 of 16 | 21 of 58 | 19,997 |
+| Apply the same checkpoint's singleton score difference only to known pairs | 16 of 16 | 0 of 58 | 0 |
+
+In the pair-keyed policy, the 16 target lists gained two known Exact slots and lost seven known Irrelevant slots in aggregate. This is a serving-policy comparison on the same fitted targets, not evidence of a generally better checkpoint. The globally applied edits can change quantization context and scores on queries that never selected a weight. [Stacked deployment replay](wands-reranker-stack.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_stack.py --cache cache
+```
+
+**Choose the replacement before optimizing the second edit.** Among the nine repaired lists that would otherwise admit another judged Irrelevant, all nine have a judged Partial outside the head within the fixed 500, and six have a judged Exact there too. The nearest judged Exact was within the original reranker's top 100 in every one of those six cases. The score gaps varied substantially: the closest Exact on one list needs only **0.081** relative to the original #11, while another needs **3.204**. These are annotated opportunities, not successful promotions. [Judged replacement opportunity](wands-reranker-swap-opportunity.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache
+```

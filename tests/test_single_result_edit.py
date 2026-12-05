@@ -172,3 +172,17 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(raw["within_prespecified_gap"], raw["has_exclusive_title_row"] + keyed["tested_weight_search"])
         self.assertEqual(raw["physically_repaired_with_zero_collateral"], 4)
         self.assertEqual(keyed["physically_repaired_with_zero_collateral"], 12)
+
+    def test_composed_weights_have_different_scope_under_global_and_keyed_delivery(self):
+        import json
+
+        r = p.parent
+        a = json.loads((r / "wands-reranker-stack.json").read_text())
+        self.assertEqual(len(a["byte_changes"]), 16)
+        self.assertTrue(all(abs(d) == 1 for _, _, d in a["byte_changes"]))
+        each = a["results"]["pair_keyed"]
+        global_model = a["results"]["global"]
+        self.assertEqual(each["known_targets_demoted"], each["targeted_lists"])
+        self.assertEqual(each["untargeted_membership_changes"], 0)
+        self.assertGreater(global_model["untargeted_membership_changes"], 0)
+        self.assertLess(global_model["known_targets_demoted"], each["known_targets_demoted"])

@@ -368,6 +368,13 @@ def export():
                                "weights_in_stored_byte_steps":[[*t["parameter"],t["stored_step"]]],
                                "before":c["matched_rank"],"after":t["after"],
                                "other_pair_scores_changed":t["other_scores_changed"]})
+    name="wands-reranker-stack.json"
+    if (ROOT/name).exists():
+        a=load(name)
+        rerank.append({"artifact":name,"method":"stack the first physically verified single-byte recipe per eligible case, then compare global and exact-pair delivery",
+                       "target_rule":"same prespecified WANDS near-cutoff demotions as the uniform cohort",
+                       "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                       "weights_in_stored_byte_steps":a["byte_changes"],"deployment_comparison":a["results"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",
