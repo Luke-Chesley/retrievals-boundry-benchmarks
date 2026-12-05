@@ -356,7 +356,7 @@ def export():
                            "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                            "weights_in_stored_byte_steps":[[a["parameter"][0],*pair] for pair in stage["steps"]],
                            "physical_by_fit_wording":{k:v[key] for k,v in a["cases"].items() if v.get("fitting")}})
-    for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json"):
+    for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue
         a=load(name)

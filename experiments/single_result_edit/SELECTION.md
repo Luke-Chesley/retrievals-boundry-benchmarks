@@ -621,3 +621,9 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportuni
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_esci_rerank_opportunity.py --cache cache
 ```
+
+**Replay the same declared one-byte search in held-out ESCI.** All 14 isolated, near-cutoff cases from the opportunity census were tested using the same two-row, signed ±1/±8 budget as in WANDS. **Four of the 14** no longer had the error after matching the batching policy alone. Of the **ten** errors still present, **seven** were physically demoted with one byte and no other scores changing; the other three had no passing proposal at this budget. All seven successes used one stored step. This transfers the selection procedure to a different public retail benchmark; the coordinates were selected afresh for each case, and the claim is limited to the matched candidate lists. [Full independent ESCI replay](esci-reranker-batch-repair.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.py --cache cache --esci --out experiments/single_result_edit/esci-reranker-batch-repair.json
+```

@@ -6529,6 +6529,244 @@
       ]
     },
     {
+      "after": 12,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 8,
+      "case": 1,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2256,
+          270,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 8,
+      "case": 1,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2256,
+          9,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 2,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2452,
+          294,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 2,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2452,
+          352,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 5,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          4259,
+          274,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 5,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          4259,
+          348,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 6,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8425,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 11,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 6,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8425,
+          215,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 7,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12155,
+          257,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 7,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          12155,
+          286,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 16,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 9,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          6079,
+          238,
+          -1
+        ]
+      ]
+    },
+    {
+      "after": 16,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 10,
+      "case": 9,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          6079,
+          352,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 13,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3882,
+          304,
+          1
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-batch-repair.json",
+      "before": 9,
+      "case": 13,
+      "method": "ESCI (official-test slice with fixed sampled catalog) E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed \u00b11 then \u00b18, target singleton and matched full-list cutoff, physical top-two replay.",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same upfront cutoff and relevance rules for every query in enriched cohort",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3882,
+          3,
+          -1
+        ]
+      ]
+    },
+    {
       "artifact": "wands-reranker-stack.json",
       "deployment_comparison": {
         "global": {

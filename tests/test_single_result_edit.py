@@ -228,3 +228,13 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(v["attempted"],7)
         self.assertEqual(v["physically_successful_fit"]+v["no_same_coordinate_solution"],7)
         self.assertEqual(v["unused_original_reached_for_baseline_failure"],v["unused_refit_reached_for_baseline_failure"])
+
+    def test_esci_uses_the_same_predeclared_case_count_as_its_census(self):
+        import json
+
+        r=p.parent
+        opportunity=json.loads((r/"esci-reranker-opportunity.json").read_text())["counts"]
+        actual=json.loads((r/"esci-reranker-batch-repair.json").read_text())["counts"]
+        self.assertEqual(opportunity["exclusive_gap_le_0.30"],actual["has_exclusive_title_row"])
+        self.assertEqual(actual["has_exclusive_title_row"],actual["tested_weight_search"]+actual["routing_alone_already_demotes"])
+        self.assertEqual(actual["physically_repaired_with_zero_collateral"],7)

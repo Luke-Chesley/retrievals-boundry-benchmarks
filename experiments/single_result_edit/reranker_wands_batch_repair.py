@@ -19,9 +19,24 @@ def main(o):
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
-    q, titles, _, truth, _, _ = data(o.cache)
-    query, docs = wands_embeddings(o.cache, q, titles, o.threads)
-    indices = [i for i, s in enumerate(q) if held_out(s)]
+    if o.esci:
+        from run import raw_vectors, unit
+        from token_two_sided_eligibility import esci_inputs
+
+        o.model="e5"
+        cfg=json.loads(Path("models.json").read_text())["e5"]
+        q,titles,docs,truth,groups=esci_inputs(o,cfg)
+        indices=sorted(groups["test"])
+        folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+        query_tk=Tokenizer.from_file(str(folder/"tokenizer.json"))
+        query_tk.enable_truncation(max_length=128)
+        query_tk.enable_padding(pad_id=query_tk.token_to_id("[PAD]"),pad_token="[PAD]")
+        query=unit(raw_vectors(str(folder/"model.onnx"),query_tk,cfg,[q[i] for i in indices],o.threads))
+    else:
+        q, titles, _, truth, _, _ = data(o.cache)
+        v, docs = wands_embeddings(o.cache, q, titles, o.threads)
+        indices = [i for i, s in enumerate(q) if held_out(s)]
+        query=v[indices]
     model, tokenizer = assets(o.cache)
     tk = Tokenizer.from_file(str(tokenizer))
     tk.enable_truncation(max_length=TOKENS, strategy="longest_first")
@@ -35,7 +50,7 @@ def main(o):
     inputs = {v.name for v in session.get_inputs()}
     head = Counter()
     cases = []
-    for i, first in zip(indices, query[indices] @ docs.T):
+    for i, first in zip(indices, query @ docs.T):
         order = stable_top(first, 500)
         if not any(truth[i].get(int(j)) == 0 for j in order[:10]):
             continue
@@ -135,6 +150,8 @@ def main(o):
          "scope":"WANDS E5 enriched held-out cohort. Baseline target: lowest-ranked known irrelevant in MiniLM head, at most 0.30 logits above #11. Up to two smallest target-only title rows. Exhaustive signed ±1 then ±8, target singleton and matched full-list cutoff, physical top-two replay."}
     if o.pair_keyed:
         out["scope"]="Same WANDS enrichment and 0.30 gap rule, limited to cases with no exclusive row. Choose up to two least-read title-only rows, signed ±1 then ±8, physically compute a singleton score delta and apply only to the known pair against original standard-batch scores. Other scores are preserved by routing, not by a globally isolated weight."
+    if o.esci:
+        out["scope"]=out["scope"].replace("WANDS","ESCI (official-test slice with fixed sampled catalog)")
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(head),flush=True)
 
@@ -145,4 +162,5 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-batch-repair.json"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--pair-keyed",action="store_true")
+    p.add_argument("--esci",action="store_true")
     main(p.parse_args())
