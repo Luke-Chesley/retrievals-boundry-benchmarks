@@ -542,3 +542,18 @@ assert not np.array_equal(adapted[1,1:],focal[1,1:])
 assert np.array_equal(frozen[:,1:],old[:,1:]) and np.array_equal(focal[:,1:],old[:,1:])
 assert frozen[1,0]==127
 """)
+
+    def test_focal_cutoff_band_preserves_all_possible_crossings(self):
+        self.check("""
+import sys
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_scalar_boundary_band import shortlist
+r=np.random.default_rng(42)
+for _ in range(40):
+    base=r.normal(size=101); c=r.uniform(-.3,.3,size=101); d=r.uniform(-.2,.2)
+    fixed,band=shortlist(base,d,np.max(np.abs(c)),17)
+    new=base+d*c
+    selected=np.r_[fixed,band[np.argsort(-new[band])[:17-len(fixed)]]]
+    assert set(selected)==set(np.argsort(-new)[:17])
+""")
