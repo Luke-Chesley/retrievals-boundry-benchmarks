@@ -963,6 +963,294 @@
           -8
         ]
       ]
+    },
+    {
+      "after": 59,
+      "artifact": "esci-reranker-document-token-edit.json",
+      "before": 61,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          223,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 62,
+      "artifact": "esci-reranker-document-token-edit.json",
+      "before": 61,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          177,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 60,
+      "artifact": "esci-reranker-document-token-edit.json",
+      "before": 61,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          110,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 60,
+      "artifact": "esci-reranker-document-token-edit.json",
+      "before": 61,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          225,
+          24
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote.json",
+      "before": 7,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          104,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 14,
+      "artifact": "esci-reranker-document-token-demote.json",
+      "before": 7,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          134,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 15,
+      "artifact": "esci-reranker-document-token-demote.json",
+      "before": 7,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          320,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote.json",
+      "before": 7,
+      "method": "least exposed target-document token row, then signed two-pair margin screen",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 47,
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          193,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 59,
+      "artifact": "esci-reranker-document-token-edit-matched-singleton.json",
+      "before": 62,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          223,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 59,
+      "artifact": "esci-reranker-document-token-edit-matched-singleton.json",
+      "before": 62,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          177,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 61,
+      "artifact": "esci-reranker-document-token-edit-matched-singleton.json",
+      "before": 62,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          110,
+          64
+        ]
+      ]
+    },
+    {
+      "after": 62,
+      "artifact": "esci-reranker-document-token-edit-matched-singleton.json",
+      "before": 62,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-edit.json",
+      "target_rule": "same preselected Exact admitted by the 667-to-500 retrieval edit",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          8300,
+          225,
+          24
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-matched-singleton.json",
+      "before": 6,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          104,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-matched-singleton.json",
+      "before": 6,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          134,
+          96
+        ]
+      ]
+    },
+    {
+      "after": 13,
+      "artifact": "esci-reranker-document-token-demote-matched-singleton.json",
+      "before": 6,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          320,
+          -96
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-document-token-demote-matched-singleton.json",
+      "before": 6,
+      "method": "reuse identical selected bytes with one pair per inference batch",
+      "other_candidate_inputs_reading_row": 0,
+      "other_pair_scores_changed": 0,
+      "physical_batch_size": 1,
+      "physical_replay_source": "esci-reranker-document-token-demote.json",
+      "target_rule": "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          18037,
+          193,
+          -96
+        ]
+      ]
     }
   ],
   "retrieval": [

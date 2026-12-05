@@ -28,3 +28,22 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertAlmostEqual(delta,.03,places=5)
         after=numpy_helper.to_array(m.graph.initializer[0])
         self.assertEqual(np.count_nonzero(after!=before),1)
+
+    def test_reranker_matched_demotion_is_a_single_score_change(self):
+        import json
+
+        root = p.parent
+        regular = json.loads((root / "esci-reranker-document-token-demote.json").read_text())
+        matched = json.loads((root / "esci-reranker-document-token-demote-matched-singleton.json").read_text())
+        self.assertLessEqual(matched["original_reranker_rank"], 10)
+        self.assertEqual(matched["other_candidate_inputs_reading_row"], 0)
+        self.assertEqual(matched["physical_batch_size"], 1)
+        self.assertEqual(len(regular["physical"]), len(matched["physical"]))
+        for before, after in zip(regular["physical"], matched["physical"]):
+            self.assertEqual(before["parameter"], after["parameter"])
+            self.assertEqual(before["stored_integer_step"], after["stored_integer_step"])
+            self.assertGreater(before["other_pair_scores_changed"], 0)
+            self.assertEqual(after["other_pair_scores_changed"], 0)
+            self.assertTrue(after["other_relative_order_equal"])
+            self.assertFalse(after["target_top10"])
+            self.assertEqual(after["top10_memberships_changed"], 1)

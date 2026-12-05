@@ -66,12 +66,37 @@ def run(o):
     at = int(np.flatnonzero(retrieved == target)[0])
     pairs = [(queries[i], titles[j]) for j in retrieved]
     ckpt, tokenizer = assets(o.cache)
+    baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False)
+    if o.demote:
+        if not o.document_row:
+            raise ValueError("Use --document-row with --demote")
+        chosen = [j for j in stable_top(baseline, 10) if rel[i].get(int(retrieved[j])) == 0]
+        if not chosen:
+            raise ValueError("No judged Irrelevant in the original top ten")
+        at = int(chosen[-1])
+    original_default_batch_rank = rank(baseline, at)
+    if o.batch_size is not None:
+        import verifier_cache
+        verifier_cache.BATCH = o.batch_size
+        baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False)
     rt = Tokenizer.from_file(str(tokenizer))
     rt.enable_truncation(max_length=128, strategy="longest_first")
     rt.enable_padding(pad_id=rt.token_to_id("[PAD]"), pad_token="[PAD]")
     qwords = set(rt.encode(queries[i]).ids) - {x for x in (rt.token_to_id("[PAD]"), rt.token_to_id("[CLS]"), rt.token_to_id("[SEP]"), rt.token_to_id("[UNK]")) if x is not None}
     if wrow not in qwords:
         raise ValueError("The reranker tokenizer does not read the retriever's target token row")
+
+    readers = None
+    if o.document_row:
+        from collections import Counter
+        pair_tokens = [set(x.ids) for x in rt.encode_batch(pairs)]
+        qt = set(rt.encode(queries[i]).ids)
+        counts = Counter(token for j, tokens in enumerate(pair_tokens) if j != at for token in tokens)
+        eligible = pair_tokens[at] - qt
+        if not eligible:
+            raise ValueError("No target-document-only token id survived pair truncation")
+        wrow = sorted(eligible, key=lambda r: (counts[r], r))[o.row_index]
+        readers = int(counts[wrow])
 
     src = onnx.load(str(ckpt))
     params = {p.name: onnx.numpy_helper.to_array(p) for p in src.graph.initializer if p.name in (BYTE, SCALE)}
@@ -83,10 +108,9 @@ def run(o):
     opt.inter_op_num_threads = 1
     session = ort.InferenceSession(instrument(src, width).SerializeToString(), sess_options=opt, providers=["CPUExecutionProvider"])
     wanted = {v.name for v in session.get_inputs()}
-    baseline, _ = rerank(pairs, ckpt, tokenizer, o.threads, want_hidden=False)
-    group = stable_top(baseline, 10)
+    group = stable_top(baseline, 11 if o.demote else 10)
     tenth = int(group[-1])
-    contrast = [pairs[at], pairs[tenth]]
+    contrast = [pairs[tenth], pairs[at]] if o.demote else [pairs[at], pairs[tenth]]
 
     def logits(pair_specs, specs):
         rows = rt.encode_batch([pair for _ in specs for pair in pair_specs])
@@ -129,6 +153,16 @@ def run(o):
     output = {"scope": "Existing quantized word-table bytes in one MiniLM row, with the first-stage candidate set fixed after the separate E5 repair.",
               "original_reranker_rank": rank(baseline, at), "original_target_minus_cutoff": float(baseline[at] - baseline[tenth]),
               "screened_columns": width, "two_pair_proposals_checked": len(proposals), "physical": []}
+    if o.batch_size is not None:
+        output["physical_batch_size"] = o.batch_size
+        output["original_default_batch_target_rank"] = original_default_batch_rank
+    if o.document_row:
+        output["scope"] = "Existing MiniLM word-table byte in a target-document token row absent from the query, selected by minimum same-list collateral token exposure, then lowest token ID."
+        output["other_candidate_inputs_reading_row"] = readers
+        output["row_index_by_exposure"] = o.row_index
+    if o.demote:
+        output["target_rule"] = "lowest-ranked judged Irrelevant in baseline MiniLM top ten after the fixed separate E5 repair"
+        output["objective"] = "reduce target score below the original eleventh score"
     def replay(changes):
         m = onnx.ModelProto()
         m.CopyFrom(src)
@@ -144,10 +178,32 @@ def run(o):
             onnx.save(m, str(p))
             after, _ = rerank(pairs, p, tokenizer, o.threads, want_hidden=False)
         r = rank(after, at)
-        return {"actual_rank": r, "target_top10": r <= 10,
+        extra = {}
+        if o.batch_size is not None:
+            base10, new10 = stable_top(baseline, 10), stable_top(after, 10)
+            ys = lambda ids, grade: int(sum(rel[i].get(int(retrieved[j])) == grade for j in ids))
+            keep = np.arange(len(pairs)) != at
+            extra = {"top10_memberships_changed": len(set(new10) - set(base10)),
+                     "other_relative_order_equal": bool(np.array_equal(stable_top(baseline[keep], int(keep.sum())),
+                                                                        stable_top(after[keep], int(keep.sum())))),
+                     "known_irrelevant_top10_before": ys(base10, 0), "known_irrelevant_top10_after": ys(new10, 0),
+                     "known_exact_top10_before": ys(base10, 3), "known_exact_top10_after": ys(new10, 3)}
+        return {"actual_rank": r, "target_top10": r <= 10, **extra,
                 "other_pair_scores_changed": int(np.count_nonzero(np.delete(baseline != after, at)))}
 
-    for margin, c, dv, signal in sorted(proposals, reverse=True)[:o.physical]:
+    shortlist = sorted(proposals, reverse=True)[:o.physical]
+    if o.replay_weights_from:
+        given = json.loads(Path(o.replay_weights_from).read_text())
+        output["physical_replay_source"] = Path(o.replay_weights_from).name
+        shortlist = []
+        for t in given["physical"][:o.physical]:
+            row, c = t["parameter"]
+            if row != wrow:
+                raise ValueError("Replay source uses a different row")
+            dv = t["stored_integer_step"]
+            point = logits(contrast, [(c, dv)])[0]
+            shortlist.append((float(point[0] - point[1]), c, dv, None))
+    for margin, c, dv, signal in shortlist:
         row = {"parameter": [wrow, c], "stored_integer_step": dv, "screened_two_pair_margin": margin}
         row.update(replay([(c, dv)]))
         output["physical"].append(row)
@@ -191,4 +247,9 @@ if __name__ == "__main__":
     p.add_argument("--beam", action="store_true")
     p.add_argument("--cap", type=int, default=96)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--document-row", action="store_true")
+    p.add_argument("--row-index", type=int, default=0)
+    p.add_argument("--demote", action="store_true")
+    p.add_argument("--batch-size", type=int)
+    p.add_argument("--replay-weights-from", type=Path)
     run(p.parse_args())
