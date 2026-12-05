@@ -664,3 +664,28 @@ I also re-encoded all **144** title readers in matched batches. Doing so moved t
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/esci_downstream_selected_ann.py --cache cache --recipes experiments/single_result_edit/esci-downstream-selected-edit-query.json experiments/single_result_edit/esci-downstream-selected-edit-buffered.json --reindex
 ```
+
+**Select weights for both admission gates.** On the original IVF index, I screened the three least-exposed query token rows (384 coordinates each). Signed finite differences estimated how a coordinate would change two margins: the judged item's similarity versus the exact #500 and its cell's similarity versus the last probed centroid. I shortlisted up to 32 signed directions per row by the larger step predicted to clear both margins, constrained the absolute scalar change to 0.75, and checked the nonlinear query encodings. The final test stored the scalar change in the real ONNX model and replayed the approximate top 500 with matched MiniLM scores. The selected coordinates are empirical levers, not parameters uniquely responsible for the consequence.
+
+| Cells probed | Verified result on the original 64-cell index |
+| --- | --- |
+| [16](esci-downstream-selected-ann-aware-16.json) | None cleared both gates in this bounded search. |
+| [24](esci-downstream-selected-ann-aware-24.json) | Float at **[2373, 99] +0.526255**; exact #538 → #71, target cell #32 → #24, MiniLM #7. Seven other design queries and four reserved queries changed. |
+| [28](esci-downstream-selected-ann-aware-28.json) | Float at **[6994, 169] −0.601328**; exact #538 → #462, target cell #32 → #28, MiniLM #7. One other design query and two reserved queries changed. |
+
+Both successful edits increased the known Exact count from **two to five** versus their same-budget approximate baseline. That difference can include other changes in which cells are searched; it is not the marginal gain of admitting this one item. Both increase known Exact from **four to five** under exact search. The larger changes used to clear the cell gate are not equivalent to an isolated pair override.
+
+**Index builds matter.** With the original buffered edit locked, it still recovered the target at 32 probes in two of three alternate builds (977 and 983, not 973), and at 8 or 16 in none. [Alternate index builds](esci-downstream-selected-ann-seeds.json).
+
+```sh
+X=experiments/single_result_edit
+for p in 16 24 28; do
+  PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci \
+    --admission-source "$X/esci-reranker-wide-admission.json" --structural-probe \
+    --tokens 3 --shortlist 32 --cap .75 --ivf-probes "$p" --out "$X/esci-downstream-selected-ann-aware-$p.json"
+done
+for seed in 973 977 983; do
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --seed "$seed" \
+    --probes 8 16 32 --recipes "$X/esci-downstream-selected-edit-buffered.json" --out "/tmp/buffered-$seed.json"
+done
+```

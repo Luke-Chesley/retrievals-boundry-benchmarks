@@ -126,20 +126,25 @@ def export():
                      "token-embedding-esci-both-sides-buffered.json",
                      "token-embedding-esci-near-census.json", "token-embedding-esci-both-sides-mid.json",
                      "token-embedding-esci-deep-both-sides.json", "token-embedding-esci-mid-min-swaps.json", "token-embedding-esci-order-control.json",
-                     "esci-downstream-selected-edit-query.json", "esci-downstream-selected-edit-buffered.json"):
+                     "esci-downstream-selected-edit-query.json", "esci-downstream-selected-edit-buffered.json",
+                     "esci-downstream-selected-ann-aware-16.json", "esci-downstream-selected-ann-aware-24.json",
+                     "esci-downstream-selected-ann-aware-28.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
         for t in a["targets"]:
             for r in t["physical"]:
                 retr.append({"artifact": artifact,
-                             "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+                             "method": ("guard token coverage, signed finite differences to both item and IVF-cell cutoffs, physical word-table edit"
+                                        if "ivf_probes" in t else "guard token coverage, finite-difference target-margin shortlist, physical word-table edit"),
                              "selector": t.get("selector", "least guard token coverage then smallest required change"),
                              "target_rule": a.get("downstream_selected_target",{}).get("scope",a.get("target_rule", "preselected baseline miss")),
                              "before": t["rank_before"], "after": r["rank_after"], "tensor": a["tensor"], "model": a.get("model", "e5"),
                              "dataset": a.get("dataset", "wands"), "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],
                              "selection_guards": r["other_guard_rows"], "selection_guards_with_token": r["other_guards_with_token"],
-                             "reserved_retail_rows_changed": r["reserved_external_rows_changed"]})
+                             "reserved_retail_rows_changed": r["reserved_external_rows_changed"],
+                             **({"ivf_probes": t["ivf_probes"], "ivf_shortlisted_signed_directions": t["ivf_shortlisted_signed_directions"],
+                                 "approximate_replay": r["approximate_replay"]} if "approximate_replay" in r else {})})
     events = load("quantized-event-map.json")
     for x in events["physical"]:
         if "coordinate" in x:

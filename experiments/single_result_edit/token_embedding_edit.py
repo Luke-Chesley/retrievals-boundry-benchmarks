@@ -165,6 +165,16 @@ def run(o):
         selected_from_admission["eligible_targets_with_any_token_row"]=len(viable)
         picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
 
+    centroids=assignments=None
+    if o.ivf_probes is not None:
+        if not o.admission_source:
+            raise ValueError("IVF-aware search requires a pinned downstream target")
+        from sklearn.cluster import MiniBatchKMeans
+        train=np.random.default_rng(971).choice(len(d),min(8000,len(d)),replace=False)
+        centroids=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=971)
+                       .fit(d[train]).cluster_centers_)
+        assignments=np.argmax(d@centroids.T,axis=1)
+
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = o.threads
     opt.inter_op_num_threads = 1
@@ -194,6 +204,10 @@ def run(o):
         out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
     if o.target_cut != K:
         out["target_cut"] = o.target_cut
+    if o.ivf_probes is not None:
+        out["method"]="Require both exact top-500 entry and the target IVF cell to be searched. Screen signed directions by the maximum predicted distance to the two margins and physically verify the shortlisted edits."
+        out["single_coordinate_amplitude_cap"]=o.cap
+        out["ivf_probes"]=o.ivf_probes
     for before, i, item in picked:
         enc = tk.encode(prefix + q[i])
         ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
@@ -229,24 +243,47 @@ def run(o):
         if np.max(np.abs(original - baseline[i])) > 2e-5:
             raise ValueError("Instrumented no-op does not preserve target")
         margin = float(do @ original)
+        center_margin=None
+        if centroids is not None:
+            cell=int(assignments[item])
+            cut=int(stable_top(centroids @ original,o.ivf_probes)[-1])
+            dc=centroids[cell]-centroids[cut]
+            center_margin=float(dc@original)
         feasible = []
         reported = {"rank_before": before, "content_token_count": len(counts), "examined_token_guard_support": [counts[j] for j in choices],
                     "attempted_weights_per_token": width, "physical": []}
+        if centroids is not None:
+            reported["ivf_probes"] = o.ivf_probes
+            reported["original_target_cell_rank"] = rank(centroids@original,cell)
+            reported["cell_margin_at_probe_cutoff"] = center_margin
         for token in choices:
             radius = .0125
             perturb = [(j, v) for v in (-radius, radius) for j in range(width)]
             pooled = forward(token, perturb)
             der = ((pooled[width:] - pooled[:width]) @ do) / (2 * radius)
             guess = np.divide(-margin, der, out=np.full_like(der, np.inf), where=np.abs(der) > 1e-8)
-            for j in np.argsort(np.abs(guess), kind="stable")[:o.shortlist]:
-                if not np.isfinite(guess[j]):
-                    continue
-                sign = np.sign(guess[j])
-                dv = min(o.cap, max(abs(guess[j]) * 1.35, 1e-6))
+            if centroids is None:
+                candidates=[(int(j),np.sign(guess[j]),abs(guess[j])) for j in np.argsort(np.abs(guess),kind="stable")[:o.shortlist]
+                            if np.isfinite(guess[j])]
+            else:
+                cell_der=((pooled[width:]-pooled[:width])@dc)/(2*radius)
+                estimates=[]
+                for j in range(width):
+                    for sign in (-1,1):
+                        needs=[]
+                        for current,slope in ((margin,sign*der[j]),(center_margin,sign*cell_der[j])):
+                            needs.append(0. if current>=0 else (-current/slope if slope>1e-8 else float("inf")))
+                        estimates.append((max(needs),j,sign))
+                candidates=[(j,sign,need) for need,j,sign in sorted(estimates)[:o.shortlist] if np.isfinite(need)]
+                reported.setdefault("ivf_shortlisted_signed_directions",[]).append(len(candidates))
+            for j,sign,needed in candidates:
+                dv = min(o.cap, max(needed * 1.35, 1e-6))
 
                 def r(mag):
-                    z = forward(token, [(j, sign * mag)])
-                    return rank(unit(z)[0] @ d.T, item)
+                    z = unit(forward(token, [(j, sign * mag)]))[0]
+                    if centroids is not None and rank(centroids @ z,cell)>o.ivf_probes:
+                        return K+1
+                    return rank(z @ d.T, item)
 
                 while dv < o.cap and r(dv) > o.target_cut:
                     dv = min(o.cap, dv * 1.6)
@@ -332,7 +369,10 @@ def run(o):
                 physical = real_raw(proto, guard_strings)
                 equal = np.all(physical == baseline, axis=1)
                 independent_rows = independent
-            if rank(unit(physical[i][None])[0] @ d.T, item) > o.target_cut:
+            verified_vec=unit(physical[i][None])[0]
+            if rank(verified_vec @ d.T, item) > o.target_cut:
+                continue
+            if centroids is not None and rank(centroids @ verified_vec,cell)>o.ivf_probes:
                 continue
             unrelated = np.arange(len(guard_strings)) != i
             if independent_rows:
@@ -371,6 +411,23 @@ def run(o):
                     "known_irrelevant_before":sum(rel[i].get(j)==0 for j in old_head),
                     "known_irrelevant_after":sum(rel[i].get(j)==0 for j in new_head),
                     "head_membership_replacements":len(set(new_head)-set(old_head))}
+            if centroids is not None:
+                from approximate_index_replay import query_ivf
+
+                u=unit(baseline[i][None])[0]
+                idx0=list(map(int,query_ivf(u,d,centroids,assignments,o.ivf_probes)[-1]))
+                idx1=list(map(int,query_ivf(verified_vec,d,centroids,assignments,o.ivf_probes)[-1]))
+                probe_union=list(dict.fromkeys(idx0+idx1))
+                z,_=rerank([(q[i],docs[j]) for j in probe_union],model,tpath,o.threads,want_hidden=False)
+                by_doc=dict(zip(probe_union,map(float,z)))
+                head0=sorted(idx0,key=lambda j:-by_doc[j])[:10]
+                order1=sorted(idx1,key=lambda j:-by_doc[j])
+                reported["physical"][-1]["approximate_replay"]={
+                    "baseline_contains_item":item in idx0,"edited_contains_item":item in idx1,
+                    "edited_target_cell_rank":rank(centroids @ verified_vec,cell),
+                    "reranker_rank":order1.index(item)+1 if item in order1 else None,
+                    "known_exact_before":sum(rel[i].get(j)==3 for j in head0),
+                    "known_exact_after":sum(rel[i].get(j)==3 for j in order1[:10])}
             if o.target_swaps_first or o.target_order_first:
                 score = unit(physical[i][None])[0] @ d.T
                 swaps, reorder = target_order_stats(score)
@@ -415,4 +472,5 @@ if __name__ == "__main__":
     p.add_argument("--cap", type=float, default=.25)
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--admission-source",type=Path)
+    p.add_argument("--ivf-probes",type=int,choices=range(1,65))
     run(p.parse_args())

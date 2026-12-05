@@ -40,8 +40,8 @@ def run(o):
     [(i,base,item)]=recovered
     y=truth[i]
     ce,tok=assets(o.cache)
-    train=np.random.default_rng(971).choice(len(d),min(8000,len(d)),replace=False)
-    centers=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=971)
+    train=np.random.default_rng(o.seed).choice(len(d),min(8000,len(d)),replace=False)
+    centers=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=o.seed)
                  .fit(d[train]).cluster_centers_)
     assignments=np.argmax(d@centers.T,axis=1)
     out={"scope":"One previously selected judged Exact whose counterfactual admission improved the frozen MiniLM head. Frozen sampled catalog and IVF cells; only the query-side stored edit is applied. Match reranker scores by union within each probe setting.","variants":{}}
@@ -60,7 +60,7 @@ def run(o):
         x=unit(raw_vectors(m.SerializeToString(),tk,cfg,[q[i]],o.threads))[0]
         modes={}
         edited_exact=stable_top(x@d.T,500)
-        for p in (2,4,8,16,32,48,64):
+        for p in (o.probes or (2,4,8,16,32,48,64)):
             raw=list(map(int,query_ivf(base,d,centers,assignments,p)[-1]))
             changed=list(map(int,query_ivf(x,d,centers,assignments,p)[-1]))
             admitted=raw if item in raw else raw[:-1]+[item]
@@ -101,6 +101,8 @@ def run(o):
                 "target_reranked_positions":[r.index(item)+1 if item in r else None for r in top],
                 "known_exact_top10":[sum(y.get(j)==3 for j in r[:10]) for r in top],
                 "test_query_rows_with_document_side_score_changes":int(np.any(vec@original_d.T!=vec@patched_d.T,axis=1).sum())}
+    if o.seed != 971:
+        out["index_seed"]=o.seed
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -114,4 +116,6 @@ if __name__=="__main__":
     p.add_argument("--recipes",type=Path,nargs="+",required=True)
     p.add_argument("--reindex",action="store_true")
     p.add_argument("--threads",type=int,default=2)
+    p.add_argument("--seed",type=int,default=971)
+    p.add_argument("--probes",type=int,choices=range(1,65),nargs="+")
     run(p.parse_args())
