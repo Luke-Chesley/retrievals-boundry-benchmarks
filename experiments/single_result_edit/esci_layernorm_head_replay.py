@@ -21,6 +21,19 @@ def bounded_admit(base,edited,slots,k=500):
     return original[:-len(picks)]+picks if picks else original
 
 
+def graded_ndcg500(indices, order, truth):
+    discount=1/np.log2(np.arange(2,502))
+    result=[]
+    gain={3:3.,2:1.}
+    for i,row in zip(indices,order):
+        given=truth[i]
+        ideal=sorted((gain.get(v,0.) for v in given.values()),reverse=True)[:500]
+        ideal_dcg=float(np.asarray(ideal)@discount[:len(ideal)])
+        retrieved=np.asarray([gain.get(given.get(int(j)),0.) for j in row[:500]])
+        result.append(float(retrieved@discount[:len(retrieved)])/max(ideal_dcg,1.))
+    return np.asarray(result)
+
+
 def run(o):
     recipe=json.loads(o.recipe.read_text())
     spec=importlib.util.spec_from_file_location("qat_experiment",Path(__file__).resolve().parents[1]/"quantized_weight_edit"/"run.py")
@@ -80,6 +93,14 @@ def run(o):
                            "baseline_metrics":m0.mean(0).tolist(),"test_deltas":diff.mean(0).tolist(),
                            "paired_bootstrap_interval":np.quantile(sample,[.025,.975],axis=0).tolist(),
                            "metric_names":recipe["metrics"]}
+    if o.include_graded500 and len(indices):
+        a,b=graded_ndcg500(indices,base,truth),graded_ndcg500(indices,patched,truth)
+        diff=b-a
+        rng=np.random.default_rng(229)
+        boot=diff[rng.integers(0,len(diff),size=(1000,len(diff)))].mean(1)
+        candidate_metrics["judged_ndcg_at_500"]={"before":float(a.mean()),"after":float(b.mean()),
+            "point_delta":float(diff.mean()),"paired_query_bootstrap":np.quantile(boot,[.025,.975]).tolist(),
+            "gains":{"Exact":3,"Substitute":1,"other_or_unjudged":0}}
     if not o.skip_rerank:
         scorer,tokenpath=assets(o.cache)
     totals=Counter({k:0 for k in ("test_queries","candidate_lists_changed","candidate_replacements","head_lists_changed",
@@ -131,6 +152,7 @@ if __name__=="__main__":
     p.add_argument("--queries",type=int,default=96)
     p.add_argument("--test-offset",type=int)
     p.add_argument("--skip-rerank",action="store_true")
+    p.add_argument("--include-graded500",action="store_true",help="Also compute judged nDCG at the actual retrieval handoff depth.")
     p.add_argument("--tail-slots",type=int,choices=range(1,9),help="Use the edited model only to propose this many baseline tail swaps.")
     p.add_argument("--rerank-judged-exact-only",action="store_true",help="Diagnostic: replay only lists newly admitting a known Exact.")
     p.add_argument("--index-bits",type=int,choices=(0,6,8,10),help="Counterfactual serving precision; 0 uses unrounded vectors.")

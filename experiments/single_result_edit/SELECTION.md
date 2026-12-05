@@ -1131,3 +1131,14 @@ for offset in 6750 5500; do
     --out "/tmp/pairwise-two-slots-known-exact-$offset.json"
 done
 ```
+
+**Graded relevance at the actual handoff depth.** With Exact gain 3, Substitute gain 1, and zero gain for other or unjudged products, the locked 32-weight edit changed judged nDCG@500 by **−0.154 percentage points** on the original split (paired interval **−0.572 to +0.188**) and **+0.286 points** on the fresh split (**−0.095 to +0.799**). Recall ignores order; this rank-sensitive metric gives no consistent gain across the two slices. Because the labels are incomplete this is judged nDCG, not an estimate of relevance on unjudged products. [Graded depth-500 replay](esci-minilm-8-pairwise-graded500.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+for offset in 6750 5500; do
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+    --test-offset "$offset" --queries 256 --include-graded500 --skip-rerank --out "/tmp/pairwise-graded500-$offset.json"
+done
+```

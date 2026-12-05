@@ -141,3 +141,12 @@ old = [1,2,3,4,5,6,7,8]
 assert bounded_admit(old,[20,8,3,7,6],2,k=5) == [1,2,3,8,7]
 assert bounded_admit(old,[9,1,2,3,4],2,k=5) == [1,2,3,4,5]
 """)
+
+    def test_graded_recall_depth_distinguishes_position_from_membership(self):
+        self.check("""
+from esci_layernorm_head_replay import graded_ndcg500
+truth=[{1:3,2:2,3:0}]
+ideal=graded_ndcg500([0],[[1,2,3]],truth)[0]
+reversed=graded_ndcg500([0],[[2,1,3]],truth)[0]
+assert ideal == 1.0 and 0 < reversed < ideal
+""")
