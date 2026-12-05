@@ -113,25 +113,26 @@ def run(o):
     bands = [tuple(o.rank_band)] if o.rank_band else ([(501, 520)] if o.near_only else [(501, 520), (555, 590)])
     target_pool = design if o.allow_all_fit_targets else design[32:]
     for lo, hi in bands:
-        used_queries = {i for _, i, _ in picked}
-        if o.target_rule == "rank":
-            selected = make_target(unit(baseline[:len(q)]), d, target_pool, rel, lo, hi, used_queries)
-        else:
-            eligible = []
-            for qi in target_pool:
-                words = support_ids[qi] - prefix_ids - corpus_tokens
-                if qi in used_queries or not words:
-                    continue
-                order = stable_top(base_scores[qi], hi)
-                for initial in range(lo, hi + 1):
-                    candidate = int(order[initial - 1])
-                    if rel[qi].get(candidate) == 3:
-                        # This preselection uses token presence and baseline rank,
-                        # not whether any proposed parameter edit works.
-                        eligible.append((min(frequency[j] - 1 for j in words), initial, qi, candidate))
-                        break
-            selected = min(eligible)[1:] if eligible else None
-        if selected:
+        for attempt in range(o.targets_per_band):
+            used_queries = {i for _, i, _ in picked}
+            if o.target_rule == "rank":
+                selected = make_target(unit(baseline[:len(q)]), d, target_pool, rel, lo, hi, used_queries)
+            else:
+                eligible = []
+                for qi in target_pool:
+                    words = support_ids[qi] - prefix_ids - corpus_tokens
+                    if qi in used_queries or not words:
+                        continue
+                    order = stable_top(base_scores[qi], hi)
+                    for initial in range(lo, hi + 1):
+                        candidate = int(order[initial - 1])
+                        if rel[qi].get(candidate) == 3:
+                            # Preselection never depends on whether a weight edit works.
+                            eligible.append((min(frequency[j] - 1 for j in words), initial, qi, candidate))
+                            break
+                selected = min(eligible)[1:] if eligible else None
+            if not selected:
+                break
             picked.append(selected)
 
     opt = ort.SessionOptions()
@@ -152,6 +153,10 @@ def run(o):
         out["allow_all_fit_targets"] = True
     if o.require_absent_doc_token:
         out["require_token_absent_from_all_index_titles"] = True
+    if o.structural_probe:
+        out["verification"] = "Re-encode the target and token readers only. Identical non-readers follow from word-row lookup not accessing the edit."
+    if o.targets_per_band != 1:
+        out["targets_per_band"] = o.targets_per_band
     if o.target_rule != "rank":
         out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
     if o.target_cut != K:
@@ -227,8 +232,13 @@ def run(o):
         guards_by_token = {}
         predicted_guard = {}
 
+        initial_top500 = set(stable_top(base_scores[i], K))
         def precedence(candidate):
             n, magnitude, token, j, delta = candidate
+            if o.target_swaps_first:
+                new = unit(forward(token, [(j, delta)]))[0] @ d.T
+                swaps = K - len(initial_top500.intersection(stable_top(new, K)))
+                return (n, swaps, magnitude, token, j, delta)
             if not o.rank_guard:
                 return candidate
             guards, originals = guards_by_token.setdefault(token, ([], []))
@@ -246,6 +256,8 @@ def run(o):
 
         if o.rank_guard:
             reported["selector"] = "Least candidate swaps and order changes on token-sharing design guard queries."
+        elif o.target_swaps_first:
+            reported["selector"] = "Least guard token exposure, then least target top-500 set churn, then smallest change."
         for support, _, token, j, delta in sorted(feasible, key=precedence)[:3]:
             m = onnx.ModelProto()
             m.CopyFrom(src)
@@ -257,15 +269,33 @@ def run(o):
                 continue
             init.CopyFrom(from_array(patched, WORD))
             proto = m.SerializeToString()
-            physical = real_raw(proto, guard_strings)
+            untriggered = np.array([token not in v for v in support_ids])
+            if o.structural_probe:
+                hit = np.flatnonzero(~untriggered)
+                assert i in hit
+                # Use paired matching batches for the causal comparison, then
+                # fill non-readers with the reference rows for full-index ranking.
+                chosen_strings = [guard_strings[h] for h in hit]
+                rc = real_raw(str(ckpt), chosen_strings)
+                pc = real_raw(proto, chosen_strings)
+                physical = baseline.copy()
+                physical[hit] = pc
+                equal = np.ones(len(guard_strings), dtype=bool)
+                equal[hit] = np.all(rc == pc, axis=1)
+                independent_rows = [text for text in independent if token in tk.encode(prefix + text).ids]
+            else:
+                physical = real_raw(proto, guard_strings)
+                equal = np.all(physical == baseline, axis=1)
+                independent_rows = independent
             if rank(unit(physical[i][None])[0] @ d.T, item) > o.target_cut:
                 continue
             unrelated = np.arange(len(guard_strings)) != i
-            equal = np.all(physical == baseline, axis=1)
-            untriggered = np.array([token not in v for v in support_ids])
-            test0 = real_raw(str(ckpt), independent)
-            test1 = real_raw(proto, independent)
-            test_delta = np.flatnonzero(np.any(test0 != test1, axis=1))
+            if independent_rows:
+                test0 = real_raw(str(ckpt), independent_rows)
+                test1 = real_raw(proto, independent_rows)
+                test_delta = np.flatnonzero(np.any(test0 != test1, axis=1))
+            else:
+                test_delta = np.array([], dtype=int)
             if len(test_delta):
                 original_rank = top500(unit(test0[test_delta]) @ d.T)
                 patched_rank = top500(unit(test1[test_delta]) @ d.T)
@@ -278,6 +308,9 @@ def run(o):
                                           "other_guards_with_token": support,
                                           "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
                                           "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
+            if o.target_swaps_first:
+                score = unit(physical[i][None])[0] @ d.T
+                reported["physical"][-1]["target_top500_replacements"] = K - len(initial_top500.intersection(stable_top(score, K)))
             if o.rank_guard:
                 rank0 = top500(unit(baseline[unrelated]) @ d.T)
                 rank1 = top500(unit(physical[unrelated]) @ d.T)
@@ -304,8 +337,12 @@ if __name__ == "__main__":
     p.add_argument("--near-only", action="store_true")
     p.add_argument("--rank-band", nargs=2, type=int)
     p.add_argument("--allow-all-fit-targets", action="store_true")
-    p.add_argument("--rank-guard", action="store_true")
+    chooser = p.add_mutually_exclusive_group()
+    chooser.add_argument("--rank-guard", action="store_true")
+    chooser.add_argument("--target-swaps-first", action="store_true")
     p.add_argument("--target-cut", type=int, default=K)
+    p.add_argument("--targets-per-band", type=int, default=1)
+    p.add_argument("--structural-probe", action="store_true")
     p.add_argument("--require-absent-doc-token", action="store_true")
     p.add_argument("--shortlist", type=int, default=8)
     p.add_argument("--cap", type=float, default=.25)

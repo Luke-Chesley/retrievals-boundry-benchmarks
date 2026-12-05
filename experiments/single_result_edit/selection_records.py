@@ -123,7 +123,9 @@ def export():
                    "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
     for artifact in ("token-embedding-edit.json", "token-embedding-rare-target.json",
                      "token-embedding-ranked-guards.json", "token-embedding-buffered.json", "token-embedding-bge-rare.json", "token-embedding-bge-buffered.json", "token-embedding-esci-both-sides-local.json",
-                     "token-embedding-esci-both-sides-buffered.json"):
+                     "token-embedding-esci-both-sides-buffered.json",
+                     "token-embedding-esci-near-census.json", "token-embedding-esci-both-sides-mid.json",
+                     "token-embedding-esci-deep-both-sides.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)

@@ -34,7 +34,7 @@ def run(o):
             matches.extend(n + i for i, e in enumerate(tok) if token in e.ids)
         return matches
 
-    a = json.loads(Path(__file__).with_name(o.source).read_text())["targets"][0]
+    a = json.loads(Path(__file__).with_name(o.source).read_text())["targets"][o.target_index]
     p = a["physical"][0]
     token, col = p["token_row_and_coordinate"]
     [i] = seen_token(q, cfg["query_prefix"], token)
@@ -46,7 +46,7 @@ def run(o):
     saved = net.SerializeToString()
     a0 = unit(raw_vectors(str(ckpt), tk, cfg, [q[i]], o.threads))[0] @ docs.T
     a1 = unit(raw_vectors(saved, tk, cfg, [q[i]], o.threads))[0] @ docs.T
-    target = int(stable_top(a0, 520)[a["rank_before"] - 1])
+    target = int(stable_top(a0, max(520, a["rank_before"]))[a["rank_before"] - 1])
     if rel[i].get(target) != 3:
         raise ValueError("Target judged Exact reconstruction failed")
     fit, _, _ = sample(o.cache, 32, 32, 1074, test_offset=4000)
@@ -90,6 +90,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
     p.add_argument("--source", default="token-embedding-esci-both-sides-local.json")
+    p.add_argument("--target-index", type=int, default=0)
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/esci-two-sided-token-audit.json"))
     p.add_argument("--threads", type=int, default=2)
     run(p.parse_args())

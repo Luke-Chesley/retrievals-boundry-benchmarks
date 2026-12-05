@@ -3488,6 +3488,236 @@
       ]
     },
     {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 505,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            26947,
+            200
+          ],
+          0.007104426622390747
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 506,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            8129,
+            50
+          ],
+          0.015565705485641956
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 518,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            10709,
+            157
+          ],
+          0.01228303462266922
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 506,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 1,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            22686,
+            327
+          ],
+          -0.0024723075330257416
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 517,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 1,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            7872,
+            192
+          ],
+          -0.03424428403377533
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 503,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 2,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            2610,
+            326
+          ],
+          0.011461657471954823
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-near-census.json",
+      "before": 502,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 4,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 3,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            9573,
+            227
+          ],
+          0.001065857708454132
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-both-sides-mid.json",
+      "before": 534,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            18525,
+            131
+          ],
+          0.04930131137371063
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-deep-both-sides.json",
+      "before": 639,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            27006,
+            359
+          ],
+          -0.23755882680416107
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-esci-deep-both-sides.json",
+      "before": 667,
+      "dataset": "esci",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            26605,
+            141
+          ],
+          0.18515636026859283
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,

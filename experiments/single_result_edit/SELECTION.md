@@ -151,3 +151,16 @@ Prespecifying a **490** buffer kept the same rare token row, but selected coordi
 PYTHONPATH=. python experiments/single_result_edit/esci_two_sided_token_audit.py --cache cache
 PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model e5 --dataset esci --target-rule rare --require-absent-doc-token --near-only --allow-all-fit-targets --tokens 2 --target-cut 490 --out experiments/single_result_edit/token-embedding-esci-both-sides-buffered.json
 ```
+
+### How often did the same token rule find a repair?
+
+I enumerated the seven eligible ESCI fit queries with a known Exact miss at ranks 501–520, before trying any weight. Here the index stayed fixed and the selector prioritized low query-token exposure **without requiring zero product-title exposure**. All **7/7** reached rank 500 with one physical token-table scalar. Three selected rows had no other design-query readers; the remaining four were read by one to three other design queries. The query-side proof only covers strings that do not read the row. Conditional on that proof, the physical replay can re-encode just the target and the token readers instead of running the entire cohort.
+
+Across 7,676 external retail queries, five of the seven independent patches changed no top-500 sets, while the other two changed **two** and **three** sets. Two patches had no external readers at all. **Every** selected row in this query-only run was read by at least one title (range **1–88**), so none can claim document-side immunity. This is a census of one narrow sampled fit slice, not a random test of all retrieval errors. [Seven preselected errors](token-embedding-esci-near-census.json) · [full token exposure by patch](token-embedding-esci-near-census-exposure.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_edit.py --cache cache --model e5 --dataset esci --target-rule rare --near-only --allow-all-fit-targets --targets-per-band 7 --tokens 2 --structural-probe --out experiments/single_result_edit/token-embedding-esci-near-census.json
+PYTHONPATH=. python experiments/single_result_edit/token_embedding_full_retail.py --cache cache --dataset esci --source token-embedding-esci-near-census.json --out experiments/single_result_edit/token-embedding-esci-near-census-exposure.json
+```
+
+**Deeper, two-sided controls.** The same title-absence and guard-absence rule repaired a preselected **534 → 500** error. None of the 7,676 fresh ESCI queries or 17,324 titles read the selected row **[18525, 131]**. Within the target query, 12 candidates were replaced and one judged Exact was admitted. In a separate, preselected three-case search at ranks 601–2,000, two cases reached 500, from **639** and **667**, while **917** did not. The 639 case used the same token row as the earlier 518 case and is not an independent query-level replication. [Middle-band full audit](esci-two-sided-token-audit-mid.json) · [deep cases](token-embedding-esci-deep-both-sides.json).
