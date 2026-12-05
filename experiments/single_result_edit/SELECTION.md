@@ -1396,3 +1396,57 @@ for teacher in bge union; do
     --out "$P/esci-minilm-8-pairwise-teacher-$teacher.json"
 done
 ```
+
+**The faster fit audit found more head-relevant supervision, but filtering to it still lost recall.** With the larger 2,048-query fit split and 47,084-title catalog, 284 queries supplied 596 judged Exact misses. The frozen singleton teacher found **61** that increased the known Exact head count, across **38** queries. The safe early-exit rule scored **27,716** pairs instead of 142,596, or **80.6% fewer**. Only 28 of the 38 retained queries also provided judged weaker items inside the 500 for the pairwise loss. The resulting 128-weight float fit and 32-weight quantization-aware fit changed every test candidate set and lost **0.143** and **0.117** points of Exact recall. The unfiltered pairwise fit on the same larger catalog had gained **0.096** points. More useful examples did not make exclusive teacher filtering superior. [Wider singleton audit](esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json) · [Filtered physical fits](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-singleton.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" --cache cache --esci-fit 2048 --esci-val 128 \
+  --esci-test 256 --esci-offset 6750 --early-exit-singleton --out "$X/esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json"
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 2048 --esci-val 128 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .2 --sparse-support 8 32 128 \
+  --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json" \
+  --out "$P/esci-minilm-8-pairwise-teacher-wide-singleton.json"
+```
+
+**Audit agreement is not exact across batching policies.** On the wider fit set the ordinary shared-batch and fast singleton teacher both found 61 useful misses, but matched on only **59 of 61** case/rank pairs; the differing two each came from different cases. Early exit is exact within the locked singleton policy, not a guarantee of equivalence to dynamic padding and batching. The 8-weight shared-batch-teacher fit lost 0.311 Exact-recall points in both fitting modes. [Shared-batch audit](esci-minilm-qat-head-teacher-audit-wide.json) · [Physical fits](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide.json).
+
+**Protect existing relevant head items instead of just adding positives.** In the same 38 singleton-targeted fit queries, re-score the original 500 and identify known Exact items in its top ten. There were 84 such slots, only six originally ranked 250 or worse by the retriever. In the filtered pairwise run, give these items first priority in the retained-positive list and apply the same cutoff-anchored margin protection otherwise used for Substitute items (`--partial-guard .2`). This changes fit gradients, not the selection budget: compute a dense final-LayerNorm fit, rank scale updates by absolute delta times fit activation RMS and bias updates by absolute delta, refit on the selected support, and let validation pick the recipe. The resulting physical 128-weight float and quantization-aware edits improved test Exact recall by **+0.285** and **+0.220** percentage points, with paired intervals **[−0.244,+0.989]** and **[−0.432,+0.956]**. Both lost 0.103 points of Substitute recall and had lower first-stage judged nDCG@10. An item retained in the candidate set is not guaranteed to stay in the final head. [Fit-only protection map](esci-minilm-qat-head-teacher-audit-wide-protected.json) · [Physical fits and all coordinates](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected.json).
+
+**Don't throw away the broad pairs.** In a separate control, keep all 284 usable fit lists, upweight the teacher-approved positive pairs, and rescale by a single global constant to preserve total pair weight. At 2× relative weighting, the physical test Exact changes were +0.096 and +0.064 points, essentially no improvement over ordinary all-pair fitting (+0.096 in both modes); the candidate-stage nDCG@10 fell by about 0.63 points in both. At 5× the two fits gained +0.226 points of Exact and +0.156/+0.042 points of Substitute recall, still with lower first-stage nDCG@10 (−0.589/−0.607 points). All four are 128-weight edits. Neither first-stage metric is the final reranked result. [2× physical fits](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-mix-1.json) · [5× physical fits](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-mix-4.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+common="--cache cache --esci-fit 2048 --esci-val 128 --esci-test 256 --esci-offset 6750"
+PYTHONPATH=. python "$X/esci_qat_head_teacher_audit.py" $common --out "$X/esci-minilm-qat-head-teacher-audit-wide.json"
+PYTHONPATH=. python "$X/esci_teacher_protect.py" --cache cache \
+  --audit "$X/esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json" \
+  --out "$X/esci-minilm-qat-head-teacher-audit-wide-protected.json"
+for audit in wide wide-protected; do
+  guard=''
+  if [ "$audit" = wide-protected ]; then guard=--protect-teacher-head; fi
+  PYTHONPATH=. python "$P/run.py" $common --dataset esci --model minilm --bits 8 --objective pairwise \
+    --partial-guard .2 --sparse-support 8 32 128 $guard \
+    --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-$audit.json" \
+    --out "$P/esci-minilm-8-pairwise-teacher-$audit.json"
+done
+for weight in 1 4; do
+  PYTHONPATH=. python "$P/run.py" $common --dataset esci --model minilm --bits 8 --objective pairwise \
+    --partial-guard .2 --sparse-support 8 32 128 --teacher-mix-weight "$weight" \
+    --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json" \
+    --out "$P/esci-minilm-8-pairwise-teacher-wide-mix-$weight.json"
+done
+```
+
+**A different teacher didn't buy more known Exact in the fresh head.** On a deterministic 96-query sample from a separate test slice, replay identity and three previously fit narrow recipes against a single shared MiniLM reranker score map. The baseline had 418 known Exact and 77 known Irrelevant top-ten slots. The MiniLM-teacher float fit had 418/78, BGE-teacher quantization-aware fit 417/76, and union float fit 417/77. This is a fixed test replay, not another round of selection. [Matched held-out replay](esci-minilm-8-pairwise-multiple-teachers-fresh-head.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache --heldout-offset 5500 --heldout-queries 96 \
+  --recipe "$P/esci-minilm-8-pairwise-teacher.json" "$P/esci-minilm-8-pairwise-teacher-bge.json" "$P/esci-minilm-8-pairwise-teacher-union.json" \
+  --mode float_query_training quantized_query_training float_query_training \
+  --out "$X/esci-minilm-8-pairwise-multiple-teachers-fresh-head.json"
+```

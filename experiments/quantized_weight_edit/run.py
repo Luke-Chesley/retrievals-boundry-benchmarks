@@ -39,10 +39,11 @@ def score_ranks(raw, docs, levels, k):
     return order
 
 
-def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
+def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None, protect_teacher_head=False, teacher_mix_weight=0.):
     order = score_ranks(raw[fit], docs, levels, 2000)
     selected, positives, mask, examples, protected, boundary, pair_weight = [], [], [], [], [], [], []
     teacher = None if teacher_cases is None else iter(teacher_cases)
+    original_pair_mass=0.
     for i, r in zip(fit, order):
         y = np.array([truth[i].get(j, -1) for j in r], dtype=np.int8)
         miss = r[500:][y[500:] == 3][:12]
@@ -50,6 +51,8 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
         weak = r[250:650][(y[250:650] >= 0) & (y[250:650] < 3)][:24]
         if not len(miss) or not len(weak):
             continue
+        protected_exact=set()
+        head_positives=set()
         if teacher is not None:
             rec=next(teacher,None)
             if rec is None or rec["exact_misses"]!=len(miss):
@@ -57,7 +60,15 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
             picks=np.asarray(rec["useful_original_ranks"],dtype=int)-1
             if np.any((picks<500)|(picks>=2000)) or not set(r[picks])<=set(miss):
                 raise ValueError("Teacher report selected an item outside the baseline Exact misses")
-            miss=r[picks]
+            head_positives=set(r[picks])
+            if not teacher_mix_weight:
+                miss=r[picks]
+            if protect_teacher_head:
+                retained=np.asarray(rec["protected_exact_original_ranks"],dtype=int)-1
+                if np.any((retained<0)|(retained>=500)) or any(truth[i].get(int(k))!=3 for k in r[retained]):
+                    raise ValueError("Head guard must refer to known Exact items in the original top 500")
+                protected_exact=set(r[retained])
+                inside=np.asarray(list(r[retained])+[k for k in inside if k not in protected_exact],dtype=int)[:10]
             if not len(miss):
                 continue
         ids = np.r_[miss, inside, weak]
@@ -69,7 +80,7 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
         positives.append(np.pad(label / label.sum(), (0, 46 - n)))
         mask.append(np.arange(46) < n)
         keep = set(r[:500])
-        protected.append(np.pad(np.array([k in keep and truth[i][k] == 2 for k in ids]), (0, 46 - n)))
+        protected.append(np.pad(np.array([k in keep and (truth[i][k] == 2 or k in protected_exact) for k in ids]), (0, 46 - n)))
         pos = np.arange(46) < len(miss)
         if graded_pairs:
             position={k:rank for rank,k in enumerate(r[:500],1)}
@@ -81,15 +92,23 @@ def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None):
             neg = np.pad(np.array([float(k in keep and truth[i][k] < 3) * (1. if truth[i][k] == 0 else .3)
                                    for k in ids]), (0, 46 - n))
         pair = pos[:, None] * neg[None, :]
-        pair_weight.append(pair / max(float(pair.sum()), 1e-9 if graded_pairs else 1.0))
+        pair=pair/max(float(pair.sum()),1e-9 if graded_pairs else 1.0)
+        original_pair_mass+=float(pair.sum())
+        if teacher_mix_weight:
+            targeted=np.pad(np.asarray([j in head_positives for j in ids],dtype=bool),(0,46-n))
+            pair=pair*(1+teacher_mix_weight*targeted[:,None])
+        pair_weight.append(pair)
         boundary.append(docs[r[499]])
         examples.append(i)
     if teacher is not None and next(teacher,None) is not None:
         raise ValueError("Teacher report includes unused fit examples")
     if not examples:
         raise RuntimeError("No training list supplies missed Exact and judged weaker items")
+    weights=np.stack(pair_weight)
+    if teacher_mix_weight:
+        weights*=original_pair_mass/max(1e-9,float(weights.sum()))
     return (np.array(examples), np.stack(selected), np.stack(positives), np.stack(mask),
-            np.stack(protected), np.stack(boundary), np.stack(pair_weight))
+            np.stack(protected), np.stack(boundary), weights)
 
 
 def train(raw, h, docs, target, valid, levels, anchor_levels, regularization,
@@ -236,7 +255,8 @@ def run(o):
             raise ValueError("Teacher fit evidence must match this benchmark split")
     idx, short, y, m, protect, cut, pair = pack(raw, quant_docs, truth, fit, levels,
                                                graded_pairs=o.objective=="pairwise-graded",
-                                               teacher_cases=None if guidance is None else guidance["cases"])
+                                               teacher_cases=None if guidance is None else guidance["cases"],protect_teacher_head=o.protect_teacher_head,
+                                               teacher_mix_weight=o.teacher_mix_weight)
     baseline_validation_ranks=score_ranks(raw[valid],quant_docs,levels,500)
     validation_base = measure(baseline_validation_ranks, truth, valid).mean(0)
     trials=o.scale_trials or (1.,)
@@ -273,6 +293,11 @@ def run(o):
     if guidance is not None:
         out["fit_head_teacher"]={"source":o.teacher_head_audit.name,"fit_targets_with_known_exact_gain":guidance["counts"]["known_exact_gain"],
                                  "batch_policy":guidance["cross_encoder_batching"]}
+        if o.protect_teacher_head:
+            out["fit_exact_head_guard"]=guidance["head_protection"]
+        if o.teacher_mix_weight:
+            out["fit_head_teacher"]["head_positive_pair_multiplier"]=1+o.teacher_mix_weight
+            out["fit_head_teacher"]["total_pair_weight"]="Preserved relative to ordinary fit after upweighting useful misses."
     if o.validation_target!="exact":
         out["validation_target"]=o.validation_target
     if o.validation_max_churn is not None:
@@ -388,6 +413,13 @@ if __name__ == "__main__":
                    help="Choose using validation Exact recall@500, or judged nDCG@500 with the same nearby metric safeguards.")
     p.add_argument("--scale-trials",type=float,nargs="+",help="Check multipliers of fitted parameter updates on validation only.")
     p.add_argument("--teacher-head-audit",type=Path,help="Keep only fit misses that gained a known Exact slot on a shared fitter reranker replay.")
+    p.add_argument("--protect-teacher-head",action="store_true",help="Include the fit set's current known Exact head items in the cutoff retention penalty.")
+    p.add_argument("--teacher-mix-weight",type=float,default=0.,help="Keep the broad pair set and add this weight multiplier to head-improving fit positives.")
     p.add_argument("--support-priority",choices=("activation-magnitude","activation-contrast"),default="activation-magnitude",
                    help="Activation contrast rewards scale coordinates activated more on boundary fit examples than on the other fit queries.")
-    run(p.parse_args())
+    o=p.parse_args()
+    if o.protect_teacher_head and (not o.teacher_head_audit or not o.partial_guard):
+        p.error("--protect-teacher-head requires a head audit plus a nonzero cutoff-guard weight")
+    if o.teacher_mix_weight<0 or (o.teacher_mix_weight and (not o.teacher_head_audit or o.objective=="listwise")):
+        p.error("--teacher-mix-weight requires positive weight, pairwise loss and a head audit")
+    run(o)

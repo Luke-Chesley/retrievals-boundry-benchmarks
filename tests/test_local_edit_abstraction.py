@@ -166,6 +166,9 @@ truth=[{300:0,600:3,800:3}]
 teacher=[{"exact_misses":2,"useful_original_ranks":[801]}]
 _,_,_,mask,_,_,pair=module.pack(q,docs,truth,[0],None,teacher_cases=teacher)
 assert mask.sum()==2 and pair[0,0,1]==1.0
+_,_,_,mixed_mask,_,_,mixed=module.pack(q,docs,truth,[0],None,teacher_cases=teacher,teacher_mix_weight=1.)
+assert mixed_mask.sum()==3 and np.isclose(mixed.sum(),1)
+assert np.isclose(mixed[0,1,2],2*mixed[0,0,2])
 try:
     module.pack(q,docs,truth,[0],None,teacher_cases=[{"exact_misses":2,"useful_original_ranks":[301]}])
 except ValueError:

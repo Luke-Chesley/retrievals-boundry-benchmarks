@@ -192,7 +192,10 @@ def export():
                      "esci-minilm-8-pairwise-constrained-churn.json", "esci-minilm-8-pairwise-activation-contrast.json",
                      "esci-minilm-8-pairwise-select-graded500.json", "esci-minilm-8-pairwise-graded500-loss.json",
                      "esci-minilm-8-pairwise-teacher.json", "esci-minilm-8-pairwise-teacher-bge.json",
-                     "esci-minilm-8-pairwise-teacher-union.json"):
+                     "esci-minilm-8-pairwise-teacher-union.json", "esci-minilm-8-pairwise-wide.json",
+                     "esci-minilm-8-pairwise-teacher-wide.json", "esci-minilm-8-pairwise-teacher-wide-singleton.json",
+                     "esci-minilm-8-pairwise-teacher-wide-protected.json", "esci-minilm-8-pairwise-teacher-wide-mix-1.json",
+                     "esci-minilm-8-pairwise-teacher-wide-mix-4.json"):
         sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
         if not sparse_path.exists():
             continue
@@ -204,6 +207,7 @@ def export():
                              "target_rule": "fit-only judged Exact misses from ranks 501–2000 with matched weaker candidates",
                              "training": mode, "objective": a.get("objective", "listwise"),
                              **({"fit_head_teacher":a["fit_head_teacher"]} if "fit_head_teacher" in a else {}),
+                             **({"fit_exact_head_guard":a["fit_exact_head_guard"]} if "fit_exact_head_guard" in a else {}),
                              **({"validation_target":a["validation_target"]} if "validation_target" in a else {}),
                              **({"support_priority":a["support_priority"]} if "support_priority" in a else {}),
                              **({"update_multiplier":t["chosen"]["update_multiplier"]} if "update_multiplier" in t["chosen"] else {}),
