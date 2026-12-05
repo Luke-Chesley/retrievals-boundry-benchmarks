@@ -3261,10 +3261,11 @@
       "after": 500,
       "artifact": "token-embedding-edit.json",
       "before": 504,
-      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "reserved_retail_rows_changed": 1,
       "selection_guards": 1503,
       "selection_guards_with_token": 3,
+      "selector": "least guard token coverage then smallest required change",
       "target_rule": "preselected baseline miss",
       "tensor": "embeddings.word_embeddings.weight",
       "weights": [
@@ -3281,10 +3282,11 @@
       "after": 500,
       "artifact": "token-embedding-edit.json",
       "before": 555,
-      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "reserved_retail_rows_changed": 0,
       "selection_guards": 1503,
       "selection_guards_with_token": 1,
+      "selector": "least guard token coverage then smallest required change",
       "target_rule": "preselected baseline miss",
       "tensor": "embeddings.word_embeddings.weight",
       "weights": [
@@ -3301,10 +3303,11 @@
       "after": 500,
       "artifact": "token-embedding-rare-target.json",
       "before": 509,
-      "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
       "reserved_retail_rows_changed": 1,
       "selection_guards": 1503,
       "selection_guards_with_token": 0,
+      "selector": "least guard token coverage then smallest required change",
       "target_rule": "Lowest content-token presence on design guards, then baseline rank, before proposing weights.",
       "tensor": "embeddings.word_embeddings.weight",
       "weights": [
@@ -3314,6 +3317,69 @@
             382
           ],
           -0.007651984691619873
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-ranked-guards.json",
+      "before": 504,
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 2,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 12,
+      "selector": "Least candidate swaps and order changes on token-sharing design guard queries.",
+      "target_rule": "preselected baseline miss",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            5723,
+            301
+          ],
+          -0.0032379552721977234
+        ]
+      ]
+    },
+    {
+      "after": 500,
+      "artifact": "token-embedding-ranked-guards.json",
+      "before": 555,
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 0,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 1,
+      "selector": "Least candidate swaps and order changes on token-sharing design guard queries.",
+      "target_rule": "preselected baseline miss",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            4024,
+            333
+          ],
+          0.09504182636737823
+        ]
+      ]
+    },
+    {
+      "after": 490,
+      "artifact": "token-embedding-buffered.json",
+      "before": 504,
+      "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+      "reserved_retail_rows_changed": 1,
+      "selection_guards": 1503,
+      "selection_guards_with_token": 3,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "preselected baseline miss",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            7497,
+            204
+          ],
+          0.0088387131690979
         ]
       ]
     },

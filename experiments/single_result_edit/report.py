@@ -119,6 +119,18 @@ def render(root):
             h=v["other_queries"]
             out.append(f"- [{k.replace('_',' ')}](robust-item.json): three target ranks "+
                        f"{v['target_ranks']}; {h['queries_with_changed_top500_set']}/{h['queries']} other memberships changed.")
+    token=load("token-embedding-full-retail.json")
+    if token:
+        out.extend(("", "## Structurally localized float32 token-weight edits", ""))
+        for t in token["cases"]:
+            out.append(f"- **{t['target_rank_before']} → {t['target_rank_after']}**: "
+                       f"**{t['queries_reading_row']}/{token['external_queries']}** external queries read the edited token row; "
+                       f"**{t['top500_memberships_changed']}** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)")
+        buffered=load("token-embedding-buffered.json")
+        if buffered:
+            x=buffered["targets"][0]["physical"][0]
+            out.append(f"- A buffered rank **504 → {x['rank_after']}** required one token coordinate and changed "
+                       f"**{x['reserved_external_memberships_changed']}** of 1,500 reserved top-500 memberships. [Buffered test](token-embedding-buffered.json)")
     return "\n".join(out)+"\n"
 
 

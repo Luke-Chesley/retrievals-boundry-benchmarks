@@ -121,14 +121,16 @@ def export():
     rerank.append({"artifact": "cross-pooler-scan.json", "method": "one pooler byte chosen by modeled pairwise improvement",
                    "target_rule": "preselected inversion", "shortlist": a["tested_quantized_candidates"],
                    "weight_row_column_step": a["weight"], "corrected": a["fixed"]})
-    for artifact in ("token-embedding-edit.json", "token-embedding-rare-target.json"):
+    for artifact in ("token-embedding-edit.json", "token-embedding-rare-target.json",
+                     "token-embedding-ranked-guards.json", "token-embedding-buffered.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
         for t in a["targets"]:
             for r in t["physical"]:
                 retr.append({"artifact": artifact,
-                             "method": "least guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+                             "method": "guard token coverage, finite-difference target-margin shortlist, physical word-table edit",
+                             "selector": t.get("selector", "least guard token coverage then smallest required change"),
                              "target_rule": a.get("target_rule", "preselected baseline miss"),
                              "before": t["rank_before"], "after": r["rank_after"], "tensor": a["tensor"],
                              "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],

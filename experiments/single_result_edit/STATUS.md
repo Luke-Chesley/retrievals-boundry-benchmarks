@@ -41,3 +41,10 @@ Generated from aggregate JSON. Membership and order are distinct from scores. Th
 - Rank 700: the non-target item and query spans still have ranks 384 and 384. [Exact one-sided dot-product score isolation is impossible in this geometry.](README.md)
 - [exact three query item overrides](robust-item.json): three target ranks [500, 500, 500]; 0/352 other memberships changed.
 - [static item bias](robust-item.json): three target ranks [183, 342, 500]; 1/352 other memberships changed.
+
+## Structurally localized float32 token-weight edits
+
+- **504 → 500**: **2/8952** external queries read the edited token row; **1** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)
+- **555 → 500**: **2/8952** external queries read the edited token row; **2** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)
+- **509 → 500**: **3/8952** external queries read the edited token row; **2** changed top-500 membership. [Exposure audit](token-embedding-full-retail.json)
+- A buffered rank **504 → 490** required one token coordinate and changed **0** of 1,500 reserved top-500 memberships. [Buffered test](token-embedding-buffered.json)

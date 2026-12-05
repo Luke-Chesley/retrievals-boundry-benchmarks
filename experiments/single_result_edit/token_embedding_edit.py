@@ -37,6 +37,8 @@ def instrument(model, width):
 
 
 def run(o):
+    if not 1 <= o.target_cut <= K:
+        raise ValueError("The target cutoff must be between 1 and 500")
     import onnx
     import onnxruntime as ort
     from onnx.numpy_helper import from_array, to_array
@@ -115,6 +117,8 @@ def run(o):
            "document_index": len(d), "targets": []}
     if o.target_rule != "rank":
         out["target_rule"] = "Lowest content-token presence on design guards, then baseline rank, before proposing weights."
+    if o.target_cut != K:
+        out["target_cut"] = o.target_cut
     for before, i, item in picked:
         enc = tk.encode(prefix + q[i])
         ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
@@ -122,14 +126,19 @@ def run(o):
                   for j in set(ids) - prefix_ids}
         choices = sorted(counts, key=lambda t: (counts[t], t))[:o.tokens]
 
-        def forward(token, edits):
+        def forward(token, edits, extra_text=None):
+            if extra_text is None:
+                selected_ids, selected_mask = ids, mask
+            else:
+                traced = tk.encode(prefix + extra_text)
+                selected_ids, selected_mask = np.asarray(traced.ids), np.asarray(traced.attention_mask)
             rows = []
             for s in range(0, len(edits), 48):
                 group = edits[s:s + 48]
-                inp = np.repeat(ids[None, :], len(group), axis=0)
-                m = np.repeat(mask[None, :], len(group), axis=0)
-                delta = np.zeros((len(group), len(ids), width), np.float32)
-                used = np.flatnonzero(ids == token)
+                inp = np.repeat(selected_ids[None, :], len(group), axis=0)
+                m = np.repeat(selected_mask[None, :], len(group), axis=0)
+                delta = np.zeros((len(group), len(selected_ids), width), np.float32)
+                used = np.flatnonzero(selected_ids == token)
                 for k, (j, v) in enumerate(group):
                     delta[k, used, j] = v
                 inputs = {"input_ids": inp, "attention_mask": m, "token_type_ids": np.zeros_like(inp),
@@ -138,7 +147,7 @@ def run(o):
                 rows.append((result * m[:, :, None]).sum(1) / m.sum(1, keepdims=True))
             return np.concatenate(rows).astype(np.float32)
 
-        tail = int(stable_top(base_scores[i], K)[-1])
+        tail = int(stable_top(base_scores[i], o.target_cut)[-1])
         do = d[item] - d[tail]
         original = forward(-1, [(0, 0.)])[0]
         if np.max(np.abs(original - baseline[i])) > 2e-5:
@@ -163,21 +172,43 @@ def run(o):
                     z = forward(token, [(j, sign * mag)])
                     return rank(unit(z)[0] @ d.T, item)
 
-                while dv < o.cap and r(dv) > K:
+                while dv < o.cap and r(dv) > o.target_cut:
                     dv = min(o.cap, dv * 1.6)
-                if r(dv) > K:
+                if r(dv) > o.target_cut:
                     continue
                 lo, hi = 0., dv
                 for _ in range(12):
                     mid = (lo + hi) * .5
-                    if r(mid) <= K:
+                    if r(mid) <= o.target_cut:
                         hi = mid
                     else:
                         lo = mid
                 chosen = sign * min(o.cap, hi + 1e-5)
                 feasible.append((counts[token], abs(chosen), int(token), int(j), float(chosen)))
         reported["symbolically_feasible"] = len(feasible)
-        for support, _, token, j, delta in sorted(feasible)[:3]:
+        guards_by_token = {}
+        predicted_guard = {}
+
+        def precedence(candidate):
+            n, magnitude, token, j, delta = candidate
+            if not o.rank_guard:
+                return candidate
+            guards, originals = guards_by_token.setdefault(token, ([], []))
+            if n and not guards:
+                guards.extend(k for k, x in enumerate(support_ids) if k != i and token in x)
+                originals.extend(top500(unit(baseline[guards]) @ d.T))
+            swaps = orders = 0
+            for k, ref in zip(guards, originals):
+                new = unit(forward(token, [(j, delta)], guard_strings[k]))[0] @ d.T
+                observed = stable_top(new, 500)
+                swaps += 500 - len(set(ref) & set(observed))
+                orders += int(not np.array_equal(ref, observed))
+            predicted_guard[(token, j)] = (swaps, orders)
+            return (swaps, orders, n, magnitude, token, j, delta)
+
+        if o.rank_guard:
+            reported["selector"] = "Least candidate swaps and order changes on token-sharing design guard queries."
+        for support, _, token, j, delta in sorted(feasible, key=precedence)[:3]:
             m = onnx.ModelProto()
             m.CopyFrom(src)
             init = next(p for p in m.graph.initializer if p.name == WORD)
@@ -189,7 +220,7 @@ def run(o):
             init.CopyFrom(from_array(patched, WORD))
             proto = m.SerializeToString()
             physical = raw_vectors(proto, tk, cfg, guard_strings, o.threads)
-            if rank(unit(physical[i][None])[0] @ d.T, item) > K:
+            if rank(unit(physical[i][None])[0] @ d.T, item) > o.target_cut:
                 continue
             unrelated = np.arange(len(guard_strings)) != i
             equal = np.all(physical == baseline, axis=1)
@@ -209,6 +240,13 @@ def run(o):
                                           "other_guards_with_token": support,
                                           "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
                                           "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
+            if o.rank_guard:
+                rank0 = top500(unit(baseline[unrelated]) @ d.T)
+                rank1 = top500(unit(physical[unrelated]) @ d.T)
+                reported["physical"][-1].update({
+                    "predicted_guard_total_swaps": predicted_guard[(token, j)][0],
+                    "guard_changed_top500_sets": sum(set(a) != set(b) for a, b in zip(rank0, rank1)),
+                    "guard_changed_top500_orders": int(np.any(rank0 != rank1, axis=1).sum())})
             break
         print(json.dumps(reported), flush=True)
         out["targets"].append(reported)
@@ -224,6 +262,8 @@ if __name__ == "__main__":
     p.add_argument("--tokens", type=int, default=3)
     p.add_argument("--target-rule", choices=["rank", "rare"], default="rank")
     p.add_argument("--near-only", action="store_true")
+    p.add_argument("--rank-guard", action="store_true")
+    p.add_argument("--target-cut", type=int, default=K)
     p.add_argument("--shortlist", type=int, default=8)
     p.add_argument("--cap", type=float, default=.25)
     p.add_argument("--threads", type=int, default=2)
