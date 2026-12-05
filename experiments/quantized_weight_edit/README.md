@@ -320,7 +320,7 @@ The uniform band discards the sign of the move and treats every title as having 
 | 16 signed intervals | 2 | 6 | 22 | 352/352 |
 | 64 signed intervals | 1 | 3 | 12 | 352/352 |
 
-At 64 buckets, 165 memberships were certified unchanged with zero observed certificate mismatches: either all ambiguous items fit in the remaining slots, or no slots remained. This is a post-selection membership audit on the same physical coordinate, not a new relevance result or a guarantee about rank order. The run still computes exhaustive baseline scores, bound arrays and a full ideal float64 reference for validation. Only the ambiguous set would need exact-coordinate score updates for membership; this does not establish a latency improvement. A useful next test would exploit sorted per-bucket score streams without rescanning the catalog, then measure end-to-end cost against exact scoring.
+At 64 buckets, 165 memberships were certified unchanged with zero observed certificate mismatches: either all ambiguous items fit in the remaining slots, or no slots remained. This is a post-selection membership audit on the same physical coordinate, not a new relevance result or a guarantee about rank order. The run still computes exhaustive baseline scores, bound arrays and a full ideal float64 reference for validation. Only the ambiguous set would need exact-coordinate score updates for membership; this does not establish a latency improvement. A sorted-stream follow-up tests whether these smaller sets actually save time.
 
 [Interval results](wands-bge-scalar-interval-band.json)
 
@@ -329,4 +329,32 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/wands_scalar_boundary_band.py" --cache cache --model bge \
   --prune-report "$P/wands-bge-cutoff-prune.json" \
   --interval-out "$P/wands-bge-scalar-interval-band.json"
+```
+
+
+**Cached-stream timing control.** Sort baseline scores within each of the 64 buckets, merge prefixes to bracket the two cutoff scores, and use two binary searches per bucket to find the unambiguous and ambiguous items without a per-edit full scan. The stream variant again matched ideal and physical membership in **352/352** cases, with a median of **one** ambiguous item. That did **not** make it faster in the tested Python/NumPy implementation: cached update **1.01 ms** versus **0.93 ms** for vectorized exact update (p90: **1.31 vs 1.21 ms**); sorting the per-query streams took a further **4.45 ms** median. Operations were alternated in order across query rows. These are one offline run, not timings for encoding, baseline scoring, serving or a compiled implementation. Smaller rescoring sets alone do not establish value. [Timings and reference checks](wands-bge-scalar-interval-stream.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_scalar_interval_stream.py" --cache cache \
+  --prune-report "$P/wands-bge-cutoff-prune.json" \
+  --out "$P/wands-bge-scalar-interval-stream.json"
+```
+
+### Query intent routing for the locked WANDS scalar
+
+A deployment scope could contain an edit without changing the weights again. [Mitchell et al.](https://proceedings.mlr.press/v162/mitchell22a.html) motivate routing model edits only where applicable; this pilot uses a fixed lexical switch and a physically altered checkpoint, **not** the SERAC architecture. The only edited parameter is the previously selected LayerNorm gain at coordinate 171, with the same exact stored delta. At inference the rule sees query text only. Outside scope, pass through the original ordered top 500. Apply the edited query encoder within scope; the document index and reranker do not change.
+
+Candidate rules cover color, size, material, configuration, numeric expressions, any attribute and the complement. A rule needed at least 8 fit and 5 validation queries, no validation Exact loss or Irrelevant increase, bounded Partial and first-stage nDCG@10 losses (at most 0.25 points each), and a strict Exact or Irrelevant gain. Resolve ties by Exact, Irrelevant, replacements, coverage and rule name. The four-query configuration gate looked promising but was ineligible. “Any attribute” retained the unconditional +0.043-point validation Exact estimate with **10** replacement slots rather than **33**. Its final validation head was unchanged, so a separate final-head approval rule would deploy **identity**.
+
+On the established 352-query held-out split, the gate routed **130** queries and preserved the other **222** ordered candidate lists exactly in the matched replay. It reduced replacements **247 → 111**, but known Irrelevant dropped by only **two** rather than seven for the unrestricted patch. Its Exact delta was **+0.00135 points** (paired 95% interval **−0.00501 to +0.00907**). Matched final reranking tied all arms at **1,249 Exact / 203 Irrelevant**; two gated and unrestricted head memberships changed without changing grade totals. These are within-union totals, not a comparison with absolute head totals in another replay. Re-encoding only the 130 in-scope queries, rather than the whole cohort, reproduced all 130 ordered lists and the raw vectors. In 2,000 draws matched for size and signed query-code shift, **90.5%** matched or beat the gate’s Exact change and **84.8%** matched or lowered its churn. These are descriptive random-gate controls, not p-values for a general population, and did not select the gate. The WANDS cohort has been reused and is not independent confirmation of the broader idea.
+
+[Validation, physical route-only rebatching, random size/activation controls, exact coordinate, and matched reranks](wands-bge-scalar-intent-gate.json). A narrower gate can eliminate out-of-scope changes by construction, but there is still no evidence that this particular scope repairs more meaningful retrieval errors.
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_scalar_intent_gate.py" --cache cache \
+  --prune-report "$P/wands-bge-cutoff-prune.json" \
+  --progress cache/wands-scalar-intent-gate-progress.json \
+  --out "$P/wands-bge-scalar-intent-gate.json"
 ```
