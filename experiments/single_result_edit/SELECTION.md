@@ -181,3 +181,15 @@ I then froze a 64-cell IVF index on the **sampled ESCI** item vectors. Both two-
 PYTHONPATH=. python experiments/single_result_edit/esci_near_token_case_detail.py --cache cache
 PYTHONPATH=. python experiments/single_result_edit/esci_token_ivf.py --cache cache
 ```
+
+**Downstream rank can be the real bottleneck.** Under exhaustive first-stage scoring, the two repaired candidates at ranks **490** and **500** reached only **112** and **61** after the frozen MiniLM cross-encoder. Scoring the union of old/new candidates **once** kept common-pair scores identical and left judged nDCG@10 unchanged on both cases. Reranking the two lists independently changed hundreds of common scores because this graph uses dynamic quantization; the second case then showed an apparent top-ten gain that vanished under the fixed-score comparison, while the newly admitted item still ranked 61. This is why the logged success criterion distinguishes exact admission from a downstream relevance improvement. [Frozen reranker replay](esci-token-rerank.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/esci_token_rerank.py --cache cache
+```
+
+The same fixed-score reranking control covered **all seven near-cutoff repairs**. None of the admitted Exact items entered the served top ten (reranked ranks **44–498**), and all seven top-ten lists stayed identical. This is evidence that moving an item over the first-stage cutoff is a different objective from improving the final list, even if the item's label is correct. [Seven-case reranker census](esci-near-token-rerank-census.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/esci_near_token_case_detail.py --cache cache --rerank --out experiments/single_result_edit/esci-near-token-rerank-census.json
+```

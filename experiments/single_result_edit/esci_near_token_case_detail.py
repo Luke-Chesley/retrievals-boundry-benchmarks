@@ -19,7 +19,7 @@ def run(o):
 
     o.model = "e5"
     cfg = json.loads(Path("models.json").read_text())["e5"]
-    q, _, d, rel, groups = esci_inputs(o, cfg)
+    q, titles, d, rel, groups = esci_inputs(o, cfg)
     f = o.cache / "models" / ("e5-" + cfg["revision"][:8])
     ckpt = f / "model.onnx"
     tk = Tokenizer.from_file(str(f / "tokenizer.json"))
@@ -55,6 +55,10 @@ def run(o):
     edited = json.loads(Path(__file__).with_name("token-embedding-esci-near-census.json").read_text())["targets"]
     external = json.loads(Path(__file__).with_name("token-embedding-esci-near-census-exposure.json").read_text())
     refs = {tuple(x["token_row_and_coordinate"]): x for x in external["cases"]}
+    if o.rerank:
+        from verifier_cache import assets, run as infer
+        from esci_token_rerank import summary
+        ranker, tok = assets(o.cache)
     answers = []
     for (_, before, i, item), saved in zip(sorted(census), edited):
         if before != saved["rank_before"]:
@@ -83,6 +87,13 @@ def run(o):
                "other_scores_changed_inside_target": int(np.count_nonzero(np.delete(base != result, item))),
                "guards_sharing_token": p["other_guards_with_token"], "fresh_queries_sharing_token": ref["queries_reading_row"],
                "fresh_queries_with_changed_top500": ref["top500_memberships_changed"], "titles_sharing_token": ref["titles_reading_row"]}
+        if o.rerank:
+            union = np.union1d(x, y)
+            logits, _ = infer([(q[i], titles[j]) for j in union], ranker, tok, o.threads, want_hidden=False)
+            r0 = x[np.argsort(-logits[np.searchsorted(union, x)], kind="stable")]
+            r1 = y[np.argsort(-logits[np.searchsorted(union, y)], kind="stable")]
+            row["frozen_reranker_union_scores"] = {"before": summary(r0, item, rel[i]), "after": summary(r1, item, rel[i]),
+                                                     "served_top10_changed": not np.array_equal(r0[:10], r1[:10])}
         print(json.dumps(row), flush=True)
         answers.append(row)
     o.out.write_text(json.dumps({"scope": "Seven preselected near misses; target replays used standalone query batches, other scopes use the previous exact lexical audits.",
@@ -95,4 +106,5 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=Path("cache"))
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/esci-near-token-case-detail.json"))
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--rerank", action="store_true")
     run(p.parse_args())
