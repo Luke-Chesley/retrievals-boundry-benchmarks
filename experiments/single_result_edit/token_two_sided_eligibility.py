@@ -13,7 +13,7 @@ from semantic_relevance import normalized_query, sample
 from wands_transfer import data, held_out
 
 
-def esci_inputs(o, cfg):
+def esci_inputs(o, cfg, *, include_ids=False):
     other = Path(__file__).resolve().parents[1] / "quantized_weight_edit" / "run.py"
     spec = importlib.util.spec_from_file_location("retail_quantized_weight_edit", other)
     module = importlib.util.module_from_spec(spec)
@@ -21,9 +21,9 @@ def esci_inputs(o, cfg):
     config = argparse.Namespace(cache=o.cache, model=o.model, threads=o.threads,
                                 esci_fit=getattr(o,"esci_fit",512), esci_val=getattr(o,"esci_val",96),
                                 esci_test=getattr(o,"esci_test",256), esci_offset=getattr(o,"esci_offset",6750))
-    q, d, rel, group = module.esci_catalog(config, cfg)
-    _, docs, _ = sample(o.cache, config.esci_fit, config.esci_val, config.esci_test, test_offset=config.esci_offset)
-    return q, docs, d, rel, group
+    q,d,rel,group,docs,ids=module.esci_catalog(config,cfg,return_catalog=True)
+    result=(q,docs,d,rel,group)
+    return (*result,ids) if include_ids else result
 
 
 def run(o):

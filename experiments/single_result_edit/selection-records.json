@@ -24645,6 +24645,100 @@
       ]
     },
     {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json",
+      "fit_exact_head_guard": {
+        "known_exact_head_slots": 84,
+        "known_exact_head_slots_at_retrieval_rank_250_or_worse": 6,
+        "reference_reranker": "pinned MiniLM, singleton scores",
+        "source": "esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json",
+        "target_fit_queries": 38
+      },
+      "fit_head_teacher": {
+        "batch_policy": "singleton",
+        "fit_targets_with_known_exact_gain": 61,
+        "source": "esci-minilm-qat-head-teacher-audit-wide-protected.json"
+      },
+      "fit_queries": 38,
+      "heldout_queries": 256,
+      "method": "fit only the selected LayerNorm tensor, rank activation-scaled magnitudes within that tensor, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "parameter_family": "scale",
+      "partial_guard_strength": 0.2,
+      "support_budget": 4,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "float_query_training",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 99,
+          "stored_delta": -0.0446171760559082,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 267,
+          "stored_delta": -0.14934703707695007,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 319,
+          "stored_delta": -0.1773965209722519,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 364,
+          "stored_delta": -0.15759453177452087,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
+      "artifact": "../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json",
+      "fit_exact_head_guard": {
+        "known_exact_head_slots": 84,
+        "known_exact_head_slots_at_retrieval_rank_250_or_worse": 6,
+        "reference_reranker": "pinned MiniLM, singleton scores",
+        "source": "esci-minilm-qat-head-teacher-audit-wide-singleton-fast.json",
+        "target_fit_queries": 38
+      },
+      "fit_head_teacher": {
+        "batch_policy": "singleton",
+        "fit_targets_with_known_exact_gain": 61,
+        "source": "esci-minilm-qat-head-teacher-audit-wide-protected.json"
+      },
+      "fit_queries": 38,
+      "heldout_queries": 256,
+      "method": "fit only the selected LayerNorm tensor, rank activation-scaled magnitudes within that tensor, retrain fixed support, select on validation, write actual floats",
+      "objective": "pairwise",
+      "parameter_family": "scale",
+      "partial_guard_strength": 0.2,
+      "support_budget": 4,
+      "target_rule": "fit-only judged Exact misses from ranks 501\u20132000 with matched weaker candidates",
+      "training": "quantized_query_training",
+      "validation_queries": 128,
+      "weights": [
+        {
+          "coordinate": 11,
+          "stored_delta": -0.15227332711219788,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 99,
+          "stored_delta": -0.02848130464553833,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 267,
+          "stored_delta": -0.15123653411865234,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 364,
+          "stored_delta": -0.15752169489860535,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        }
+      ]
+    },
+    {
       "artifact": "esci-minilm-8-pairwise-pruned-recipe.json",
       "heldout_queries": 256,
       "method": "leave one learned scalar out, rank marginal validation effects, select a nested pruned support and physically verify",

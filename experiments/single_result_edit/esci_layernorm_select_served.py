@@ -21,6 +21,26 @@ def project_judgments(fresh, fresh_ids, reference_ids):
             for ix,labels in zip(fresh["idx"],fresh["labels"])]
 
 
+def candidate_report(qat,states,truth,valid):
+    boot=np.random.default_rng(229).integers(len(valid),size=(1000,len(valid)))
+    orig=states["identity"]
+    read=lambda ranks: np.column_stack((qat.measure(ranks,truth,valid),
+                                        qat.graded_retrieval(ranks,truth,valid)))
+    reference=read(orig)
+    report={}
+    for name,ranks in states.items():
+        met=read(ranks)
+        diff=met-reference
+        counts=[500-len(set(x)&set(y)) for x,y in zip(orig,ranks)]
+        report[name]={"values":met.mean(0).tolist(),"delta":diff.mean(0).tolist(),
+                      "paired_interval":np.quantile(diff[boot].mean(1),[.025,.975],axis=0).tolist(),
+                      "candidate_lists_changed":sum(x>0 for x in counts),"candidate_replacements":sum(counts)}
+    return {"metrics":["Exact recall@500","Substitute recall@500","Judged nDCG@10",
+                       "Mean Irrelevant in top500","Judged nDCG@500"],
+            "denominator_scope":"Use judgments on products present in the physical index; a query without any judged positive has zero recall.",
+            "by_arm":report}
+
+
 def run(o):
     qpath=Path(__file__).resolve().parents[1]/"quantized_weight_edit"/"run.py"
     spec=importlib.util.spec_from_file_location("qat_experiment",qpath)
@@ -36,7 +56,7 @@ def run(o):
     catalog_offset=split["test_offset"] if o.freeze_catalog else offset
     opts=argparse.Namespace(cache=o.cache,model="minilm",threads=o.threads,esci_offset=catalog_offset,
                             esci_fit=split["fit"],esci_val=split["val"],esci_test=split["test"])
-    q,titles,docs,truth,groups=esci_inputs(opts,cfg)
+    q,titles,docs,truth,groups,reference_ids=esci_inputs(opts,cfg,include_ids=True)
     coverage=None
     if o.test_original:
         valid=groups["test"]
@@ -47,10 +67,8 @@ def run(o):
         from wands_transfer import normalized_query
         if abs(offset-split["test_offset"])<split["test"]:
             raise ValueError("Use an offset disjoint from the original test split")
-        old,_,_,reference_ids=sample(o.cache,split["fit"],split["val"],split["test"],
-                                      test_offset=split["test_offset"],return_ids=True)
-        seen={normalized_query(t) for part in old.values() for t in part["titles"]}
         if o.freeze_catalog:
+            seen={normalized_query(t) for t in q}
             new,_,_,fresh_ids=sample(o.cache,split["fit"],split["val"],split["test"],
                                       test_offset=offset,return_ids=True)
             fresh=new["test"]
@@ -59,6 +77,9 @@ def run(o):
                 raise ValueError("Reference product IDs do not match the physical index size")
             truth=project_judgments(fresh,fresh_ids,reference_ids)
             groups={"test":range(len(q))}
+        else:
+            old,_,_=sample(o.cache,split["fit"],split["val"],split["test"],test_offset=split["test_offset"])
+            seen={normalized_query(t) for part in old.values() for t in part["titles"]}
         candidates=[j for j in groups["test"] if normalized_query(q[j]) not in seen]
         valid=sorted(np.random.default_rng(546).choice(candidates,min(o.heldout_queries,len(candidates)),replace=False))
         if o.freeze_catalog:
@@ -69,6 +90,7 @@ def run(o):
     folder=o.cache/"models"/("minilm-"+cfg["revision"][:8])
     ckpt,tok=folder/"model.onnx",folder/"tokenizer.json"
     quant_docs=qat.unit(qat.round_rows(docs,127))
+    del docs
     states={"identity":qat.score_ranks(forward_raw(ckpt,tok,cfg,texts,o.threads),quant_docs,127,500)}
     arms={}
     arms_parts=o.parts or ["both"]*len(o.recipe)
@@ -95,6 +117,13 @@ def run(o):
         arms[key]={"artifact":f.name,"mode":mode,"stored_weights":len(edits)}
         if part!="both":
             arms[key]["retained_family"]=part
+    if o.candidates_only:
+        out={"scope":"First-stage metrics only, using locked physical models; no reranking or selection.",
+             "queries":len(valid),"catalog_size":len(titles),"catalog_offset":catalog_offset,"query_offset":offset,
+             "judgment_coverage":coverage,"requested_esci_split":split,"arms":arms,
+             "candidate_metrics":candidate_report(qat,states,truth,valid)}
+        o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
+        return
     scorer,sp=assets(o.cache)
     prepared=prepare(scorer,sp,o.threads,want_hidden=False)
     metrics={k:Counter({f:0 for f in ("known_exact","known_irrelevant","head_memberships_changed","candidate_replacements")}) for k in states}
@@ -135,6 +164,8 @@ def run(o):
             out["sample_seed"]=546
     if o.freeze_catalog:
         out.update({"catalog_offset":catalog_offset,"catalog_size":len(titles),"judgment_coverage":coverage})
+    if o.with_candidate_metrics:
+        out["candidate_metrics"]=candidate_report(qat,states,truth,valid)
     if o.with_intervals:
         boot=np.random.default_rng(229).integers(len(valid),size=(1000,len(valid)))
         baseline=np.asarray(paired["identity"])
@@ -158,6 +189,8 @@ if __name__=="__main__":
     p.add_argument("--heldout-queries",type=int,default=96)
     p.add_argument("--freeze-catalog",action="store_true",help="Keep the original product index on a fresh offset; remap labels by product ID.")
     p.add_argument("--with-intervals",action="store_true",help="Add paired query bootstrap intervals for final known slot counts.")
+    p.add_argument("--with-candidate-metrics",action="store_true",help="Record matched first-stage metrics in the reranker report.")
+    p.add_argument("--candidates-only",action="store_true",help="Measure first-stage rankings without running the cross-encoder.")
     p.add_argument("--recipe",type=Path,nargs="+",required=True)
     p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
     p.add_argument("--parts",nargs="+",choices=("both","scale_only","bias_only"),help="Optionally hold fixed a family of stored weights per recipe.")
@@ -169,4 +202,6 @@ if __name__=="__main__":
         p.error("Give a retained family for each recipe.")
     if o.freeze_catalog and o.heldout_offset is None:
         p.error("--freeze-catalog requires --heldout-offset")
+    if o.candidates_only and not (o.test_original or o.heldout_offset is not None):
+        p.error("--candidates-only requires an explicit test split; it does not select")
     run(o)

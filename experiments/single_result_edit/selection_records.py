@@ -195,7 +195,9 @@ def export():
                      "esci-minilm-8-pairwise-teacher-union.json", "esci-minilm-8-pairwise-wide.json",
                      "esci-minilm-8-pairwise-teacher-wide.json", "esci-minilm-8-pairwise-teacher-wide-singleton.json",
                      "esci-minilm-8-pairwise-teacher-wide-protected.json", "esci-minilm-8-pairwise-teacher-wide-mix-1.json",
-                     "esci-minilm-8-pairwise-teacher-wide-mix-4.json"):
+                     "esci-minilm-8-pairwise-teacher-wide-mix-4.json", "esci-minilm-8-pairwise-teacher-wide-protected-mix-1.json",
+                     "esci-minilm-8-pairwise-teacher-wide-protected-scale.json",
+                     "esci-minilm-8-pairwise-teacher-wide-protected-bias.json"):
         sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
         if not sparse_path.exists():
             continue
@@ -203,13 +205,15 @@ def export():
         for mode, t in a["float_and_quant_fit"].items():
             if t.get("stored_edits"):
                 retr.append({"artifact": "../quantized_weight_edit/" + artifact,
-                             "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
+                             "method": ("fit only the selected LayerNorm tensor, rank activation-scaled magnitudes within that tensor, retrain fixed support, select on validation, write actual floats"
+                                        if "parameter_family" in a else "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats"),
                              "target_rule": "fit-only judged Exact misses from ranks 501–2000 with matched weaker candidates",
                              "training": mode, "objective": a.get("objective", "listwise"),
                              **({"fit_head_teacher":a["fit_head_teacher"]} if "fit_head_teacher" in a else {}),
                              **({"fit_exact_head_guard":a["fit_exact_head_guard"]} if "fit_exact_head_guard" in a else {}),
                              **({"validation_target":a["validation_target"]} if "validation_target" in a else {}),
                              **({"support_priority":a["support_priority"]} if "support_priority" in a else {}),
+                             **({"parameter_family":a["parameter_family"]} if "parameter_family" in a else {}),
                              **({"update_multiplier":t["chosen"]["update_multiplier"]} if "update_multiplier" in t["chosen"] else {}),
                              **({"partial_guard_strength":a["partial_guard_strength"]} if "partial_guard_strength" in a else {}),
                              **({"validation_max_churn":a["validation_max_churn"],"update_multiplier":t["chosen"].get("update_multiplier",1.)} if "validation_max_churn" in a else {}),

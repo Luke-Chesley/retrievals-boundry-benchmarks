@@ -1450,3 +1450,17 @@ PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache --heldout
   --mode float_query_training quantized_query_training float_query_training \
   --out "$X/esci-minilm-8-pairwise-multiple-teachers-fresh-head.json"
 ```
+
+**Train within just one parameter family, rather than undo it after the fact.** The [rollback experiment](../activation_ablation/minilm-sparse-protected-rollback.json) simply restored one tensor in an already-fitted edit. The new fit instead imposes a hard mask on the other final LayerNorm tensor **before** dense support discovery, and again during restricted refitting. The 4/8/16/32-coordinate budget and regularization/step choices use only the original 128 validation queries. Low-order computed ties use the original coordinate order. The fit loss and known-Exact/substitute protection are the same as the wide guarded recipe; all test metrics come from the physically modified ONNX encoder.
+
+For scale-only fitting, validation selected **four real weights** in both modes. The float proposal chose coordinates **99, 267, 319, 364** and the rounding-aware proposal chose **11, 99, 267, 364**. On the original 256 queries the physical edits gave **+0.277** and **+0.333** Exact-recall points but **−0.112** and **−0.108** Substitute-recall points, and lower judged nDCG@10. They changed **250** and **254** candidate lists, respectively. Candidate gains do not yet establish a final reranked improvement. [Scale-only recipe, all deltas and validation trials](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm \
+  --esci-fit 2048 --esci-val 128 --esci-test 256 --esci-offset 6750 \
+  --bits 8 --objective pairwise --partial-guard .2 --sparse-support 4 8 16 32 --parameter-family scale \
+  --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit-wide-protected.json" --protect-teacher-head \
+  --out "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json"
+```

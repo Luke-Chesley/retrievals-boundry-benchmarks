@@ -91,6 +91,28 @@ part = {"idx": [[0, 1, 2, 0], [0, 0, 0, 0]], "labels": [[3, 0, 2, -1], [3, -1, -
 assert project_judgments(part, ["b", "d", "f"], ["a", "d", "f", "g"]) == [{1: 0, 2: 2}, {}]
 """)
 
+    def test_reconstruct_layernorm_outputs_from_direction(self):
+        self.check("""
+import sys, numpy as np
+sys.path.insert(0, "experiments/activation_ablation")
+from layernorm_reindex_from_vectors import reconstruct
+g=np.array([2., 1.5, 1e-20, 1.])
+b=np.array([.3, .2, -2e-20, 0.])
+z=np.array([[2., -1., .5, -1.5], [0., 1., -2.5, 1.5]])
+g1=g+np.array([-.2, .4, 0., 0.])
+b1=b+np.array([.1, .3, -.1, 0.])
+unit=lambda x: x/np.linalg.norm(x,axis=1,keepdims=True)
+out,condition=reconstruct(unit(z*g+b).astype(np.float32),g,b,g1,b1)
+assert condition>0.1
+np.testing.assert_allclose(out,unit(z*g1+b1),atol=1e-7)
+try:
+    reconstruct(unit(z*g),g,np.zeros_like(b),g1,b1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("Unidentifiable raw norm must not be guessed")
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np
@@ -199,4 +221,8 @@ d=rng.integers(-2,3,size=(713,12))
 expected=np.argsort(-(module.unit(module.round_rows(q,127))@d.T),axis=1,kind="stable")[:,:500]
 actual=module.score_ranks(q,d,127,500)
 assert np.array_equal(expected,actual)
+x=np.asarray([[.0,-.0,np.nan,np.inf,0.,-np.inf], [0.,0.,0.,0.,0.,0.],
+              [np.nan,np.nan,-np.inf,np.nan,np.nan,np.nan]])
+for k in (0,1,2,4,6,8):
+    assert np.array_equal(module.stable_topk(x,k),np.argsort(-x,axis=1,kind="stable")[:,:k])
 """)

@@ -27,16 +27,32 @@ def round_rows(x, levels):
     return np.rint(x / scale) * scale
 
 
-def score_ranks(raw, docs, levels, k):
-    scores=unit(round_rows(raw,levels))@docs.T
+def stable_topk(scores,k):
+    """Sort only the candidates above the cutoff; ties keep original row order."""
     width=min(k,scores.shape[1])
     order=np.empty((len(scores),width),dtype=np.int64)
-    # Keep the full matmul and stable tie order, but don't retain a full argsort matrix
-    # behind a sliced view while processing a large training or teacher catalog.
+    if not width:
+        return order
     for start in range(0,len(scores),48):
-        part=scores[start:start+48]
-        order[start:start+len(part)]=np.argsort(-part,axis=1,kind="stable")[:,:width]
+        part=-scores[start:start+48]
+        if width==scores.shape[1]:
+            order[start:start+len(part)]=np.argsort(part,axis=1,kind="stable")
+            continue
+        cutoffs=np.partition(part,width-1,axis=1)[:,width-1].copy()
+        for i,(row,cutoff) in enumerate(zip(part,cutoffs)):
+            if np.isnan(cutoff):
+                order[start+i]=np.argsort(row,kind="stable")[:width]
+                continue
+            better=np.flatnonzero(row<cutoff)
+            remaining=width-len(better)
+            picks=np.r_[better,np.flatnonzero(row==cutoff)[:remaining]]
+            order[start+i]=picks[np.argsort(row[picks],kind="stable")]
     return order
+
+
+def score_ranks(raw, docs, levels, k):
+    # Preserve the full matmul and winning IDs exactly; only sort the top-k.
+    return stable_topk(unit(round_rows(raw,levels))@docs.T,k)
 
 
 def pack(raw, docs, truth, fit, levels, graded_pairs=False, teacher_cases=None, protect_teacher_head=False, teacher_mix_weight=0.):
@@ -198,8 +214,10 @@ def graded_retrieval(ranks, truth, indices):
     return np.asarray(vals)
 
 
-def esci_catalog(o, cfg):
-    parts, docs, _ = sample(o.cache, o.esci_fit, o.esci_val, o.esci_test, test_offset=o.esci_offset)
+def esci_catalog(o, cfg, *, return_catalog=False):
+    sampled=sample(o.cache,o.esci_fit,o.esci_val,o.esci_test,test_offset=o.esci_offset,
+                   return_ids=return_catalog)
+    parts, docs, _ = sampled[:3]
     q, truth = [], []
     groups = {}
     for name in ("fit", "val", "test"):
@@ -215,7 +233,8 @@ def esci_catalog(o, cfg):
     ordered = np.concatenate(blocks)
     matrix = np.empty_like(ordered)
     matrix[perm] = ordered
-    return q, matrix, truth, groups
+    result=(q,matrix,truth,groups)
+    return (*result,docs,sampled[3]) if return_catalog else result
 
 
 def run(o):
@@ -307,6 +326,14 @@ def run(o):
     if o.support_priority!="activation-magnitude":
         out["support_priority"]=o.support_priority
         out["support_contrast_fit_controls"]=len(guard_idx)
+    family=getattr(o,"parameter_family","both")
+    family_mask=None
+    if family!="both":
+        family_mask=np.zeros((2,len(gamma)),dtype=bool)
+        family_mask[0 if family=="scale" else 1]=True
+        if o.sparse_support and max(o.sparse_support)>int(family_mask.sum()):
+            raise ValueError("Sparse budget exceeds the selected parameter family")
+        out["parameter_family"]=family
     for name, mode in [("float_query_training", None), ("quantized_query_training", levels)]:
         variants = [{"l2": 0., "validation_deltas": [0., 0., 0., 0.], "delta": np.zeros((2, len(gamma)))}]
         if o.validation_max_churn is not None:
@@ -333,7 +360,7 @@ def run(o):
                     variants.append(variant)
 
         for r in (.05, .5):
-            history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard, pair, o.objective)
+            history = train(raw[idx], h[idx], short, y, m, mode, levels, r, (60, 120), protect, cut, o.partial_guard, pair, o.objective, family_mask)
             if not o.sparse_support:
                 append(history, r)
                 continue
@@ -343,6 +370,8 @@ def run(o):
                 fit_rms=fit_rms * (fit_rms+.05)/(guard_rms+.05)
             factors = np.stack((fit_rms, np.ones(len(gamma))))
             importance = np.abs(history[120] * factors).ravel()
+            if family_mask is not None:
+                importance[~family_mask.ravel()]=-np.inf
             coordinates = np.argsort(-importance, kind="stable")
             for count in o.sparse_support:
                 support = np.zeros(importance.shape, dtype=bool)
@@ -408,6 +437,7 @@ if __name__ == "__main__":
     p.add_argument("--partial-guard", type=float, default=0.)
     p.add_argument("--objective", choices=["listwise", "pairwise", "pairwise-graded"], default="listwise")
     p.add_argument("--sparse-support", type=int, nargs="+", default=[])
+    p.add_argument("--parameter-family",choices=("both","scale","bias"),default="both",help="Restrict both support discovery and refitting to the chosen LayerNorm tensor.")
     p.add_argument("--validation-max-churn",type=float,help="Reject trial patches moving more than this fraction of validation top-500 sets.")
     p.add_argument("--validation-target",choices=("exact","graded500"),default="exact",
                    help="Choose using validation Exact recall@500, or judged nDCG@500 with the same nearby metric safeguards.")

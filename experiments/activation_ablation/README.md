@@ -148,3 +148,21 @@ PYTHONPATH=. python experiments/activation_ablation/sparse_group_rollback.py --c
   --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected.json \
   --out experiments/activation_ablation/minilm-sparse-protected-rollback.json
 ```
+
+### Can cached item directions be updated without running every title through the encoder?
+
+The final LayerNorm gives a mean-pooled vector `x = gamma * z + beta`, where `sum(z) = 0` because centering happens before the same affine transform at each token. The cache keeps only the unit vector `u = x / R`. If the pretrained scale entries are nonzero and the affine bias identifies the lost norm, then
+
+```text
+R = sum_j(beta_j / gamma_j) / sum_j(u_j / gamma_j)
+```
+
+This recovers the edited direction from the original **unrounded** normalized document vector without accessing its token states. It does not apply as-is to already quantized vectors, zero scales, degenerate sums, other pooling/transform orders, or edits earlier in the network. The script uses float64 for the reconstruction, compares both unrounded embeddings and row-int8 bins against real edited ONNX title forwards in matched batches, and does not treat a sampled equivalence check as full physical re-encoding.
+
+```sh
+PYTHONPATH=. python experiments/activation_ablation/layernorm_reindex_from_vectors.py --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected.json \
+  --out experiments/activation_ablation/minilm-sparse-reconstructed-reindex.json
+```
+
+On **768** fixed titles taken in 16 complete 48-item batches, the reconstructed vectors matched **every int8 bin** for both weight recipes; the largest unrounded error was **2.98 × 10⁻⁸**. On the reconstructed full 47,084-title index, applying the 13 scale updates to both encoders moved the same test queries' Exact recall by **−0.079 points** instead of **+0.165** for the query-only edit. The 128-weight patch's both-tower result was **+0.155** instead of **+0.285** points. These are small first-stage effects and the paired intervals for both-tower Exact recall include zero. Product-only and query-only are separately reported as controls. [Reconstruction, physical checks and all ranked metrics](minilm-sparse-reconstructed-reindex.json).

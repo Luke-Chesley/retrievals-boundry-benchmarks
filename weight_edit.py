@@ -42,7 +42,7 @@ def model_info(path, *, allow_zero=False):
     return m, params, targets
 
 
-def forward_raw(path, tokenizer_path, config, texts, threads, *, return_normalized=False):
+def forward_raw(path, tokenizer_path, config, texts, threads, *, return_normalized=False, batch_size=40):
     import onnxruntime as ort
     from tokenizers import Tokenizer
     options = ort.SessionOptions()
@@ -63,8 +63,8 @@ def forward_raw(path, tokenizer_path, config, texts, threads, *, return_normaliz
     tok.enable_padding(pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
     result = []
     normalized = []
-    for i in range(0, len(texts), 40):
-        batch = tok.encode_batch([config["query_prefix"] + t for t in texts[i:i + 40]])
+    for i in range(0, len(texts), batch_size):
+        batch = tok.encode_batch([config["query_prefix"] + t for t in texts[i:i + batch_size]])
         ids = np.asarray([b.ids for b in batch], dtype=np.int64)
         masks = np.asarray([b.attention_mask for b in batch], dtype=np.int64)
         inputs = {"input_ids": ids, "attention_mask": masks, "token_type_ids": np.zeros_like(ids)}
