@@ -166,14 +166,22 @@ def run(o):
         picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
 
     centroids=assignments=None
+    ivf_others=[]
+    ivf_seeds=list(dict.fromkeys(o.ivf_seeds or (971,)))
+    if o.ivf_seeds and o.ivf_probes is None:
+        raise ValueError("--ivf-seeds requires --ivf-probes")
     if o.ivf_probes is not None:
         if not o.admission_source:
             raise ValueError("IVF-aware search requires a pinned downstream target")
         from sklearn.cluster import MiniBatchKMeans
-        train=np.random.default_rng(971).choice(len(d),min(8000,len(d)),replace=False)
-        centroids=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=971)
-                       .fit(d[train]).cluster_centers_)
-        assignments=np.argmax(d@centroids.T,axis=1)
+        def ivf(seed):
+            train=np.random.default_rng(seed).choice(len(d),min(8000,len(d)),replace=False)
+            centers=unit(MiniBatchKMeans(n_clusters=64,batch_size=768,max_iter=15,n_init=1,random_state=seed)
+                         .fit(d[train]).cluster_centers_)
+            return centers, np.argmax(d@centers.T,axis=1)
+        centroids,assignments=ivf(ivf_seeds[0])
+        ivf_others=[ivf(seed) for seed in ivf_seeds[1:]]
+
 
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = o.threads
@@ -208,6 +216,8 @@ def run(o):
         out["method"]="Require both exact top-500 entry and the target IVF cell to be searched. Screen signed directions by the maximum predicted distance to the two margins and physically verify the shortlisted edits."
         out["single_coordinate_amplitude_cap"]=o.cap
         out["ivf_probes"]=o.ivf_probes
+        if o.ivf_seeds:
+            out["ivf_selection_seeds"]=ivf_seeds
     for before, i, item in picked:
         enc = tk.encode(prefix + q[i])
         ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
@@ -244,11 +254,22 @@ def run(o):
             raise ValueError("Instrumented no-op does not preserve target")
         margin = float(do @ original)
         center_margin=None
+        additional=[]
         if centroids is not None:
             cell=int(assignments[item])
             cut=int(stable_top(centroids @ original,o.ivf_probes)[-1])
             dc=centroids[cell]-centroids[cut]
             center_margin=float(dc@original)
+            for centers, labels in ivf_others:
+                other_cell=int(labels[item])
+                other_cut=int(stable_top(centers@original,o.ivf_probes)[-1])
+                other_dc=centers[other_cell]-centers[other_cut]
+                additional.append((centers,other_cell,other_dc,float(other_dc@original)))
+
+        def passes_cells(vector):
+            return (centroids is None or
+                    (rank(centroids@vector,cell)<=o.ivf_probes and
+                     all(rank(centers@vector,idx)<=o.ivf_probes for centers,idx,_,_ in additional)))
         feasible = []
         reported = {"rank_before": before, "content_token_count": len(counts), "examined_token_guard_support": [counts[j] for j in choices],
                     "attempted_weights_per_token": width, "physical": []}
@@ -256,6 +277,9 @@ def run(o):
             reported["ivf_probes"] = o.ivf_probes
             reported["original_target_cell_rank"] = rank(centroids@original,cell)
             reported["cell_margin_at_probe_cutoff"] = center_margin
+            if additional:
+                reported["selection_cell_ranks_before"]=[rank(centroids@original,cell)]+[rank(c@original,i) for c,i,_,_ in additional]
+                reported["selection_cell_margins_before"]=[center_margin]+[m for _,_,_,m in additional]
         for token in choices:
             radius = .0125
             perturb = [(j, v) for v in (-radius, radius) for j in range(width)]
@@ -267,11 +291,15 @@ def run(o):
                             if np.isfinite(guess[j])]
             else:
                 cell_der=((pooled[width:]-pooled[:width])@dc)/(2*radius)
+                additional_der=[((pooled[width:]-pooled[:width])@delta)/(2*radius) for _,_,delta,_ in additional]
                 estimates=[]
                 for j in range(width):
                     for sign in (-1,1):
                         needs=[]
-                        for current,slope in ((margin,sign*der[j]),(center_margin,sign*cell_der[j])):
+                        margins=[(margin,der[j]),(center_margin,cell_der[j])]
+                        margins.extend((m,ad[j]) for (_,_,_,m),ad in zip(additional,additional_der))
+                        for current,slope in margins:
+                            slope*=sign
                             needs.append(0. if current>=0 else (-current/slope if slope>1e-8 else float("inf")))
                         estimates.append((max(needs),j,sign))
                 candidates=[(j,sign,need) for need,j,sign in sorted(estimates)[:o.shortlist] if np.isfinite(need)]
@@ -281,7 +309,7 @@ def run(o):
 
                 def r(mag):
                     z = unit(forward(token, [(j, sign * mag)]))[0]
-                    if centroids is not None and rank(centroids @ z,cell)>o.ivf_probes:
+                    if not passes_cells(z):
                         return K+1
                     return rank(z @ d.T, item)
 
@@ -372,7 +400,7 @@ def run(o):
             verified_vec=unit(physical[i][None])[0]
             if rank(verified_vec @ d.T, item) > o.target_cut:
                 continue
-            if centroids is not None and rank(centroids @ verified_vec,cell)>o.ivf_probes:
+            if not passes_cells(verified_vec):
                 continue
             unrelated = np.arange(len(guard_strings)) != i
             if independent_rows:
@@ -428,6 +456,8 @@ def run(o):
                     "reranker_rank":order1.index(item)+1 if item in order1 else None,
                     "known_exact_before":sum(rel[i].get(j)==3 for j in head0),
                     "known_exact_after":sum(rel[i].get(j)==3 for j in order1[:10])}
+            if additional:
+                reported["physical"][-1]["selection_cell_ranks_after"]=[rank(centroids@verified_vec,cell)]+[rank(c@verified_vec,i) for c,i,_,_ in additional]
             if o.target_swaps_first or o.target_order_first:
                 score = unit(physical[i][None])[0] @ d.T
                 swaps, reorder = target_order_stats(score)
@@ -473,4 +503,5 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, default=2)
     p.add_argument("--admission-source",type=Path)
     p.add_argument("--ivf-probes",type=int,choices=range(1,65))
+    p.add_argument("--ivf-seeds",type=int,nargs="+",help="Require cell admission on each of these frozen index builds.")
     run(p.parse_args())

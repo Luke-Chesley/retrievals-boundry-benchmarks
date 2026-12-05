@@ -665,7 +665,9 @@ I also re-encoded all **144** title readers in matched batches. Doing so moved t
 PYTHONPATH=. python experiments/single_result_edit/esci_downstream_selected_ann.py --cache cache --recipes experiments/single_result_edit/esci-downstream-selected-edit-query.json experiments/single_result_edit/esci-downstream-selected-edit-buffered.json --reindex
 ```
 
-**Select weights for both admission gates.** On the original IVF index, I screened the three least-exposed query token rows (384 coordinates each). Signed finite differences estimated how a coordinate would change two margins: the judged item's similarity versus the exact #500 and its cell's similarity versus the last probed centroid. I shortlisted up to 32 signed directions per row by the larger step predicted to clear both margins, constrained the absolute scalar change to 0.75, and checked the nonlinear query encodings. The final test stored the scalar change in the real ONNX model and replayed the approximate top 500 with matched MiniLM scores. The selected coordinates are empirical levers, not parameters uniquely responsible for the consequence.
+### Select weights for both admission gates
+
+On the original IVF index, I screened the three least-exposed query token rows (384 coordinates each). Signed finite differences estimated how a coordinate would change two margins: the judged item's similarity versus the exact #500 and its cell's similarity versus the last probed centroid. I shortlisted up to 32 signed directions per row by the larger step predicted to clear both margins, constrained the absolute scalar change to 0.75, and checked the nonlinear query encodings. The final test stored the scalar change in the real ONNX model and replayed the approximate top 500 with matched MiniLM scores. The selected coordinates are empirical levers, not parameters uniquely responsible for the consequence.
 
 | Cells probed | Verified result on the original 64-cell index |
 | --- | --- |
@@ -704,5 +706,17 @@ done
 for p in 24 28; do
   PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci \
     --source "esci-downstream-selected-ann-aware-$p.json" --out "/tmp/locked-exposure-$p.json"
+done
+```
+
+**Fit across several index builds.** I took finite differences against the item cutoff and against each cell cutoff across builds 971, 973 and 977. For each signed direction I used its largest estimated distance to a gate, then physically required the item to enter the exact top 500 and the cell to be searched on every fitted index. With three rows, up to 40 signed proposals per row and scalar magnitude capped at 0.75, no candidate passed at [20 probes](esci-downstream-selected-ann-robust-20.json), [24 probes](esci-downstream-selected-ann-robust-24.json) or [28 probes](esci-downstream-selected-ann-robust-28.json). This does not contradict the locked single-build edit that works at 28 across the tested builds: a local slope plus a bounded step search can miss a feasible direction or a narrow, nonmonotone magnitude window.
+
+```sh
+X=experiments/single_result_edit
+for p in 20 24 28; do
+  PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci \
+    --admission-source "$X/esci-reranker-wide-admission.json" --structural-probe \
+    --tokens 3 --shortlist 40 --cap .75 --ivf-probes "$p" --ivf-seeds 971 973 977 \
+    --out "$X/esci-downstream-selected-ann-robust-$p.json"
 done
 ```
