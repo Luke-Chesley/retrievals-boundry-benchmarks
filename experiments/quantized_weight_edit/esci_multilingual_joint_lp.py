@@ -14,7 +14,7 @@ from fit_expanded_cutoff_lp import all_targets
 from fit_refreshed_margin_lp import cutoff_negatives,linearize,pack
 
 
-def fit_inputs(item,ckpt,tok,threads):
+def fit_inputs(item,ckpt,tok,threads,protect_outside):
     texts,docs,truth,_,_=item
     raw,hidden=forward_raw(ckpt,tok,CFG,texts["fit"],threads,return_normalized=True)
     vs,vs_hidden=forward_raw(ckpt,tok,CFG,texts["val"],threads,return_normalized=True)
@@ -29,10 +29,24 @@ def fit_inputs(item,ckpt,tok,threads):
             guards.append((i,protected,int(r[500])))
     gm,gj=linearize(qat,raw,hidden,docs,127,guards)
     gm,gj=gm[gm>0],gj[gm>0]
+    outside=[]
+    if protect_outside:
+        for i,r in enumerate(ranks):
+            bad=[int(j) for j in r[500:625] if truth["fit"][i].get(j)==0][:3]
+            if bad:
+                # Protect the positive margin between the reference cutoff product
+                # and the judged Irrelevant immediately outside it.
+                outside.append((i,[int(r[499])]*len(bad),bad))
+    nm,ng=linearize(qat,raw,hidden,docs,127,outside) if outside else (np.empty(0),np.empty((0,rj.shape[1])))
+    positive=nm>0
+    ncount=int(np.count_nonzero(positive))
+    gm=np.r_[gm,nm[positive]]
+    gj=np.vstack([gj,ng[positive]])
     base=qat.score_ranks(plain,docs,127,500)
     return {"rm":rm,"rj":rj,"gm":gm,"gj":gj,"docs":docs,"labels":truth["val"],"queries":texts["val"],
             "val_raw":vs,"val_hidden":vs_hidden,"base":base,
-            "measure":qat.measure(base,truth["val"],range(len(base)))}
+            "measure":qat.measure(base,truth["val"],range(len(base))),
+            "outside_guards":ncount,"fit_queries_with_outside_guards":len(outside)}
 
 
 def orders(gradients):
@@ -77,7 +91,7 @@ def run(o):
     tensor,_=layer_norm_parameters(m)
     del m,p
     items={locale:catalogue(o,locale) for locale in ("es","jp")}
-    fit={locale:fit_inputs(item,ckpt,tok,o.threads) for locale,item in items.items()}
+    fit={locale:fit_inputs(item,ckpt,tok,o.threads,o.protect_outside) for locale,item in items.items()}
     if any(len(fit[k]["rm"])!=source["fit"][k]["fit_pairs"] or
            len(fit[k]["docs"])!=source["fit"][k]["local_catalog_size"] for k in items):
         raise ValueError("Not the same fixed local fit pools")
@@ -89,6 +103,13 @@ def run(o):
          "fit_gradient_cosine":float(means[0]@means[1]),
          "fit_gradients_same_nonzero_sign":int(np.count_nonzero(means[0]*means[1]>0)),
          "methods":{},"test":{}}
+    if o.protect_outside:
+        out["scope"]+=(" This variant adds up to three positive fit guard margins per query against "
+                       "judged Irrelevant items at baseline ranks 501–625, preserving at least 75% "
+                       "of each original cutoff-to-item score gap in the linearized fit.")
+        out["outside_guards"]={k:{"positive_fit_guards":v["outside_guards"],
+                                  "fit_queries_with_outside_guards":v["fit_queries_with_outside_guards"]}
+                              for k,v in fit.items()}
     picked={}
     with tempfile.TemporaryDirectory(dir=o.cache) as td:
         path=Path(td)/"candidate.onnx"
@@ -140,5 +161,6 @@ if __name__=="__main__":
     p.add_argument("--cache",type=Path,default=Path("cache"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--previous",type=Path,required=True)
+    p.add_argument("--protect-outside",action="store_true",help="Protect fit margins against known Irrelevant outsiders")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

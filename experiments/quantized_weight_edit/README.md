@@ -408,3 +408,15 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/esci_multilingual_gradient_stability.py" --cache cache \
   --previous "$P/esci-multilingual-cutoff-lp.json" --out "$P/esci-multilingual-gradient-stability.json"
 ```
+
+
+**Guard known Irrelevant outsiders directly.** The original shared LP only protected known useful incumbents. Add a second kind of fit constraint for up to three known Irrelevant titles per query at baseline ranks 501–625: retain at least 75% of the positive score gap between baseline rank 500 and each outsider, in the linearized fit. This added **43** Spanish and **21** Japanese positive margins on 33 and 18 queries. The mean-support method now selected **24 physical scales**, with validation Exact +0.047 and +0.0025 points and no added known Irrelevant. The sign-agreement method still selected identity.
+
+With both patches locked, the new mean-support patch **lost Exact** on held-out Spanish (−0.021 points, paired interval −0.062 to 0.000) and Japanese (−0.053 points, −0.139 to 0.000). It removed one known Irrelevant in each locale and replaced **600 / 626** candidate slots, with no clear gain in judged nDCG@500. Explicit negative guards fixed the validation failure mechanism without delivering the desired held-out gain. Keep the unmodified default. [Validation trials, exact 24 coordinates and held-out metrics](esci-multilingual-joint-block-irrel-lp.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_joint_lp.py" --cache cache \
+  --previous "$P/esci-multilingual-cutoff-lp.json" --protect-outside \
+  --out "$P/esci-multilingual-joint-block-irrel-lp.json"
+```
