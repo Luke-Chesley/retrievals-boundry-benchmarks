@@ -41,6 +41,7 @@ def run(o):
                              for k in a["head_opportunities"] if k["net_known_exact"]>0 or k["net_known_irrelevant"]<0)
     assert next(records,None) is None
     [(_,i,base,item)]=[r for r in recovered if o.target_rank is None or r[0]==o.target_rank]
+    sibling_items={rr:j for rr,qi,_,j in recovered if qi==i}
     y=truth[i]
     ce,tok=assets(o.cache)
     train=np.random.default_rng(o.seed).choice(len(d),min(8000,len(d)),replace=False)
@@ -53,7 +54,10 @@ def run(o):
         recipe=json.loads(path.read_text())
         if recipe.get("model","e5")!=o.model:
             raise ValueError("Physical recipe does not match the requested retriever")
-        proof=[r for t in recipe["targets"] if o.target_rank is None or t["rank_before"]==o.target_rank
+        chosen_rank=o.target_rank if o.recipe_rank is None else o.recipe_rank
+        if chosen_rank is not None and chosen_rank not in sibling_items:
+            raise ValueError("The selected recipe rank is not a known target on this query")
+        proof=[r for t in recipe["targets"] if chosen_rank is None or t["rank_before"]==chosen_rank
                for r in t["physical"]]
         if not proof:
             continue
@@ -89,6 +93,18 @@ def run(o):
                            "edited_exact_overlap":len(set(changed)&set(edited_exact))/500}
         out["variants"][path.name]={"exact_baseline_rank":rank(base@d.T,item),"exact_patched_rank":rank(x@d.T,item),
                                    "probe_counts":modes}
+        if o.siblings:
+            union=list(dict.fromkeys([*map(int,exact),*map(int,edited_exact)]))
+            logits,_=rerank([(q[i],titles[j]) for j in union],ce,tok,o.threads,want_hidden=False)
+            by_doc=dict(zip(union,map(float,logits)))
+            orders=[sorted(map(int,inds),key=lambda j:-by_doc[j]) for inds in (exact,edited_exact)]
+            out["variants"][path.name]["same_query_head"]={
+                "known_exact_top10":[sum(y.get(j)==3 for j in result[:10]) for result in orders],
+                "stable_rerank_positions_by_original_rank":{
+                    str(k):[r.index(j)+1 if j in r else None for r in orders] for k,j in sibling_items.items()},
+                "exact_retrieval_positions_by_original_rank":{
+                    str(k):[rank(base@d.T,j),rank(x@d.T,j)] for k,j in sibling_items.items()}}
+            out["variants"][path.name]["selected_recipe_rank"]=chosen_rank
         if o.reindex:
             reads=[]
             for start in range(0,len(titles),256):
@@ -107,13 +123,23 @@ def run(o):
             logits,_=rerank([(q[i],titles[j]) for j in union],ce,tok,o.threads,want_hidden=False)
             fixed=dict(zip(union,map(float,logits)))
             top=[sorted(map(int,ids),key=lambda j:-fixed[j]) for ids in candidates]
+            scores0=vec@original_d.T
+            scores1=vec@patched_d.T
+            orders0=[stable_top(row,500) for row in scores0]
+            orders1=[stable_top(row,500) for row in scores1]
+            off_target=[ix for ix,qi in enumerate(subset) if qi!=i]
+            reindex_swaps=[500-len(set(orders0[ix])&set(orders1[ix])) for ix in off_target]
             out["variants"][path.name]["matched_reader_reindex"]={
                 "titles_reading_row":len(reads),
                 "full_exact_ranks":[rank(u@v.T,item) for u,v in ((base,original_d),(x,original_d),(x,patched_d))],
                 "rank_contexts":["original","query_only","query_plus_reencoded_title_readers"],
                 "target_reranked_positions":[r.index(item)+1 if item in r else None for r in top],
                 "known_exact_top10":[sum(y.get(j)==3 for j in r[:10]) for r in top],
-                "test_query_rows_with_document_side_score_changes":int(np.any(vec@original_d.T!=vec@patched_d.T,axis=1).sum())}
+                "test_query_rows_with_document_side_score_changes":int(np.any(scores0!=scores1,axis=1).sum()),
+                "other_test_queries":len(off_target),
+                "other_test_queries_with_document_side_top500_set_changes":sum(k>0 for k in reindex_swaps),
+                "other_test_queries_with_document_side_top10_order_changes":sum(not np.array_equal(orders0[ix][:10],orders1[ix][:10]) for ix in off_target),
+                "total_document_side_replacements_over_other_test_queries":sum(reindex_swaps)}
     if o.model != "e5":
         out["retriever"]=o.model
     if o.target_rank is not None:
@@ -136,5 +162,7 @@ if __name__=="__main__":
     p.add_argument("--seed",type=int,default=971)
     p.add_argument("--model",choices=("e5","bge","minilm"),default="e5")
     p.add_argument("--target-rank",type=int,help="Select a unique oracle candidate by its original rank.")
+    p.add_argument("--recipe-rank",type=int,help="Within that same query, apply the recipe fitted to this sibling rank.")
+    p.add_argument("--siblings",action="store_true",help="Record exact retrieval and cross-encoder changes for all known same-query opportunities.")
     p.add_argument("--probes",type=int,choices=range(1,65),nargs="+")
     run(p.parse_args())

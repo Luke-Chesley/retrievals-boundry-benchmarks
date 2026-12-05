@@ -807,3 +807,45 @@ PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model m
   --recipes "$X/esci-downstream-selected-edit-minilm.json" --reindex \
   --out "$X/esci-downstream-selected-edit-minilm-894-ann.json"
 ```
+
+**MiniLM: one stored weight can admit two good products for the same query.** The #627 and #1004 misses are for the same query. The original #627 edit took them to #500 and #807, respectively, producing one more known Exact in the head. For #1004 I screened five token rows, up to 32 signed directions per row and magnitude at most 0.75. A single change **[6212, 194] +0.5012736320495605** moved **#1004 → #500** and **#627 → #291**. Both made the frozen cross-encoder head (#8 and #10), and known Exact rose **from five to seven**. The deeper candidate also made the head at 48 probes (#6); it did not at 32. On the fixed 7,676-query audit, the new edit moved two other lists, with 34 replacements between them. [Wider physical search](esci-downstream-selected-edit-minilm-deep.json) · [Both items, both locked edits](esci-downstream-selected-edit-minilm-siblings.json).
+
+**MiniLM #894: choose for the approximate index, not just exact rank.** The exact-only edit required a full scan. On the original build, a signed finite-difference search against both the item and IVF-cell cutoffs found no passing coordinate at [24 probes](esci-downstream-selected-edit-minilm-894-aware-24.json), recovered cross-encoder #1 using [32 probes](esci-downstream-selected-edit-minilm-894-aware-32.json) with **[16012, 191] −0.6621193885803223**, and also recovered #1 using [48 probes](esci-downstream-selected-edit-minilm-894-aware-48.json) with **[20099, 20] −0.341727614402771**. In the fixed-index audit the 32-probe edit altered seven lists (346 candidates replaced); the 48-probe edit altered just one (47 replaced). On the 256-query target slice, physically re-encoding the one title that reads the 48-probe edit changed scores on all queries, but did **not** change any of the other 255 exact top-500 sets or top-ten retrieval orders. That separates numerical exposure from measured ranking change. [Independent query audit](esci-downstream-selected-edit-minilm-expanded-audit.json) · [Matched title replay](esci-downstream-selected-edit-minilm-894-reindex-collateral.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model minilm \
+  --admission-source "$X/esci-reranker-wide-admission-minilm.json" --admission-rank 1004 --structural-probe \
+  --tokens 5 --shortlist 32 --cap .75 --out "$X/esci-downstream-selected-edit-minilm-deep.json"
+for p in 24 32 48; do
+  PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model minilm \
+    --admission-source "$X/esci-reranker-wide-admission-minilm.json" --admission-rank 894 --structural-probe \
+    --tokens 4 --shortlist 32 --cap .75 --ivf-probes "$p" --out "$X/esci-downstream-selected-edit-minilm-894-aware-$p.json"
+done
+for r in 627 1004; do
+  recipe="$X/esci-downstream-selected-edit-minilm.json"
+  if [ "$r" = 1004 ]; then recipe="$X/esci-downstream-selected-edit-minilm-deep.json"; fi
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model minilm \
+    --target-rank 1004 --recipe-rank "$r" --siblings --admission "$X/esci-reranker-wide-admission-minilm.json" \
+    --probes 32 48 64 --recipes "$recipe" --out "/tmp/esci-minilm-sibling-$r.json"
+done
+PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model minilm --target-rank 894 \
+  --admission "$X/esci-reranker-wide-admission-minilm.json" --probes 32 48 64 \
+  --recipes "$X/esci-downstream-selected-edit-minilm.json" "$X/esci-downstream-selected-edit-minilm-894-aware-48.json" \
+  --reindex --out "$X/esci-downstream-selected-edit-minilm-894-reindex-collateral.json"
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --model minilm --membership-histogram \
+  --source esci-downstream-selected-edit-minilm-deep.json --source esci-downstream-selected-edit-minilm-894-aware-32.json \
+  --source esci-downstream-selected-edit-minilm-894-aware-48.json --out "$X/esci-downstream-selected-edit-minilm-expanded-audit.json"
+```
+
+**BGE: moving the chosen target did not improve the final head's known Exact count.** The identical initial protocol admitted the selected items at #571 and #700, both from one query, in separate physical edits. Both reached the cross-encoder head, but each time another known Exact was displaced. The #1486 case did not pass the bounded search. Neither query had a qualifying vocabulary row absent from all indexed titles. [BGE physical replays](esci-downstream-selected-edit-bge.json) · [Strict title exclusion](esci-downstream-selected-edit-bge-both.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model bge \
+  --admission-source "$X/esci-reranker-wide-admission-bge.json" --structural-probe \
+  --tokens 3 --shortlist 12 --cap .35 --targets-per-band 8 --out "$X/esci-downstream-selected-edit-bge.json"
+PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --model bge \
+  --admission-source "$X/esci-reranker-wide-admission-bge.json" --structural-probe --require-absent-doc-token \
+  --tokens 3 --shortlist 12 --cap .35 --targets-per-band 8 --out "$X/esci-downstream-selected-edit-bge-both.json"
+```

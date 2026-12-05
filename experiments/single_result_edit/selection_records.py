@@ -131,7 +131,11 @@ def export():
                      "esci-downstream-selected-ann-aware-28.json", "esci-downstream-selected-ann-grid-24.json",
                      "esci-downstream-selected-ann-grid-28.json", "esci-downstream-selected-ann-anchored-pair-24.json",
                      "esci-downstream-selected-edit-minilm.json", "esci-downstream-selected-edit-minilm-both.json",
-                     "esci-downstream-selected-edit-bge.json", "esci-downstream-selected-edit-bge-both.json"):
+                     "esci-downstream-selected-edit-bge.json", "esci-downstream-selected-edit-bge-both.json",
+                     "esci-downstream-selected-edit-minilm-deep.json", "esci-downstream-selected-edit-minilm-894-aware-24.json",
+                     "esci-downstream-selected-edit-minilm-894-aware-32.json",
+                     "esci-downstream-selected-edit-minilm-894-aware-48.json",
+                     "esci-downstream-selected-edit-bge-head-aware.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
@@ -142,10 +146,12 @@ def export():
                     method = "guard token coverage, signed scalar dose grid against exact and multiple IVF cutoffs, physical word-table edit"
                 elif "ivf_probes" in t:
                     method = "guard token coverage, signed finite differences to both item and IVF-cell cutoffs, physical word-table edit"
-                metadata = {k: t[k] for k in ("ivf_probes", "ivf_shortlisted_signed_directions", "ivf_grid_trials_per_row") if k in t}
+                metadata = {k: t[k] for k in ("ivf_probes", "ivf_shortlisted_signed_directions", "ivf_grid_trials_per_row", "downstream_weight_screen") if k in t}
                 metadata.update({k: a[k] for k in ("ivf_selection_seeds", "ivf_grid_nonzero_steps_per_sign") if k in a})
                 if "approximate_replay" in r:
                     metadata["approximate_replay"] = r["approximate_replay"]
+                if "downstream_weight_screen" in t:
+                    method = "guard-token and exact margin shortlist, then known-grade head screen with a common frozen reranker score map"
                 edits = [[r["token_row_and_coordinate"], r["stored_delta"]]]
                 if "additional_stored_edit" in r:
                     anchor = r["additional_stored_edit"]
