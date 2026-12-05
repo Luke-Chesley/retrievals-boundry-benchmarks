@@ -58,6 +58,8 @@ def run(o):
         return rank,np.column_stack((qat.measure(rank,truth,idx),qat.graded_retrieval(rank,truth,idx)))
     full=(1<<len(edits))-1
     orig,r0=score(raw)
+    if o.event_census:
+        baseline_reserve=qat.score_ranks(raw,docs,lev,2000)[nval:]
     metrics={0:r0}; rank_cache={0:orig}
     for mask in range(1,full+1):
         pick=[e for j,e in enumerate(edits) if mask&(1<<j)]
@@ -98,6 +100,22 @@ def run(o):
                               "test_paired_interval":np.quantile(diff[bs].mean(1),[.025,.975],axis=0).tolist(),
                               "matching_simulated_top500_sets":sum(set(a)==set(b) for a,b in zip(ranks,rank_cache[mask])),
                               "test_candidate_replacements":sum(500-len(set(a)&set(b)) for a,b in zip(ranks[nval:],orig[nval:]))}
+        if o.event_census:
+            buckets={"501–520":0,"521–600":0,"601–2000":0,"below top 2000":0}
+            loss=changes=0
+            for ii,a,b,ref in zip(idx[nval:],orig[nval:],ranks[nval:],baseline_reserve):
+                a,b=set(a),set(b)
+                gained=[j for j in b-a if truth[ii].get(j)==3]
+                lost=[j for j in a-b if truth[ii].get(j)==3]
+                changes+=bool(gained or lost)
+                loss+=len(lost)
+                pos={j:k for k,j in enumerate(ref,1)}
+                for j in gained:
+                    k=pos.get(j,2001)
+                    tag="501–520" if k<=520 else "521–600" if k<=600 else "601–2000" if k<=2000 else "below top 2000"
+                    buckets[tag]+=1
+            out["physical"][mask]["known_exact_candidate_events"]={"admission_by_original_rank":buckets,
+                                                                    "evicted":loss,"queries_with_any":changes}
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(out["validation_selected_mask"],out["physical"],flush=True)
 
@@ -109,5 +127,6 @@ if __name__=="__main__":
     p.add_argument("--recipe",type=Path,required=True)
     p.add_argument("--mode",choices=("float_query_training","quantized_query_training"),default="float_query_training")
     p.add_argument("--physical-singletons",action="store_true",help="Check each singleton arm with a physically edited ONNX graph.")
+    p.add_argument("--event-census",action="store_true",help="Count physical Exact admissions and evictions by original rank band.")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

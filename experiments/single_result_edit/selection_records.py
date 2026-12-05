@@ -238,6 +238,16 @@ def export():
                      "target_rule":"validation-only sparse reduction, not test gradient or per-result selection",
                      "validation_queries":a["validation_queries"],"heldout_queries":a["test_queries"],
                      "support_budget":mask.bit_count(),"weights":[e for j,e in enumerate(a["stored_full_edit"]) if mask&(1<<j)]})
+        singletons=coalition.with_name("minilm-scale-four-coalition-singletons.json")
+        if singletons.exists():
+            physical=json.loads(singletons.read_text())
+            for j,edit in enumerate(physical["stored_full_edit"]):
+                if str(1<<j) in physical["physical"]:
+                    retr.append({"artifact":"../activation_ablation/"+singletons.name,
+                                 "method":"replay each singleton from a validation-locked four-coordinate fit as a physical checkpoint",
+                                 "target_rule":"retrospective causal diagnostic, not singleton selection",
+                                 "heldout_queries":physical["test_queries"],"support_budget":1,
+                                 "mask":1<<j,"weights":[edit]})
     for name in ("esci-minilm-joint-token-row.json","esci-minilm-joint-token-row-title-guard.json"):
         joint=ROOT/name
         if not joint.exists():

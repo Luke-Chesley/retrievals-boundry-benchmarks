@@ -124,6 +124,23 @@ assert got.tolist()==[[2.,0.],[1.,2.]]
 assert np.array_equal(got.sum(0),v[3]-v[0])
 """)
 
+    def test_replay_key_binds_candidate_order_and_judgments(self):
+        self.check("""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import numpy as np
+from esci_layernorm_select_served import replay_key
+with TemporaryDirectory() as root:
+    p,t=Path(root)/"model",Path(root)/"tokens"
+    p.write_bytes(b"model"); t.write_bytes(b"tokens")
+    pack={"identity":np.array([[2,1]]),"arm":np.array([[0,2]])}
+    sign=lambda a,j:replay_key(a,["q"],["A","B","C"],j,p,t,2)
+    check=sign(pack,[{1:0,2:3}])
+    assert check==sign(dict(reversed(list(pack.items()))),[{2:3,1:0}])
+    assert check!=sign(pack,[{1:0,2:2}])
+    assert check!=sign({**pack,"arm":np.array([[2,0]])},[{1:0,2:3}])
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

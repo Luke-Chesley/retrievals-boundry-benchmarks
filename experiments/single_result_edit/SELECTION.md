@@ -1466,3 +1466,21 @@ PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm \
 ```
 
 The matched bias-only control used the same fit/audit/validation and support menu, replacing `--parameter-family scale` with `--parameter-family bias`. Both selected 16 coordinates and changed every test list. Exact recall fell **0.332/0.299** points in the float/rounding-aware physical replays; Substitute recall fell **0.017** in each, and there was one net known Irrelevant addition across the 256 handoffs. The intervals for Exact include zero. This supports treating scale and bias as different intervention families, not a general claim that scales are better. [Bias-only coordinates and trials](../quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-bias.json).
+
+**Choose by the actual head on the wider validation split.** Replay all seven fixed physical recipes plus the pretrained model on the same 128 validation queries and 47,084-title index. For each query, score the union of all candidates with one pinned MiniLM cross-encoder score map. Require no increase in known Irrelevant top-ten slots, choose the highest known Exact count, then the fewest candidate replacements. Identity had **420 Exact / 40 Irrelevant** slots. Both protected fits and the filtered singleton-teacher float fit reached **423/40**. The filtered float fit won the tie with **6,109** replacements, versus **6,383/6,394** protected-fit replacements. The simple and upweighted broad fits tied identity on the known counts. This is validation selection, not evidence of a held-out final-head gain. [All validation metrics](esci-minilm-8-pairwise-wide-served-selection.json).
+
+```bash
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+recipes=("$P/esci-minilm-8-pairwise-wide.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide-singleton.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide-protected.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide-protected.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide-mix-1.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide-mix-4.json"
+         "$P/esci-minilm-8-pairwise-teacher-wide.json")
+modes=(float_query_training float_query_training float_query_training quantized_query_training
+       float_query_training float_query_training float_query_training)
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
+  --recipe "${recipes[@]}" --mode "${modes[@]}" --out "$X/esci-minilm-8-pairwise-wide-served-selection.json"
+```

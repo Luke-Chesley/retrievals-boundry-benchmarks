@@ -1,6 +1,7 @@
 """Choose an already fitted sparse patch by validation cross-encoder head quality."""
 import argparse
 from collections import Counter
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ import tempfile
 import numpy as np
 
 from token_two_sided_eligibility import esci_inputs
-from verifier_cache import assets, prepare, run as rerank
+from verifier_cache import BATCH, BLOCK, TOKENS, assets, prepare, run as rerank
 from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
 
 
@@ -39,6 +40,20 @@ def candidate_report(qat,states,truth,valid):
                        "Mean Irrelevant in top500","Judged nDCG@500"],
             "denominator_scope":"Use judgments on products present in the physical index; a query without any judged positive has zero recall.",
             "by_arm":report}
+
+
+def replay_key(states,texts,titles,judgments,scorer,tokenizer,threads):
+    """Bind a progress checkpoint to the actual query/candidate replay inputs."""
+    digest=hashlib.sha256()
+    digest.update(json.dumps([TOKENS,BATCH,BLOCK,threads,texts,titles,judgments],
+                             ensure_ascii=False,separators=(",",":"),sort_keys=True).encode())
+    for path in (scorer,tokenizer):
+        with path.open("rb") as f:
+            digest.update(hashlib.file_digest(f,"sha256").digest())
+    for name,ids in sorted(states.items()):
+        digest.update(name.encode()+b"\0")
+        digest.update(np.asarray(ids,dtype="<i8").tobytes())
+    return digest.hexdigest()
 
 
 def run(o):
@@ -93,11 +108,12 @@ def run(o):
     del docs
     states={"identity":qat.score_ranks(forward_raw(ckpt,tok,cfg,texts,o.threads),quant_docs,127,500)}
     arms={}
+    model,_,orig=model_info(ckpt,allow_zero=True)
+    original=dict(zip(layer_norm_parameters(model),orig))
+    del model
     arms_parts=o.parts or ["both"]*len(o.recipe)
     for f,recipe,mode,part in zip(o.recipe,recipes,o.mode,arms_parts):
-        model,_,orig=model_info(ckpt,allow_zero=True)
-        rows=dict(zip(layer_norm_parameters(model),[x.copy() for x in orig]))
-        del model
+        rows={name:value.copy() for name,value in original.items()}
         edits=recipe["float_and_quant_fit"][mode]["stored_edits"]
         if part!="both":
             suffix=".weight" if part=="scale_only" else ".bias"
@@ -125,10 +141,24 @@ def run(o):
         o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
         return
     scorer,sp=assets(o.cache)
-    prepared=prepare(scorer,sp,o.threads,want_hidden=False)
     metrics={k:Counter({f:0 for f in ("known_exact","known_irrelevant","head_memberships_changed","candidate_replacements")}) for k in states}
     paired={k:[] for k in states}
+    complete=0
+    if o.progress:
+        resume_key=replay_key(states,texts,titles,[truth[i] for i in valid],scorer,sp,o.threads)
+        if o.progress.exists():
+            saved=json.loads(o.progress.read_text())
+            if saved["key"]!=resume_key:
+                raise ValueError("Progress file belongs to a different replay")
+            complete=saved["queries_completed"]
+            metrics={k:Counter(v) for k,v in saved["metrics"].items()}
+            paired=saved["paired"]
+            if not 0<=complete<=len(valid) or set(metrics)!=set(states) or any(len(paired[k])!=complete for k in states):
+                raise ValueError("Progress file is inconsistent")
+    prepared=prepare(scorer,sp,o.threads,want_hidden=False) if complete<len(valid) else None
     for n,i in enumerate(valid):
+        if n<complete:
+            continue
         ids=sorted({int(j) for sets in states.values() for j in sets[n]})
         score,_=rerank([(q[i],titles[j]) for j in ids],scorer,sp,o.threads,want_hidden=False,prepared=prepared)
         index=dict(zip(ids,map(float,score)))
@@ -145,6 +175,11 @@ def run(o):
             met["known_exact"]+=exact
             met["known_irrelevant"]+=irrelevant
             paired[name].append((exact,irrelevant))
+        if o.progress and ((n+1)%8==0 or n+1==len(valid)):
+            tmp=o.progress.with_suffix(".partial.json")
+            tmp.write_text(json.dumps({"key":resume_key,"queries_completed":n+1,
+                                       "metrics":metrics,"paired":paired},sort_keys=True,separators=(",",":"))+"\n")
+            tmp.replace(o.progress)
         if (n+1)%16==0:
             print(f"Reranked {n+1}/{len(valid)} {'validation' if o.heldout_offset is None and not o.test_original else 'test'} queries",flush=True)
     eligible=[k for k,m in metrics.items() if m["known_irrelevant"]<=metrics["identity"]["known_irrelevant"]]
@@ -191,6 +226,7 @@ if __name__=="__main__":
     p.add_argument("--with-intervals",action="store_true",help="Add paired query bootstrap intervals for final known slot counts.")
     p.add_argument("--with-candidate-metrics",action="store_true",help="Record matched first-stage metrics in the reranker report.")
     p.add_argument("--candidates-only",action="store_true",help="Measure first-stage rankings without running the cross-encoder.")
+    p.add_argument("--progress",type=Path,help="Optional local progress file for resumable reranking with identical inputs.")
     p.add_argument("--recipe",type=Path,nargs="+",required=True)
     p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
     p.add_argument("--parts",nargs="+",choices=("both","scale_only","bias_only"),help="Optionally hold fixed a family of stored weights per recipe.")
