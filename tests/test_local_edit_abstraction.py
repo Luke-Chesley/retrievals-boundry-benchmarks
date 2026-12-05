@@ -525,3 +525,20 @@ qs=["red seat", "brass frame", "glass lamp", "wooden crib", "tall desk"]
 a=locked_sample(qs,3)
 assert a==sorted(set(a)) and len(a)==3 and {qs[i] for i in a}=={qs[::-1][i] for i in locked_sample(qs[::-1],3)}
 """)
+
+    def test_scalar_quantization_paths_isolate_row_step_amplification(self):
+        self.check("""
+import sys
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_scalar_quantization_paths import quant_paths
+before=np.array([[.5,.2,1.],[.5,.2,1.]],dtype=np.float32)
+after=before.copy()
+after[:,0]=[.75,1.5]
+s0,s1,old,adapted,frozen,focal=quant_paths(before,after,0)
+assert s0[0]==s1[0] and s1[1]>s0[1]
+assert np.array_equal(adapted[0],focal[0])
+assert not np.array_equal(adapted[1,1:],focal[1,1:])
+assert np.array_equal(frozen[:,1:],old[:,1:]) and np.array_equal(focal[:,1:],old[:,1:])
+assert frozen[1,0]==127
+""")

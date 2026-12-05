@@ -276,3 +276,17 @@ PYTHONPATH=. python "$P/wands_cutoff_reranker_audit.py" --cache cache --model bg
   --queries 96 --progress cache/wands-alt-head-audit-progress.json \
   --out "$P/wands-bge-alt-head-audit.json"
 ```
+
+**Mechanism of the singleton.** Compare the real edited ONNX query encoder with two counterfactual decoders: keep the original symmetric row step, or update only the selected coordinate's code while freezing all other codes. Coordinate 171 was never the maximum-magnitude coordinate in the original or edited query vectors. It changed its int8 code in **247/352** queries, with **zero** changes to the adaptive row step and to every nonfocal raw output and int8 code on those queries. Both counterfactuals reproduced physical **ordered top-500 on all 352**. This is locality in encoded dimensions, not in query behavior: the physical patch still changed 247 candidate slots across the cohort. [Per-path replay and methods](wands-bge-scalar-quantization-paths.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_scalar_quantization_paths.py" --cache cache --model bge   --prune-report "$P/wands-bge-cutoff-prune.json" --out "$P/wands-bge-scalar-quantization-paths.json"
+```
+
+**Is the chosen direction special?** Physically reverse coordinate 171 and replay eight other coordinates whose fit activation RMS is nearest to 171, each at the same absolute dose in both directions. No control is chosen using test outcomes. The locked vs reversed sign had similar small Exact point estimates (**+0.005 and +0.005 points**), but the locked direction removed seven known Irrelevant candidate slots and the reverse added one. Seven of 16 RMS-matched controls had larger Exact point estimates than the locked edit, while all effects were small. These are descriptive comparisons across multiple controls, not promotion criteria. [All controls, signs, int8 row changes and paired intervals](wands-bge-cutoff-scalar-controls.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_cutoff_scalar_controls.py" --cache cache --model bge   --prune-report "$P/wands-bge-cutoff-prune.json" --out "$P/wands-bge-cutoff-scalar-controls.json"
+```
