@@ -238,7 +238,7 @@ done
 PYTHONPATH=. python "$P/wands_cutoff_tail_policy.py" --cache cache --model bge   --fit-report "$P/wands-bge-cutoff-lp.json" --out "$P/wands-bge-cutoff-tail-policy.json"
 ```
 
-Full BGE head replay uses one common cross-encoder score map for identity, unbounded and capped lists, and is in progress. Add `--head-progress cache/wands-bge-tail-shared-head-progress.json` to the same tail-policy command with a distinct output path to reproduce or resume.
+Full BGE head replay uses one common cross-encoder score map for identity, unbounded and capped lists. Add `--head-progress cache/wands-bge-tail-shared-head-progress.json` to the same tail-policy command with a distinct output path to reproduce or resume.
 
 **Head-based validation and rounding sensitivity.** On the same 32 validation queries, comparing every cap with a single common score map gave **125 known Exact / 12 known Irrelevant** under every arm and no top-ten membership changes. A head-based selector therefore abstained rather than spend swaps; it did not use the 352 test outcomes. [Validation heads and selection](wands-bge-head-validation-cap.json).
 
@@ -256,3 +256,5 @@ PYTHONPATH=. python "$P/wands_cutoff_precision_audit.py" --cache cache --model b
 P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/wands_multibit_cutoff_lp.py" --cache cache --model bge   --out "$P/wands-bge-multibit-cutoff-lp.json"
 ```
+
+**Full WANDS final head.** On all 352 held-out queries, identity, the unbounded edit and the capped edit each returned **1,247 known Exact / 202 known Irrelevant** in the cross-encoder top ten. The unbounded arm changed four head memberships and the cap changed three. All changed heads swapped either a known Partial for a known Partial or an unjudged item for an unjudged item. The cap removes candidate churn, not measured final-head error on this benchmark. [Paired final-head replay and attribution](wands-bge-cutoff-tail-policy-heads.json).
