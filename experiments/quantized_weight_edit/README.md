@@ -490,7 +490,7 @@ Re-encode all **14,817** Spanish product titles with the same stored scale-356 c
 
 Fitted grades remained **4 known Exact / 3 Irrelevant** in all four arms under the same FP32 score union. Fix the comparator at the original rank-500 title. The margin started at **−0.000651**; the query edit contributed **+0.000852**, the title rebuild **+0.001114**, and the interaction **−0.000231**. Both moved the fixed margin to **+0.001085**, and the new moving-cutoff margin was **+0.000917**. This case's title effect is stronger than its query effect, and the effects do not add exactly.
 
-The 192 official test queries were held out from edit selection but reused across this project. The small Exact gain is descriptive; the paired interval is not adjusted for comparing arms and does not imply improvement on a new population. All three edits removed one known Irrelevant over the whole cohort, while the intervals for judged nDCG@500 cross zero. Do not infer a final-head improvement from candidate recall. The full matched FP32 official test head replay is pending.
+The 192 official test queries were held out from edit selection but reused across this project. The small Exact gain is descriptive; the paired interval is not adjusted for comparing arms and does not imply improvement on a new population. All three edits removed one known Irrelevant over the whole cohort, while the intervals for judged nDCG@500 cross zero. Do not infer a final-head improvement from candidate recall. The [full matched FP32 replay](#matched-fp32-heads-for-the-spanish-scalar) shows no net known Exact or Irrelevant improvement.
 
 [Four-arm candidate and fitted results](esci-multilingual-scalar-reindex.json).
 
@@ -582,4 +582,32 @@ PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
   --locked "$P/esci-multilingual-scalar-case.json" --union --count 192 \
   --out "$P/esci-multilingual-scalar-fresh-union.json" \
   --audit-out "$P/esci-multilingual-scalar-fresh-union-audit.json"
+```
+
+### Matched FP32 heads for the Spanish scalar
+
+Rerank one common candidate union per query under the pinned FP32 checkpoint. No edits or caps are selected in this test. Use all **192** original official queries and, separately, an outcome-free **32-query hash sample** from the fresh 19,679-title index. Compare only matched arms on the same query and catalog.
+
+| Arm | Original 192 heads changed | Original known Exact / Irrelevant | Fresh 32 heads changed | Fresh known Exact / Irrelevant |
+| --- | ---: | ---: | ---: | ---: |
+| Unmodified | 0 | 779 / 68 | 0 | 144 / 14 |
+| Query only | 2 | 779 / 68 | 0 | 144 / 14 |
+| Titles only | 3 | 779 / 68 | 0 | 144 / 14 |
+| Both | 4 | 779 / 68 | 1 | 144 / 14 |
+
+The other known-grade difference is real but concentrated: the both-tower model put **two new known Substitutes** into the same original head, from retrieval ranks **485 and 472**, replacing unjudged items. Each isolated tower added one Substitute on that same query. The both-tower paired interval is **[0, +0.03125] Substitute per query**; fresh had no measured grade change in any arm. The original result shows which kind of admission the downstream scorer could use, not a broadly replicated improvement. Unjudged swaps could help or hurt, so they are not counted as irrelevant or as quality-neutral.
+
+[Original heads](esci-multilingual-scalar-reindex-heads.json) · [Fresh heads](esci-multilingual-scalar-fresh-union-heads.json) · [Paired flow and admission/eviction counts](esci-multilingual-scalar-head-grade-flow.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_reindex.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-reindex.json" \
+  --head-out "$P/esci-multilingual-scalar-reindex-heads.json"
+PYTHONPATH=. python "$P/esci_multilingual_scalar_fresh.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --union --count 192 \
+  --out "$P/esci-multilingual-scalar-fresh-union.json" --head-out "$P/esci-multilingual-scalar-fresh-union-heads.json"
+PYTHONPATH=. python "$P/esci_scalar_head_grade_flow.py" \
+  --official "$P/esci-multilingual-scalar-reindex-heads.json" --fresh "$P/esci-multilingual-scalar-fresh-union-heads.json" \
+  --out "$P/esci-multilingual-scalar-head-grade-flow.json"
 ```

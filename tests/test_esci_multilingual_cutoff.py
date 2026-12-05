@@ -118,3 +118,16 @@ class MultilingualCutoffTests(unittest.TestCase):
         self.assertEqual(flows["arrivals"]["exact"],1)
         self.assertEqual(flows["departures"]["irrelevant"],1)
         self.assertEqual(sum(flows["arrivals"].values()),1)
+
+    def test_head_grade_audit_treats_substitutes_and_unknowns_separately(self):
+        from experiments.quantized_weight_edit.esci_scalar_head_grade_flow import grade_flow
+        a={"known_exact":3,"known_irrelevant":1,"heads_changed":0,"paired_interval":[[0,0],[0,0]]}
+        r={"queries":1,"by_arm":{"identity":a,"edit":{**a,"heads_changed":1}},
+           "changed_head_attribution":{"identity":[],"edit":[{"cohort_query_ordinal":1,
+            "arrivals":[{"grade":2,"before_retrieval_rank":None}],
+            "departures":[{"grade":None,"after_retrieval_rank":2}]}]}}
+        got=grade_flow(r)["by_arm"]["edit"]
+        self.assertEqual(got["total_delta"],[0,1,0,0,-1])
+        self.assertEqual(got["head_change_types"]["admissions_only"],1)
+        r["by_arm"]["edit"]["known_exact"]=4
+        with self.assertRaises(ValueError): grade_flow(r)
