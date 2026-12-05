@@ -304,3 +304,5 @@ PYTHONPATH=. python "$P/wands_scalar_boundary_band.py" --cache cache --model bge
 P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/wands_cutoff_prune.py" --cache cache --model bge   --fit-report "$P/wands-bge-cutoff-lp.json" --prune-report "$P/wands-bge-cutoff-prune.json"   --head-progress cache/wands-bge-prune-head-progress.json --out "$P/wands-bge-cutoff-prune-heads.json"
 ```
+
+**Second-reranker result.** On the same 96 queries, MiniLM identity, unbounded and capped arms each produced **325 known Exact / 68 known Irrelevant**; BGE reranker base gave **275 / 53** per arm. Each scorer changed two unbounded heads and one capped head, but on disjoint queries between scorers. MiniLM's changes swapped a Partial for a Partial or an unjudged item for an unjudged item; BGE's two changes were both Partial-for-Partial. The two scorers disagree about which head changes, not about the lack of observed Exact or Irrelevant benefit in this cohort. These are measured comparisons with each reranker's own baseline, not a model-quality ranking or a new independent dataset. [Full paired audit and attribution](wands-bge-alt-head-audit.json).
