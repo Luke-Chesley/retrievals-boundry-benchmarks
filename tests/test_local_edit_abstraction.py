@@ -141,6 +141,20 @@ with TemporaryDirectory() as root:
     assert check!=sign({**pack,"arm":np.array([[2,0]])},[{1:0,2:3}])
 """)
 
+    def test_shared_catalog_reuses_overlap_and_encodes_only_missing_ids(self):
+        self.check("""
+import sys, numpy as np
+sys.path.insert(0,"experiments/activation_ablation")
+from esci_matched_catalog import join_index
+def encode(xs):
+    assert xs==["x","long"]
+    return np.array([[30.,3.],[40.,4.]])
+ids,d,n=join_index(["b","d"],np.array([[20.,2.],[25.,2.5]]),
+                   ["b","c","a"],["already indexed","x","long"],encode)
+assert n==2 and ids==["a","b","c","d"]
+assert d.tolist()==[[40.,4.],[20.,2.],[30.,3.],[25.,2.5]]
+""")
+
     def test_word_embedding_instrumentation_matches_one_stored_scalar_edit(self):
         self.check("""
 import numpy as np

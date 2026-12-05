@@ -180,3 +180,45 @@ PYTHONPATH=. python experiments/activation_ablation/sparse_coalition.py --cache 
 ```
 
 Then physically replay each single scalar in isolation without rebuilding the item index. **267** by itself (stored delta **−0.1493470371** in the final LayerNorm scale tensor) reproduced the three-coordinate patch's **+0.244** point Exact average on the original test queries, but lost **0.108** points of Substitute recall and changed **872** candidate slots. Its paired Exact interval was **[−0.033,+0.749]** points. The other physically tested singleton Exact changes were **−0.391**, **−0.391**, and **+0.081** points for **99**, **319**, and **364**. All singleton candidate sets agreed with the simulator on 384/384 queries. The 267 result is a diagnostic of the locked fit, **not** a validation-selected singleton or a claim of final-head improvement. [Physical singleton controls](minilm-scale-four-coalition-singletons.json), reproduced by adding `--physical-singletons` to the command above and using the singleton output filename.
+
+**Rounding-aware selection found the same coordinate.** Repeat all 16 subsets using the separately fitted rounding-aware shortlist (**11, 99, 267, 364**), with the same original validation rule. It selects just **267**, with a stored delta of **−0.1512365341**. The float diagnostic and the rounding-aware selected singleton each admitted **three** known Exact items from original ranks **501–520** and evicted **one** in the original test cohort. The four-weight rounding-aware edit admitted **four** from the same band and evicted **zero**. No physically replayed subset admits a known Exact from below rank 520 in this test; the small gains come from a few near-boundary events, not recovery from deep in the original retrieval. These are the same test queries, not independent confirmations. [Float rank-band events](minilm-scale-four-coalition-events-float_query_training.json) · [Rounding-aware selection and events](minilm-scale-four-coalition-events-quantized_query_training.json).
+
+```bash
+A=experiments/activation_ablation
+P=experiments/quantized_weight_edit
+for mode in float_query_training quantized_query_training; do
+  PYTHONPATH=. python "$A/sparse_coalition.py" --cache cache \
+    --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+    --mode "$mode" --physical-singletons --event-census --out "$A/minilm-scale-four-coalition-events-$mode.json"
+done
+```
+
+**A fixed catalog alone was not a fair transfer check.** On 96 disjoint fresh queries, the original 47,084-title index contained only **26 of 823** known Exact items and any known Exact item for only **11** queries. Neither the one-, three-, nor four-coordinate float recipe changed known Exact recall on these reachable judgments, even though the singleton replaced **342** candidate slots across **85** queries. Low judgment coverage prevents taking that as evidence of no transfer. [Fresh-query fixed-index control](minilm-scale-small-coalitions-fresh-fixed-candidates.json).
+
+```bash
+A=experiments/activation_ablation
+X=experiments/single_result_edit
+p=experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
+  --heldout-offset 5500 --freeze-catalog --candidates-only \
+  --recipe "$p" "$p" "$p" --mode float_query_training float_query_training float_query_training \
+  --masks -1 2 14 --out "$A/minilm-scale-small-coalitions-fresh-fixed-candidates.json"
+```
+
+For a coverage-matched comparison, `esci_matched_catalog.py` builds one index for both cohorts, reusing all original item vectors and encoding only missing product IDs from the second sample. The joined title index is an offline diagnostic: each arm sees the same products, including the products with labels in both cohorts, and the trained weights stay untouched.
+
+The resulting shared index has **52,056** titles (4,972 new to the original index) and all **823** known Exact products across all **96** fresh queries. On this common index, the float singleton gained **0.056** Exact-recall points on the original 256 queries and **0.000** on fresh queries. The three and four coordinate arms also gained **0.000** Exact on fresh queries. All three added **0.039** Substitute points there. This puts the original singleton's **+0.244** Exact points in context: most of the gain did not survive even for the same queries after index growth, and no Exact gain appeared on the new query cohort once its positive judgments were reachable. [Same-catalog candidate transfer](minilm-scale-small-coalitions-coverage-union-candidates.json).
+
+On the original catalog the three float arms changed known Exact candidate membership on a combined **four of 256** queries. In a conditional reranker replay of those four queries, each arm moved **one newly retrieved** known Exact product into the top ten, versus identity, with no extra known Irrelevant in those heads. This verifies a particular handoff success, not a population-wide reranker lift: changes among unjudged items can also move the final head on the other 252 queries. [Conditional final-head replay](minilm-scale-small-coalitions-original-conditional-head.json).
+
+```bash
+A=experiments/activation_ablation
+X=experiments/single_result_edit
+p=experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher-wide-protected-scale.json
+PYTHONPATH=. python "$A/esci_matched_catalog.py" --cache cache \
+  --recipe "$p" --masks 2 14 15 --out "$A/minilm-scale-small-coalitions-coverage-union-candidates.json"
+PYTHONPATH=. python "$X/esci_layernorm_select_served.py" --cache cache \
+  --test-original --changed-exact-only --with-candidate-metrics \
+  --recipe "$p" "$p" "$p" --mode float_query_training float_query_training float_query_training \
+  --masks -1 2 14 --out "$A/minilm-scale-small-coalitions-original-conditional-head.json"
+```

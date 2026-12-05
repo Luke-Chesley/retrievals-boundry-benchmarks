@@ -248,6 +248,16 @@ def export():
                                  "target_rule":"retrospective causal diagnostic, not singleton selection",
                                  "heldout_queries":physical["test_queries"],"support_budget":1,
                                  "mask":1<<j,"weights":[edit]})
+        quantized=coalition.with_name("minilm-scale-four-coalition-events-quantized_query_training.json")
+        if quantized.exists():
+            replay=json.loads(quantized.read_text())
+            chosen=replay["validation_selected_mask"]
+            retr.append({"artifact":"../activation_ablation/"+quantized.name,
+                         "method":"enumerate all subsets of rounding-aware fitted scales; select only on validation; physically replay",
+                         "target_rule":"validation-only sparse reduction with the known positives already protected in fit",
+                         "validation_queries":replay["validation_queries"],"heldout_queries":replay["test_queries"],
+                         "support_budget":chosen.bit_count(),
+                         "weights":[e for j,e in enumerate(replay["stored_full_edit"]) if chosen&(1<<j)]})
     for name in ("esci-minilm-joint-token-row.json","esci-minilm-joint-token-row-title-guard.json"):
         joint=ROOT/name
         if not joint.exists():

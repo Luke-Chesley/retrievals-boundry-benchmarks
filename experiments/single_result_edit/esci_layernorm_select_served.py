@@ -112,18 +112,25 @@ def run(o):
     original=dict(zip(layer_norm_parameters(model),orig))
     del model
     arms_parts=o.parts or ["both"]*len(o.recipe)
-    for f,recipe,mode,part in zip(o.recipe,recipes,o.mode,arms_parts):
+    arms_masks=o.masks or [-1]*len(o.recipe)
+    for f,recipe,mode,part,mask in zip(o.recipe,recipes,o.mode,arms_parts,arms_masks):
         rows={name:value.copy() for name,value in original.items()}
         edits=recipe["float_and_quant_fit"][mode]["stored_edits"]
         if part!="both":
             suffix=".weight" if part=="scale_only" else ".bias"
             edits=[x for x in edits if x["tensor"].endswith(suffix)]
+        if mask!=-1:
+            if part!="both" or not 0<mask<(1<<len(edits)):
+                raise ValueError("Use a nonempty stored-coordinate subset mask without a family override")
+            edits=[x for j,x in enumerate(edits) if mask&(1<<j)]
         for x in edits:
             dst=rows[x["tensor"]]
             dst[x["coordinate"]]+=np.float32(x["stored_delta"])
         key=f.name+":"+mode
         if part!="both":
             key+=":"+part
+        if mask!=-1:
+            key+=":mask-"+str(mask)
         if key in states:
             raise ValueError("Duplicate physical arm")
         with tempfile.TemporaryDirectory(dir=o.cache) as tmp:
@@ -133,6 +140,22 @@ def run(o):
         arms[key]={"artifact":f.name,"mode":mode,"stored_weights":len(edits)}
         if part!="both":
             arms[key]["retained_family"]=part
+        if mask!=-1:
+            arms[key]["retained_coordinate_mask"]=mask
+            arms[key]["stored_edits"]=edits
+    source_queries=len(valid)
+    if o.changed_exact_only:
+        exact=lambda ranks,i:{int(j) for j in ranks if truth[i].get(int(j))==3}
+        active=[n for n,i in enumerate(valid)
+                if any(exact(rows[n],i)!=exact(states["identity"][n],i) for rows in states.values())]
+        valid=[valid[n] for n in active]
+        texts=[texts[n] for n in active]
+        states={name:rows[active] for name,rows in states.items()}
+        if not valid:
+            out={"scope":"Conditional diagnostic: no paired queries had a known Exact candidate admission or eviction.",
+                 "source_queries":source_queries,"evaluated_queries":0,"arms":arms}
+            o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
+            return
     if o.candidates_only:
         out={"scope":"First-stage metrics only, using locked physical models; no reranking or selection.",
              "queries":len(valid),"catalog_size":len(titles),"catalog_offset":catalog_offset,"query_offset":offset,
@@ -142,10 +165,17 @@ def run(o):
         return
     scorer,sp=assets(o.cache)
     metrics={k:Counter({f:0 for f in ("known_exact","known_irrelevant","head_memberships_changed","candidate_replacements")}) for k in states}
+    if o.changed_exact_only:
+        for m in metrics.values():
+            m.update({"known_exact_head_admissions_from_new_candidates":0,
+                      "known_exact_head_admissions_from_existing_candidates":0,
+                      "known_exact_head_evictions":0})
     paired={k:[] for k in states}
     complete=0
     if o.progress:
         resume_key=replay_key(states,texts,titles,[truth[i] for i in valid],scorer,sp,o.threads)
+        if o.changed_exact_only:
+            resume_key+=":known-exact-changes"
         if o.progress.exists():
             saved=json.loads(o.progress.read_text())
             if saved["key"]!=resume_key:
@@ -163,17 +193,23 @@ def run(o):
         score,_=rerank([(q[i],titles[j]) for j in ids],scorer,sp,o.threads,want_hidden=False,prepared=prepared)
         index=dict(zip(ids,map(float,score)))
         reference=list(map(int,states["identity"][n]))
+        reference_set=set(reference)
         base_head=set(sorted(reference,key=lambda j:-index[j])[:10])
         for name,ranks in states.items():
             current=list(map(int,ranks[n]))
             top=set(sorted(current,key=lambda j:-index[j])[:10])
             met=metrics[name]
             met["head_memberships_changed"]+=top!=base_head
-            met["candidate_replacements"]+=500-len(set(current)&set(reference))
+            met["candidate_replacements"]+=500-len(set(current)&reference_set)
             exact=sum(truth[i].get(j)==3 for j in top)
             irrelevant=sum(truth[i].get(j)==0 for j in top)
             met["known_exact"]+=exact
             met["known_irrelevant"]+=irrelevant
+            if o.changed_exact_only:
+                entered={j for j in top-base_head if truth[i].get(j)==3}
+                met["known_exact_head_admissions_from_new_candidates"]+=len(entered-reference_set)
+                met["known_exact_head_admissions_from_existing_candidates"]+=len(entered&reference_set)
+                met["known_exact_head_evictions"]+=sum(truth[i].get(j)==3 for j in base_head-top)
             paired[name].append((exact,irrelevant))
         if o.progress and ((n+1)%8==0 or n+1==len(valid)):
             tmp=o.progress.with_suffix(".partial.json")
@@ -199,6 +235,9 @@ def run(o):
             out["sample_seed"]=546
     if o.freeze_catalog:
         out.update({"catalog_offset":catalog_offset,"catalog_size":len(titles),"judgment_coverage":coverage})
+    if o.changed_exact_only:
+        out["source_queries"]=source_queries
+        out["scope"]="Conditional diagnostic: rerank only test queries with a known Exact candidate admission or eviction versus identity under any arm. Not a population estimate."
     if o.with_candidate_metrics:
         out["candidate_metrics"]=candidate_report(qat,states,truth,valid)
     if o.with_intervals:
@@ -227,17 +266,23 @@ if __name__=="__main__":
     p.add_argument("--with-candidate-metrics",action="store_true",help="Record matched first-stage metrics in the reranker report.")
     p.add_argument("--candidates-only",action="store_true",help="Measure first-stage rankings without running the cross-encoder.")
     p.add_argument("--progress",type=Path,help="Optional local progress file for resumable reranking with identical inputs.")
+    p.add_argument("--changed-exact-only",action="store_true",help="Diagnose the heads of test queries with at least one known Exact candidate membership change.")
     p.add_argument("--recipe",type=Path,nargs="+",required=True)
     p.add_argument("--mode",nargs="+",choices=("float_query_training","quantized_query_training"),required=True)
     p.add_argument("--parts",nargs="+",choices=("both","scale_only","bias_only"),help="Optionally hold fixed a family of stored weights per recipe.")
+    p.add_argument("--masks",nargs="+",type=int,help="Optionally keep a bit-mask subset of each recipe's stored coordinates; use -1 for all.")
     p.add_argument("--out",type=Path,required=True)
     o=p.parse_args()
     if len(o.mode)!=len(o.recipe):
         p.error("Give a training mode for each recipe.")
     if o.parts is not None and len(o.parts)!=len(o.recipe):
         p.error("Give a retained family for each recipe.")
+    if o.masks is not None and len(o.masks)!=len(o.recipe):
+        p.error("Give a positional coordinate mask for each recipe.")
     if o.freeze_catalog and o.heldout_offset is None:
         p.error("--freeze-catalog requires --heldout-offset")
     if o.candidates_only and not (o.test_original or o.heldout_offset is not None):
         p.error("--candidates-only requires an explicit test split; it does not select")
+    if o.changed_exact_only and (o.candidates_only or not (o.test_original or o.heldout_offset is not None)):
+        p.error("--changed-exact-only requires a held-out cross-encoder replay")
     run(o)
