@@ -397,3 +397,14 @@ P=experiments/quantized_weight_edit
 PYTHONPATH=. python "$P/esci_multilingual_joint_lp.py" --cache cache \
   --previous "$P/esci-multilingual-cutoff-lp.json" --out "$P/esci-multilingual-joint-lp.json"
 ```
+
+
+**How stable are the fit directions?** Use the same fit queries and divide each locale into query-disjoint halves of **38**. Average multiple candidate-pair gradients within each query before estimating alignment. Across 1,000 repeated matched splits, median cosine was **+0.300 within Spanish**, **+0.094 within Japanese**, and **+0.012 across locales**, vs **−0.003** for a cross-locale coordinate shuffle. The descriptive 2.5th–97.5th percentiles were [0.038, 0.449], [−0.125, 0.266], [−0.226, 0.248] and [−0.101, 0.102], respectively. The full query-balanced cosine was +0.015 instead of the original pair-weighted −0.040. The direction appears weakly shared, not fundamentally opposed. Japanese fit estimates also have low within-locale repeatability; larger banks or more repeatable directions are worth testing before inferring a language effect. These split distributions are not independent confidence intervals. No test data or held-out result was used.
+
+[All gradient diagnostics](esci-multilingual-gradient-stability.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_gradient_stability.py" --cache cache \
+  --previous "$P/esci-multilingual-cutoff-lp.json" --out "$P/esci-multilingual-gradient-stability.json"
+```

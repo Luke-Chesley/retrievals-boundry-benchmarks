@@ -27,3 +27,13 @@ class MultilingualCutoffTests(unittest.TestCase):
                                  "jp":{"stored_edits":[]}}},g,"T")
         np.testing.assert_array_equal(x["es"],[1,1.25,1])
         np.testing.assert_array_equal(x["jp"],g)
+
+    def test_fit_gradient_audit_uses_equal_query_counts(self):
+        from experiments.quantized_weight_edit.esci_multilingual_gradient_stability import gradient_audit
+        x=np.tile([1.,0.,0.],(9,1))
+        y=np.tile([0.,1.,0.],(12,1))
+        report=gradient_audit({"es":x,"jp":y},draws=40)
+        self.assertEqual(report["equal_queries_per_half"],4)
+        self.assertEqual(report["by_arm"]["within_es"],[1.]*5)
+        self.assertEqual(report["by_arm"]["within_jp"],[1.]*5)
+        self.assertEqual(report["by_arm"]["cross_locale"],[0.]*5)
