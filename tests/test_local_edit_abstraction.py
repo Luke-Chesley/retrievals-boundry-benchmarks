@@ -449,3 +449,26 @@ p=fit_step(m,a,g,G,np.array([0]),.05,.75,repair_weights=[5.,1.])
 n=fit_step(m,a,g,G,np.array([0]),.05,.75,repair_weights=[1.,5.])
 assert p[0]>.025 and n[0]<-.025
 """)
+
+    def test_wands_eviction_pairs_never_treat_unjudged_or_partial_as_bad(self):
+        self.check("""
+import numpy as np
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_wands_cutoff_lp import boundary_removals
+rank=np.asarray([list(range(501))])
+labels=[{448:0,449:0,498:2,499:0}]
+assert boundary_removals(rank,labels)==[(0,[500,500],[449,499])]
+""")
+
+    def test_wands_tail_cap_only_swaps_promoted_reserve_and_protects_head(self):
+        self.check("""
+import sys
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from wands_cutoff_tail_policy import bound
+old=[1,2,3,4,5,6,7,8]
+e=[42,6,7,1,8,3,4,5,2]
+assert bound(old,e,0,k=5,protect=2)==[1,2,3,4,5]
+assert bound(old,e,1,k=5,protect=2)==[1,2,3,4,6]
+assert bound(old,e,2,k=5,protect=2)==[1,2,3,6,7]
+""")

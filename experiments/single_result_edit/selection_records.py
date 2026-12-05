@@ -530,6 +530,18 @@ def export():
                              "target_rule":"admission of judged Exact near rank 500 or removal of judged Irrelevant; roles verified with fit-only reranker",
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
+    for name in ("wands-bge-cutoff-lp.json","wands-e5-cutoff-lp.json"):
+        wfile=ROOT.parent/"quantized_weight_edit"/name
+        if not wfile.exists():
+            continue
+        a=json.loads(wfile.read_text())
+        for arm,trial in a["methods"].items():
+            if trial["stored_edits"]:
+                retr.append({"artifact":"../quantized_weight_edit/"+name,
+                             "method":"sparse actual WANDS rank-cutoff margins, fit-only support and positive guard floors, physical validation",
+                             "target_rule":"WANDS Exact at ranks 501–1000 versus grade-free rank-500 threshold",
+                             "model":a["model"],"arm":arm,"support_budget":trial["chosen"]["support"],
+                             "validation_queries":a["query_counts"]["val"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
         if not (ROOT/name).exists():
             continue
