@@ -484,7 +484,7 @@ def export():
                              "target_rule":"fit-only judged Exact misses at ranks 501–650 and known incumbents at 450–500",
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
-    for filename in ("minilm-static-vs-refreshed-margin-lp.json","minilm-actual-vs-judged-cutoff-lp.json"):
+    for filename in ("minilm-static-vs-refreshed-margin-lp.json","minilm-actual-vs-judged-cutoff-lp.json","minilm-soft-rank-crossing-lp.json"):
         matched = ROOT.parent/"quantized_weight_edit"/filename
         if not matched.exists():
             continue
@@ -492,6 +492,7 @@ def export():
         for label, trial in a["methods"].items():
             if trial["stored_edits"]:
                 rule = ("versus the grade-free score at rank 500 (501 to avoid self-pairs)" if label.startswith("cutoff_")
+                        else "versus soft membership from all baseline ranks 400–1000" if label=="soft_rank"
                         else "versus a judged weaker incumbent at ranks 250–500")
                 retr.append({"artifact":"../quantized_weight_edit/"+matched.name,
                              "method":"fit-only matched static or refreshed cutoff competitors, shared gradient-selected sparse support and linearized incumbent floors, then physical validation",

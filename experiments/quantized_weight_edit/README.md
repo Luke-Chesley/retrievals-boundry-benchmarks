@@ -114,3 +114,16 @@ PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache --compare-cuto
   --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
   --out "$P/minilm-actual-vs-judged-cutoff-lp.json"
 ```
+
+### Soft rank over a fixed cutoff shoulder
+
+[Recall@k Surrogate Loss](https://openaccess.thecvf.com/content/CVPR2022/papers/Patel_Recallk_Surrogate_Loss_With_Large_Batches_and_Similarity_Mixup_CVPR_2022_paper.pdf) motivates replacing the discrete count of items scoring higher than a target with smooth comparisons. This pilot is not a reproduction of that image-retrieval method: it keeps the same sparse query-side edit protocol and adds one fixed-shoulder comparator arm to the four controls above. Each fit Exact target competes against baseline ranks 400–1,000, excluding itself. Count the top 399 as above it and items beyond the shoulder as below it. The per-query temperature is the baseline score gap between ranks 450 and 550 divided by eight, with a 0.0001 floor. The local optimizer pushes the resulting soft rank below 500 without using the competitors' labels. The true held-out rank is still measured against the whole catalog, not the approximated shoulder. The support, budget, floors and physical validation remain matched to the pair-based controls.
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache --compare-cutoff --soft-rank \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-soft-rank-crossing-lp.json"
+```
+
+**Result.** The four prior controls reproduced exactly. The soft-rank arm selected 16 stored LayerNorm scales, on the 16-coordinate / L1 0.24 first-round proposal; all predicted fit guard floors held. Its physical +0.087-point validation Exact gain tied the four controls and needed 172 validation replacements, compared with 89 for the actual-cutoff patch. Exact and Substitute recall were unchanged on both held-out cohorts, but the edit replaced 326 original and 124 fresh slots, more than each matched control. It added one known Irrelevant on the original and none on the fresh set. Original judged nDCG@500 was down 0.028 points (paired 95% interval −0.058 to −0.004 points). [Five-arm report, exact stored edits and intervals](minilm-soft-rank-crossing-lp.json).

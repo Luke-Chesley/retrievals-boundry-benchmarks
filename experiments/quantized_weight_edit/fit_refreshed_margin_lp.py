@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 
 import numpy as np
+from scipy.special import expit
 
 from fit_boundary_margin_lp import (
     candidate_report, fit_step, forward_raw, margin_gradient, materialize, prepare,
@@ -56,6 +57,29 @@ def cutoff_negatives(ranks, positives):
             for i,row in positives.items()}
 
 
+def smooth_crossing(margin, gradient, tau, first_rank=400, cutoff=500):
+    """Return positive soft membership margin and derivative; no competitor grades."""
+    above = expit(-margin / tau)
+    scale = max(1, len(margin))
+    return ((cutoff - first_rank - above.sum()) / scale,
+            ((above * (1 - above) / tau) @ gradient) / scale)
+
+
+def soft_linearize(qat, raw, hidden, docs, levels, positives, shoulders, temperature):
+    rounded = qat.round_rows(raw, levels)
+    norm = qat.unit(rounded)
+    values, gradients = [], []
+    for i, row in positives.items():
+        for pos in row:
+            rivals = shoulders[i][shoulders[i] != pos]
+            diff = docs[pos] - docs[rivals]
+            m, g = margin_gradient(rounded[i], norm[i], hidden[i], diff)
+            t, j = smooth_crossing(m, g, temperature[i])
+            values.append(t)
+            gradients.append(j)
+    return np.asarray(values), np.asarray(gradients)
+
+
 def run(o):
     qat,docs,levels,q,y,ckpt,tok,cfg,gamma,beta,gamma_name,raw,hidden,trace_error,added=prepare(o)
     fit, h = raw["fit"], hidden["fit"]
@@ -96,6 +120,15 @@ def run(o):
     modes = ("static","refreshed","cutoff_static","cutoff_refreshed") if o.compare_cutoff else ("static","refreshed")
     if o.compare_cutoff:
         rpt["scope"] += " Cutoff controls compete against the product at rank 500 (rank 501 when a target itself sits at 500), regardless of its grade. The matched judged-pair support and target set remain fixed."
+    if o.soft_rank:
+        modes = (*modes, "soft_rank")
+        shoulders = {i:rank[i,399:1000] for i in positives}
+        qdir = qat.unit(qat.round_rows(fit,levels))
+        temperature = {i:max(1e-4, float(qdir[i] @ (docs[rank[i,449]]-docs[rank[i,549]]))/8.) for i in positives}
+        rpt["scope"] += " Soft-rank arm estimates rank from all baseline items at ranks 400 to 1000 except the target, holding earlier ranks above the target and later ranks below it. It uses query-specific fixed baseline temperature and the same fit targets/support/guard/budget."
+        rpt["soft_rank"] = {"shoulder":[400,1000],"count_better_outside_assumed":399,
+                            "tau_formula":"max(.0001, (s_450 - s_550)/8)",
+                            "tau_range":[min(temperature.values()),max(temperature.values())]}
     for mode in modes:
         is_cutoff = mode.startswith("cutoff_")
         initial = cutoff_negatives(rank, positives) if is_cutoff else negatives
@@ -112,7 +145,10 @@ def run(o):
                         new_neg = cutoff_negatives(fresh_rank, positives) if is_cutoff else refresh(fresh_rank, y["fit"], negatives)
                         cumulative_changes += sum(active[i] != new_neg[i] for i in initial)
                         active = new_neg
-                    margins, grad = linearize(qat, current, h, docs, levels, pack(positives, active))
+                    if mode == "soft_rank":
+                        margins, grad = soft_linearize(qat,current,h,docs,levels,positives,shoulders,temperature)
+                    else:
+                        margins, grad = linearize(qat, current, h, docs, levels, pack(positives, active))
                     # LP returns absolute displacement from the original checkpoint.
                     d = fit_step(margins-grad@d, grad, gm, gj, support[:dim], cap, .75)
                     val_rank = qat.score_ranks(raw["val"]+hidden["val"]*d, docs, levels, 500)
@@ -183,5 +219,6 @@ if __name__ == "__main__":
     p.add_argument("--fresh-offset",type=int,default=5500)
     p.add_argument("--fresh-queries",type=int,default=96)
     p.add_argument("--compare-cutoff",action="store_true",help="Add static and refreshed actual-score cutoff controls")
+    p.add_argument("--soft-rank",action="store_true",help="Add one fixed-shoulder smooth rank crossing arm")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

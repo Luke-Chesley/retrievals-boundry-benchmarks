@@ -371,3 +371,16 @@ from fit_refreshed_margin_lp import cutoff_negatives
 ranks = np.asarray([list(range(501)),list(range(1000,1501))])
 assert cutoff_negatives(ranks,{0:[499,900],1:[1499,1001]}) == {0:(500,499),1:(1500,1499)}
 """)
+
+    def test_soft_crossing_gradient_matches_finite_difference(self):
+        self.check("""
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_refreshed_margin_lp import smooth_crossing
+m=np.asarray([-.02,0,.01])
+a=np.asarray([[.1,.3],[-.3,.2],[.4,.1]])
+v,g=smooth_crossing(m,a,.02,first_rank=498,cutoff=500)
+e=np.eye(2)*1e-6
+fd=np.asarray([(smooth_crossing(m+a@x,a,.02,498,500)[0]-smooth_crossing(m-a@x,a,.02,498,500)[0])/2e-6 for x in e])
+assert np.allclose(g,fd,rtol=1e-7)
+""")
