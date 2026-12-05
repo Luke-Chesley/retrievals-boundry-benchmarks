@@ -418,6 +418,16 @@ def run(o):
             result.update(replay([(col, dv)]))
             output["dose_sweep"]["best_absolute_steps"].append(result)
             print(json.dumps(result), flush=True)
+    if o.float_from:
+        from reranker_float_control import compare
+
+        if not o.isolated_screen or not o.demote:
+            raise ValueError("Float control requires the aligned quantized demotion baseline")
+        dose = json.loads(o.float_from.read_text())["dose_sweep"]
+        row, col = dose["parameter"]
+        if row != wrow:
+            raise ValueError("Float control refers to a different token row")
+        output["float_control"] = compare(o, pairs, at, tokenizer, scale, int(table[wrow,col]), col, wrow, evaluate)
     o.out.write_text(json.dumps(output, sort_keys=True, separators=(",", ":")) + "\n")
 
 
@@ -443,5 +453,6 @@ if __name__ == "__main__":
     p.add_argument("--isolated-screen", action="store_true")
     p.add_argument("--shrink-beam-from", type=Path)
     p.add_argument("--dose-from", type=Path)
+    p.add_argument("--float-from", type=Path)
     p.add_argument("--screen-token-limit", type=int, choices=[96,128], default=128)
     run(p.parse_args())

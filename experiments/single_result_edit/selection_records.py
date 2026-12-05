@@ -228,6 +228,16 @@ def export():
                 if field in a:
                     row[field] = a[field]
             rerank.append(row)
+    float_name = "esci-reranker-near-demote-float-1.json"
+    if (ROOT / float_name).exists():
+        f = load(float_name)["float_control"]
+        for r in f["physical"]:
+            rerank.append({"artifact": float_name, "method": "reuse quantized winner's row and column in float control",
+                           "target_rule": "same judged Irrelevant as the quantized replica, not reselected in float",
+                           "tensor": "bert.embeddings.word_embeddings.weight",
+                           "weights": [[f["parameter"], r["stored_float_delta"]]],
+                           "before": f["float_standard_rank"], "after": r["target_new_rank"],
+                           "other_pair_scores_changed": r["other_scores_changed"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

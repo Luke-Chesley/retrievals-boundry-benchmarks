@@ -2898,6 +2898,60 @@
           123
         ]
       ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-float-1.json",
+      "before": 5,
+      "method": "reuse quantized winner's row and column in float control",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same judged Irrelevant as the quantized replica, not reselected in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            18808,
+            46
+          ],
+          0.5287510752677917
+        ]
+      ]
+    },
+    {
+      "after": 10,
+      "artifact": "esci-reranker-near-demote-float-1.json",
+      "before": 5,
+      "method": "reuse quantized winner's row and column in float control",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same judged Irrelevant as the quantized replica, not reselected in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            18808,
+            46
+          ],
+          0.5458076000213623
+        ]
+      ]
+    },
+    {
+      "after": 12,
+      "artifact": "esci-reranker-near-demote-float-1.json",
+      "before": 5,
+      "method": "reuse quantized winner's row and column in float control",
+      "other_pair_scores_changed": 0,
+      "target_rule": "same judged Irrelevant as the quantized replica, not reselected in float",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            18808,
+            46
+          ],
+          0.7675419449806213
+        ]
+      ]
     }
   ],
   "retrieval": [
