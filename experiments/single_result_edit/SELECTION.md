@@ -1171,3 +1171,22 @@ PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --es
   --validation-target graded500 --scale-trials 1 .5 .25 .1 .03 \
   --out "$P/esci-minilm-8-pairwise-select-graded500.json"
 ```
+
+**Full paired rerank of the original 32-weight fit.** All **256** held-out test queries were re-encoded with the stored float changes and searched against the original quantized catalog. The edit replaced **8,443** candidates in total, but only **11** final top-ten sets changed. Two known Exact items entered and none left; known Irrelevant counts did not change. This modest observed gain came with broad candidate churn. [Frozen reranker replay of the 32 edited weights](esci-minilm-8-pairwise-head.json).
+
+**Weight the training pairs by discounted graded swap gain.** For a judged Exact candidate outside 500 and a judged weaker candidate inside, I weighted the pair by the difference in grade gain times the inside candidate's baseline positional discount (the outside candidate has zero discount), normalized the pair weights within each eligible query, and kept the existing anchor and Substitute safeguard. Validation chose two 64-weight edits by judged nDCG@500. The test deltas were **−0.096** and **−0.050** points, both uncertain. This edit family did not improve judged handoff ranking consistently. For the earlier validation-metric-only variants, the separate fresh-slice nDCG@500 deltas were **+0.085** and **+0.128**, also with intervals including zero. [Rank-weighted loss](../quantized_weight_edit/esci-minilm-8-pairwise-graded500-loss.json) · [Fresh-slice replay of metric-selected weights](esci-minilm-8-pairwise-select-graded500-transfer.json).
+
+```sh
+X=experiments/single_result_edit
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise.json" \
+  --queries 256 --out "$X/esci-minilm-8-pairwise-head.json"
+PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --esci-fit 512 --esci-val 96 \
+  --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise-graded --partial-guard .8 --sparse-support 8 16 32 64 \
+  --validation-target graded500 --scale-trials 1 .5 .25 .1 --out "$P/esci-minilm-8-pairwise-graded500-loss.json"
+for m in float_query_training quantized_query_training; do
+  PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$P/esci-minilm-8-pairwise-select-graded500.json" \
+    --mode "$m" --test-offset 5500 --queries 256 --include-graded500 --skip-rerank \
+    --out "/tmp/minilm-graded500-selected-transfer-$m.json"
+done
+```
