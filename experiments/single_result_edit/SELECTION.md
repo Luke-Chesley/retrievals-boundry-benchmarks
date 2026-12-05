@@ -689,3 +689,20 @@ for seed in 973 977 983; do
     --probes 8 16 32 --recipes "$X/esci-downstream-selected-edit-buffered.json" --out "/tmp/buffered-$seed.json"
 done
 ```
+
+**Do the new edits travel, and what else do they change?** I locked both scalars and tested the same query on three alternate IVF builds without refitting. The edit selected at 24 probes still put the item into MiniLM's top ten in **1/3** alternate builds at 24 probes and **3/3** at 28 probes. The less exposed edit selected at 28 probes worked in **1/3** alternate builds at 28 probes. The stronger transfer was therefore not the edit with the fewest unrelated token readers. [Locked transfer](esci-downstream-selected-ann-transfer.json).
+
+In a separate fixed-index audit of **7,676** external ESCI queries, the first edit changed **33** top-500 memberships and the second changed **21** (counting queries whose membership changed, not total items swapped). Those were all queries that read each changed row. The respective rows are also read by **318** and **144** indexed titles. [External-query and title exposure audit](esci-downstream-selected-ann-full-audits.json).
+
+```sh
+X=experiments/single_result_edit
+for seed in 973 977 983; do
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --seed "$seed" \
+    --probes 24 28 32 --recipes "$X/esci-downstream-selected-ann-aware-24.json" \
+    "$X/esci-downstream-selected-ann-aware-28.json" --out "/tmp/locked-transfer-$seed.json"
+done
+for p in 24 28; do
+  PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci \
+    --source "esci-downstream-selected-ann-aware-$p.json" --out "/tmp/locked-exposure-$p.json"
+done
+```
