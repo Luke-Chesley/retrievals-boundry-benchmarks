@@ -11549,6 +11549,49 @@
       ]
     },
     {
+      "after": 76,
+      "approximate_replay": {
+        "baseline_contains_item": false,
+        "edited_contains_item": true,
+        "edited_target_cell_rank": 25,
+        "known_exact_after": 5,
+        "known_exact_before": 2,
+        "reranker_rank": 7
+      },
+      "artifact": "esci-downstream-selected-ann-grid-28.json",
+      "before": 538,
+      "dataset": "esci",
+      "ivf_grid_nonzero_steps_per_sign": 8,
+      "ivf_grid_trials_per_row": [
+        6144,
+        6144,
+        6144
+      ],
+      "ivf_probes": 28,
+      "ivf_selection_seeds": [
+        971,
+        973,
+        977
+      ],
+      "method": "guard token coverage, signed scalar dose grid against exact and multiple IVF cutoffs, physical word-table edit",
+      "model": "e5",
+      "reserved_retail_rows_changed": 4,
+      "selection_guards": 1887,
+      "selection_guards_with_token": 7,
+      "selector": "least guard token coverage then smallest required change",
+      "target_rule": "Choose a judged candidate whose oracle admission improves the frozen reranker head before searching weights.",
+      "tensor": "embeddings.word_embeddings.weight",
+      "weights": [
+        [
+          [
+            2373,
+            99
+          ],
+          0.46875
+        ]
+      ]
+    },
+    {
       "artifact": "quantized-event-map.json",
       "judged_moves": {
         "Exact_added": 1,

@@ -108,3 +108,14 @@ actual = ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutio
 assert np.array_equal(pred, actual)
 assert np.array_equal(actual[1], w[tok[1]])
 """)
+
+    def test_vectorized_probe_gate_agrees_with_stable_cell_rank(self):
+        self.check("""
+import numpy as np
+from token_embedding_edit import cell_probe_mask
+from run import rank
+scores = np.asarray([[1., 2., 2., 0.], [3., 1., 1., 3.], [1., 1., 1., 1.]])
+for cell in range(scores.shape[1]):
+    for probes in range(1, scores.shape[1]+1):
+        assert cell_probe_mask(scores, cell, probes).tolist() == [rank(row, cell)<=probes for row in scores]
+""")

@@ -68,22 +68,34 @@ def run(o):
                 row, col = x["token_row_and_coordinate"]
                 text = [s for s, tokens in zip(audit, token_lists) if row in tokens]
                 scores_changed = membership_changed = full_order_changed = head_order_changed = 0
+                changes = []
                 if text:
                     patched = onnx.load(str(ckpt))
                     w = next(a for a in patched.graph.initializer if a.name == WORD)
                     table = onnx.numpy_helper.to_array(w).copy()
                     table[row, col] += np.float32(x["stored_delta"])
+                    if "additional_stored_edit" in x:
+                        add = x["additional_stored_edit"]
+                        ar, ac = add["token_row_and_coordinate"]
+                        if ar != row:
+                            raise ValueError("Reader census expects both edited scalars in the same row")
+                        table[ar, ac] += np.float32(add["stored_delta"])
                     w.CopyFrom(onnx.numpy_helper.from_array(table, WORD))
                     r0 = unit(raw_vectors(str(ckpt), tk, cfg, text, o.threads)) @ d.T
                     r1 = unit(raw_vectors(patched.SerializeToString(), tk, cfg, text, o.threads)) @ d.T
                     s0, s1 = top500(r0), top500(r1)
                     scores_changed = int(np.any(r0 != r1, axis=1).sum())
-                    membership_changed = sum(set(a) != set(b) for a, b in zip(s0, s1))
+                    changes = [len(a) - len(set(a) & set(b)) for a, b in zip(s0, s1)]
+                    membership_changed = sum(k > 0 for k in changes)
                     full_order_changed = int(np.any(s0 != s1, axis=1).sum())
                     head_order_changed = int(np.any(s0[:, :10] != s1[:, :10], axis=1).sum())
                 r = {"recipe": name, "target_rank_before": t["rank_before"], "target_rank_after": x["rank_after"],
                      "token_row_and_coordinate": [row, col], "queries_reading_row": len(text),
                      "rows_with_changed_scores": scores_changed, "top500_memberships_changed": membership_changed}
+                if o.membership_histogram:
+                    from collections import Counter
+                    r["replacements_over_changed_queries"] = dict(sorted(Counter(k for k in changes if k).items()))
+                    r["total_off_target_candidate_replacements"] = sum(changes)
                 if doc_ids is not None:
                     r["titles_reading_row"] = doc_ids[row]
                     r["top500_orders_changed"] = full_order_changed
@@ -101,4 +113,5 @@ if __name__ == "__main__":
     p.add_argument("--source", action="append", default=[])
     p.add_argument("--out", type=Path, default=Path("experiments/single_result_edit/token-embedding-full-retail.json"))
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--membership-histogram", action="store_true")
     run(p.parse_args())

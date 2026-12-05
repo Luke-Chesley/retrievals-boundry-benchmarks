@@ -16,6 +16,13 @@ from wands_transfer import data, held_out, wands_embeddings
 WORD = "embeddings.word_embeddings.weight"
 
 
+def cell_probe_mask(scores, cell_id, probes):
+    target = scores[:, cell_id, None]
+    # Match stable_top: ties go to the smaller index.
+    ahead = (scores > target) | ((scores == target) & (np.arange(scores.shape[1]) < cell_id))
+    return ahead.sum(axis=1) < probes
+
+
 def instrument(model, width):
     import onnx
     from onnx import TensorProto, helper
@@ -137,9 +144,12 @@ def run(o):
 
     selected_from_admission = None
     if o.admission_source:
-        if o.dataset != "esci" or o.model != "e5":
-            raise ValueError("The pinned admission evidence is for ESCI/E5")
-        records=json.loads(o.admission_source.read_text())["cases"]
+        if o.dataset != "esci":
+            raise ValueError("The pinned admission evidence is for ESCI")
+        admission=json.loads(o.admission_source.read_text())
+        if admission.get("retriever","e5") != o.model:
+            raise ValueError("Admission evidence does not match the requested retriever")
+        records=admission["cases"]
         test_ids=sorted(groups["test"])
         test_raw=unit(real_raw(str(ckpt),[q[i] for i in test_ids]))
         records_iter=iter(records)
@@ -165,11 +175,21 @@ def run(o):
         selected_from_admission["eligible_targets_with_any_token_row"]=len(viable)
         picked=[(rank(base_scores[qi],item),qi,item) for _,_,qi,item in viable[:o.targets_per_band]]
 
+    anchor=None
+    if o.ivf_anchor:
+        if not o.ivf_grid_steps:
+            raise ValueError("--ivf-anchor requires a fixed dose grid")
+        recipe=json.loads(o.ivf_anchor.read_text())
+        [previous]=[row for target in recipe["targets"] for row in target["physical"]]
+        if "additional_stored_edit" in previous:
+            raise ValueError("Anchor must be a single stored scalar")
+        a,b=previous["token_row_and_coordinate"]
+        anchor=(a,b,previous["stored_delta"])
     centroids=assignments=None
     ivf_others=[]
     ivf_seeds=list(dict.fromkeys(o.ivf_seeds or (971,)))
-    if o.ivf_seeds and o.ivf_probes is None:
-        raise ValueError("--ivf-seeds requires --ivf-probes")
+    if (o.ivf_seeds or o.ivf_grid_steps) and o.ivf_probes is None:
+        raise ValueError("--ivf-seeds and --ivf-grid-steps require --ivf-probes")
     if o.ivf_probes is not None:
         if not o.admission_source:
             raise ValueError("IVF-aware search requires a pinned downstream target")
@@ -218,12 +238,22 @@ def run(o):
         out["ivf_probes"]=o.ivf_probes
         if o.ivf_seeds:
             out["ivf_selection_seeds"]=ivf_seeds
+        if o.ivf_grid_steps:
+            out["ivf_grid_nonzero_steps_per_sign"]=o.ivf_grid_steps
+            out["method"]="Screen fixed signed doses on every eligible coordinate and require the exact item and all fitted IVF cells to admit it."
+            if anchor:
+                out["fixed_anchor_recipe"]=o.ivf_anchor.name
+                out["method"]="Fix a prior physical edit, then screen signed doses over other coordinates in the same token row before writing both scalars."
     for before, i, item in picked:
         enc = tk.encode(prefix + q[i])
         ids, mask = np.asarray(enc.ids), np.asarray(enc.attention_mask)
         counts = {j: sum(j in terms for k, terms in enumerate(support_ids) if k != i)
                   for j in set(ids) - prefix_ids - corpus_tokens}
         choices = sorted(counts, key=lambda t: (counts[t], t))[:o.tokens]
+        if anchor:
+            if anchor[0] not in counts:
+                raise ValueError("The anchored token row must be an eligible row in the target query")
+            choices=[anchor[0]]
 
         def forward(token, edits, extra_text=None):
             if extra_text is None:
@@ -238,6 +268,8 @@ def run(o):
                 m = np.repeat(selected_mask[None, :], len(group), axis=0)
                 delta = np.zeros((len(group), len(selected_ids), width), np.float32)
                 used = np.flatnonzero(selected_ids == token)
+                if anchor and token==anchor[0]:
+                    delta[:,used,anchor[1]]=anchor[2]
                 for k, (j, v) in enumerate(group):
                     delta[k, used, j] = v
                 inputs = {"input_ids": inp, "attention_mask": m, "token_type_ids": np.zeros_like(inp),
@@ -281,6 +313,30 @@ def run(o):
                 reported["selection_cell_ranks_before"]=[rank(centroids@original,cell)]+[rank(c@original,i) for c,i,_,_ in additional]
                 reported["selection_cell_margins_before"]=[center_margin]+[m for _,_,_,m in additional]
         for token in choices:
+            if o.ivf_grid_steps:
+                doses=np.linspace(0.,o.cap,o.ivf_grid_steps+1)[1:]
+                trials=[(j,sign*mag) for mag in doses for j in range(width) if not anchor or j!=anchor[1] for sign in (-1,1)]
+                cells=[(centroids,cell)]+[(c,j) for c,j,_,_ in additional]
+                evaluated=passed_cells_count=0
+                for start in range(0,len(trials),192):
+                    batch=trials[start:start+192]
+                    vectors=unit(forward(token,batch))
+                    cell_pass=np.ones(len(batch),dtype=bool)
+                    for center,cell_id in cells:
+                        z=vectors@center.T
+                        cell_pass &= cell_probe_mask(z,cell_id,o.ivf_probes)
+                    evaluated+=len(batch)
+                    passed_cells_count+=int(cell_pass.sum())
+                    for k,score in zip(np.flatnonzero(cell_pass),vectors[cell_pass]@d.T):
+                        if rank(score,item)<=o.target_cut:
+                            j,delta=batch[k]
+                            feasible.append((counts[token],abs(delta),int(token),int(j),float(delta)))
+                reported.setdefault("ivf_grid_trials_per_row",[]).append(evaluated)
+                reported.setdefault("ivf_grid_cell_passes_per_row",[]).append(passed_cells_count)
+                print(f"Grid row {len(reported['ivf_grid_trials_per_row'])}/{len(choices)}: "
+                      f"{passed_cells_count}/{evaluated} passed all index gates; "
+                      f"{len(feasible)} total retained",flush=True)
+                continue
             radius = .0125
             perturb = [(j, v) for v in (-radius, radius) for j in range(width)]
             pooled = forward(token, perturb)
@@ -377,6 +433,10 @@ def run(o):
             actual = float(patched[token, j] - table[token, j])
             if not actual:
                 continue
+            if anchor:
+                row,col,amount=anchor
+                patched[row,col] += np.float32(amount)
+                anchor_value=float(patched[row,col] - table[row,col])
             init.CopyFrom(from_array(patched, WORD))
             proto = m.SerializeToString()
             untriggered = np.array([token not in v for v in support_ids])
@@ -421,6 +481,9 @@ def run(o):
                                           "other_guards_with_token": support,
                                           "untouched_rows_without_token": int(equal[untriggered].sum()), "rows_without_token": int(untriggered.sum()),
                                           "reserved_external_rows_changed": len(test_delta), "reserved_external_memberships_changed": swaps})
+            if anchor:
+                reported["physical"][-1]["additional_stored_edit"]={
+                    "token_row_and_coordinate":[anchor[0],anchor[1]],"stored_delta":anchor_value}
             if o.admission_source:
                 from verifier_cache import assets, run as rerank
 
@@ -504,4 +567,6 @@ if __name__ == "__main__":
     p.add_argument("--admission-source",type=Path)
     p.add_argument("--ivf-probes",type=int,choices=range(1,65))
     p.add_argument("--ivf-seeds",type=int,nargs="+",help="Require cell admission on each of these frozen index builds.")
+    p.add_argument("--ivf-grid-steps",type=int,choices=range(1,33),help="Fixed nonzero signed amplitudes per coordinate up to the cap.")
+    p.add_argument("--ivf-anchor",type=Path,help="Prior verified scalar recipe to lock during a same-row second-weight grid.")
     run(p.parse_args())

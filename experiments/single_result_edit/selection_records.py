@@ -128,23 +128,35 @@ def export():
                      "token-embedding-esci-deep-both-sides.json", "token-embedding-esci-mid-min-swaps.json", "token-embedding-esci-order-control.json",
                      "esci-downstream-selected-edit-query.json", "esci-downstream-selected-edit-buffered.json",
                      "esci-downstream-selected-ann-aware-16.json", "esci-downstream-selected-ann-aware-24.json",
-                     "esci-downstream-selected-ann-aware-28.json"):
+                     "esci-downstream-selected-ann-aware-28.json", "esci-downstream-selected-ann-grid-24.json",
+                     "esci-downstream-selected-ann-grid-28.json", "esci-downstream-selected-ann-anchored-pair-24.json"):
         if not (ROOT / artifact).exists():
             continue
         a = load(artifact)
         for t in a["targets"]:
             for r in t["physical"]:
-                retr.append({"artifact": artifact,
-                             "method": ("guard token coverage, signed finite differences to both item and IVF-cell cutoffs, physical word-table edit"
-                                        if "ivf_probes" in t else "guard token coverage, finite-difference target-margin shortlist, physical word-table edit"),
+                method = "guard token coverage, finite-difference target-margin shortlist, physical word-table edit"
+                if "ivf_grid_trials_per_row" in t:
+                    method = "guard token coverage, signed scalar dose grid against exact and multiple IVF cutoffs, physical word-table edit"
+                elif "ivf_probes" in t:
+                    method = "guard token coverage, signed finite differences to both item and IVF-cell cutoffs, physical word-table edit"
+                metadata = {k: t[k] for k in ("ivf_probes", "ivf_shortlisted_signed_directions", "ivf_grid_trials_per_row") if k in t}
+                metadata.update({k: a[k] for k in ("ivf_selection_seeds", "ivf_grid_nonzero_steps_per_sign") if k in a})
+                if "approximate_replay" in r:
+                    metadata["approximate_replay"] = r["approximate_replay"]
+                edits = [[r["token_row_and_coordinate"], r["stored_delta"]]]
+                if "additional_stored_edit" in r:
+                    anchor = r["additional_stored_edit"]
+                    edits.insert(0, [anchor["token_row_and_coordinate"], anchor["stored_delta"]])
+                    method = "lock prior stored scalar; screen signed second weights sharing its token row against all IVF gates"
+                retr.append({"artifact": artifact, "method": method,
                              "selector": t.get("selector", "least guard token coverage then smallest required change"),
                              "target_rule": a.get("downstream_selected_target",{}).get("scope",a.get("target_rule", "preselected baseline miss")),
                              "before": t["rank_before"], "after": r["rank_after"], "tensor": a["tensor"], "model": a.get("model", "e5"),
-                             "dataset": a.get("dataset", "wands"), "weights": [[r["token_row_and_coordinate"], r["stored_delta"]]],
+                             "dataset": a.get("dataset", "wands"), "weights": edits,
                              "selection_guards": r["other_guard_rows"], "selection_guards_with_token": r["other_guards_with_token"],
                              "reserved_retail_rows_changed": r["reserved_external_rows_changed"],
-                             **({"ivf_probes": t["ivf_probes"], "ivf_shortlisted_signed_directions": t["ivf_shortlisted_signed_directions"],
-                                 "approximate_replay": r["approximate_replay"]} if "approximate_replay" in r else {})})
+                             **metadata})
     events = load("quantized-event-map.json")
     for x in events["physical"]:
         if "coordinate" in x:

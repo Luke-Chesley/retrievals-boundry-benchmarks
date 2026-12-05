@@ -56,6 +56,12 @@ def run(o):
         w=next(p for p in m.graph.initializer if p.name==WORD)
         arr=onnx.numpy_helper.to_array(w).copy()
         arr[a,b]+=np.float32(r["stored_delta"])
+        if "additional_stored_edit" in r:
+            add=r["additional_stored_edit"]
+            row,col=add["token_row_and_coordinate"]
+            if row!=a:
+                raise ValueError("Matched title-reader reindex expects both edits to share a token row")
+            arr[row,col]+=np.float32(add["stored_delta"])
         w.CopyFrom(onnx.numpy_helper.from_array(arr,WORD))
         x=unit(raw_vectors(m.SerializeToString(),tk,cfg,[q[i]],o.threads))[0]
         modes={}

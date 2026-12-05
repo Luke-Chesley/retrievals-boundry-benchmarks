@@ -720,3 +720,20 @@ for p in 20 24 28; do
     --out "$X/esci-downstream-selected-ann-robust-$p.json"
 done
 ```
+
+**Broader signed-dose search.** To remove the local slope assumption, I evaluated eight fixed nonzero magnitudes per sign from 0.09375 to 0.75, for each of 384 coordinates on the three eligible rows (18,432 perturbations). At 24 probes, **none opened the target cell in all three fitted indexes**. At 28 probes seven did and also passed exact top 500; they all came from the same token row. The selected stored delta **[2373, 99] +0.46875** placed the target cells at **25, 26 and 25** (from 32, 34 and 32), and the item at exact **#76**. It reached MiniLM #7 in the physical replay on the primary index. This grid checks only the given magnitudes, not every possible scalar. [24-probe search](esci-downstream-selected-ann-grid-24.json) · [28-probe physical replay](esci-downstream-selected-ann-grid-28.json).
+
+**How much collateral is hidden by counting changed lists?** On the independent 7,676-query audit, the minimal exact-search edit replaced **136** off-target candidates across 21 queries. The original 24-cell repair replaced **5,007** across 33 queries (median 145 per affected query), and the less exposed 28-cell repair replaced **561** across 21 (median 28). A rare token can make changes infrequent without making them small. These are exact retrieval set differences on a fixed index, not judgments of whether the replacement items got worse. [Off-target candidate replacement counts](esci-downstream-selected-ann-audit-depth.json).
+
+```sh
+X=experiments/single_result_edit
+for p in 24 28; do
+  PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci \
+    --admission-source "$X/esci-reranker-wide-admission.json" --structural-probe \
+    --tokens 3 --ivf-grid-steps 8 --cap .75 --ivf-probes "$p" --ivf-seeds 971 973 977 \
+    --out "$X/esci-downstream-selected-ann-grid-$p.json"
+done
+PYTHONPATH=. python "$X/token_embedding_full_retail.py" --cache cache --dataset esci --membership-histogram \
+  --source esci-downstream-selected-edit-query.json --source esci-downstream-selected-ann-aware-24.json \
+  --source esci-downstream-selected-ann-aware-28.json --out "$X/esci-downstream-selected-ann-audit-depth.json"
+```
