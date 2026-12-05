@@ -1274,3 +1274,23 @@ PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache \
   --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise-teacher.json \
   --queries 96 --include-graded500 --out "$X/esci-minilm-8-pairwise-teacher-head.json"
 ```
+
+### Work backward from a trained patch by ablating each scalar
+
+I removed each of the 32 learned updates one at a time, simulated the resulting final LayerNorm output on validation queries, and ordered possible removals by Exact recall, graded nDCG, Substitute recall and candidate churn. Then I tested **nested subsets** along that order rather than assuming their effects add. The shortest acceptable support on that path used **13 weights** and passed the same criterion after a real ONNX write and re-encoding. This measures each weight's contribution relative to the other trained changes; it does not identify a unique semantic parameter or prove global minimality.
+
+On the original held-out split, the smaller patch reduced total candidate replacements from **8,443 to 5,346** but kept only **+0.042** points of Exact recall, versus **+0.543** with all 32. On the fresh split, the 13 weights gained **+0.312 Exact / +0.081 Substitute points** with 5,484 replacements, versus 8,791 for the full patch. Fresh judged nDCG@500 rose **0.162 points** with a paired interval that still includes zero. This is a churn reduction and a different empirical tradeoff, not a consistent final-head gain. [Leave-one-out and nested replay](esci-minilm-8-pairwise-support-ablation.json) · [Exact surviving weights](esci-minilm-8-pairwise-pruned-recipe.json) · [Independent slice](esci-minilm-8-pairwise-pruned-transfer.json).
+
+**Is one input-embedding row shared by multiple useful targets?** Across the 61 original boundary-fit queries, 29 token rows were read by at least two queries. Only one of those rows was unused by all other sampled queries, and it was still read by 91 product titles. None were absent on both sides. The three fit queries with known final-head improvements shared **no** content-token row with each other. This eligibility census explains why token-local repairs can be practical for individual errors but difficult to share across queries. [Shared token row census](esci-minilm-qat-head-shared-fit-tokens.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_layernorm_ablate_support.py" --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise.json \
+  --out "$X/esci-minilm-8-pairwise-support-ablation.json" \
+  --pruned-recipe-out "$X/esci-minilm-8-pairwise-pruned-recipe.json"
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache --recipe "$X/esci-minilm-8-pairwise-pruned-recipe.json" \
+  --test-offset 5500 --queries 256 --include-graded500 --skip-rerank --out "$X/esci-minilm-8-pairwise-pruned-transfer.json"
+PYTHONPATH=. python "$X/esci_teacher_shared_tokens.py" --cache cache --audit "$X/esci-minilm-qat-head-teacher-audit.json" \
+  --out "$X/esci-minilm-qat-head-shared-fit-tokens.json"
+```

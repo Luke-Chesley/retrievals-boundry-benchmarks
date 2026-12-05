@@ -17689,6 +17689,81 @@
       ]
     },
     {
+      "artifact": "esci-minilm-8-pairwise-pruned-recipe.json",
+      "heldout_queries": 256,
+      "method": "leave one learned scalar out, rank marginal validation effects, select a nested pruned support and physically verify",
+      "support_budget": 13,
+      "target_rule": "preserve the full learned patch's validation Exact recall while keeping graded metrics near baseline",
+      "validation_queries": 96,
+      "weights": [
+        {
+          "coordinate": 223,
+          "stored_delta": -0.4096483290195465,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 319,
+          "stored_delta": -0.45443862676620483,
+          "tensor": "encoder.layer.5.output.LayerNorm.weight"
+        },
+        {
+          "coordinate": 35,
+          "stored_delta": 0.26263749599456787,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 53,
+          "stored_delta": 0.21282221376895905,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 59,
+          "stored_delta": -0.21743518114089966,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 111,
+          "stored_delta": 0.19786585867404938,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 252,
+          "stored_delta": 0.3017314672470093,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 257,
+          "stored_delta": -0.25675326585769653,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 276,
+          "stored_delta": -0.189108744263649,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 291,
+          "stored_delta": 0.2299162745475769,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 306,
+          "stored_delta": -0.25752103328704834,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 312,
+          "stored_delta": -0.11768309772014618,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        },
+        {
+          "coordinate": 313,
+          "stored_delta": 0.21592985093593597,
+          "tensor": "encoder.layer.5.output.LayerNorm.bias"
+        }
+      ]
+    },
+    {
       "after": 501,
       "artifact": "demotion.json",
       "band": "350-400",

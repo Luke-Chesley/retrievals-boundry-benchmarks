@@ -211,6 +211,15 @@ def export():
                              "support_budget": t["chosen"]["support"], "fit_queries": a["fit_queries_with_training_lists"],
                              "validation_queries": a["validation_queries"], "heldout_queries": a["test_queries"],
                              "weights": t["stored_edits"]})
+    pruned = ROOT / "esci-minilm-8-pairwise-pruned-recipe.json"
+    if pruned.exists():
+        a=json.loads(pruned.read_text())
+        chosen=a["float_and_quant_fit"][a["source_fit_mode"]]["stored_edits"]
+        retr.append({"artifact":pruned.name,
+                     "method":"leave one learned scalar out, rank marginal validation effects, select a nested pruned support and physically verify",
+                     "target_rule":"preserve the full learned patch's validation Exact recall while keeping graded metrics near baseline",
+                     "validation_queries":96,"heldout_queries":256,"support_budget":len(chosen),
+                     "weights":chosen})
     a = load("demotion.json")
     for band, t in a["methods"].items():
         if "parameter_index" in t:
