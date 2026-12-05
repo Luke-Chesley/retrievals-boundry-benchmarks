@@ -198,3 +198,15 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(first["successful_quality_swaps"] + extra["successful_quality_swaps"], 7)
         self.assertEqual(bge["fixed_successful_e5_recipes"], first["successful_quality_swaps"])
         self.assertEqual(bge["both_items_on_bge_list"], bge["same_error_repaired_on_bge"])
+
+    def test_locked_swaps_can_transfer_candidate_lists_but_fail_wording_changes(self):
+        import json
+
+        p0 = p.parent
+        def read(name):
+            return json.loads((p0 / name).read_text())["totals"]
+        bge = read("wands-reranker-quality-swap-bge-expanded.json")
+        wording = read("wands-reranker-quality-swaps-wording-control.json")
+        self.assertEqual(bge["achieved_target_state_after_edit_on_bge"] + bge["bad_item_already_excluded_by_first_stage"], 7)
+        self.assertEqual(wording["uppercase_baseline_errors_repaired"], 7)
+        self.assertEqual(sum(wording.get(k + "_baseline_errors_repaired", 0) for k in ("question_mark","show_me","exclamation")), 1)

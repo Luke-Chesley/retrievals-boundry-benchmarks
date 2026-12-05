@@ -565,3 +565,17 @@ I then froze the first five successful recipes, swapped the first-stage retrieve
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --edit --partial-fallback experiments/single_result_edit/wands-reranker-quality-swaps.json --out experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --out experiments/single_result_edit/wands-reranker-quality-swap-bge-transfer.json
 ```
+
+**The missing BGE item was the bad one.** In the original missing-item control, BGE ranked the known Irrelevant **759th** and the better product **3rd**, so there was no reason to inject the bad item. The better product still reranked to **#22** under MiniLM. Applying only its locked promotion effect moved it to **#9** with no other score changes.
+
+I extended the BGE replay to all seven successful recipes, including the two Partial fallbacks. Six BGE lists contained both items. Five still had the exact same error (bad in the head, better item outside), and all five reached the intended state. In the sixth, the bad item was already outside; the better item moved from **#11 to #6**. Including the promotion-only case above, all seven reached the intended head under their stated pair routing. This is conditional on the same query/product pair and does not test a different reranker. [First-stage diagnosis](wands-reranker-quality-swap-bge-admission.json) · [all seven on BGE](wands-reranker-quality-swap-bge-expanded.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --allow-known-admission --out experiments/single_result_edit/wands-reranker-quality-swap-bge-expanded.json
+```
+
+**Candidate-pool transfer was stronger than wording transfer.** I replayed the same seven successful two-byte recipes on fixed E5 candidate IDs, under ordinary matched baseline scoring per wording. The original and uppercase queries preserved all seven repairs. There were **seven** still-present baseline errors across the new question-mark, “show me”, and exclamation variants. Only **one of those seven** was fixed. One exclamation variant that was already in the intended state regressed. The bytes were never refit and there are no independently assigned labels for the variants. This is direct evidence that even a repair that survives another candidate retriever can fail on a modest input change. [Locked wording replay](wands-reranker-quality-swaps-wording-control.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --wording-control --out experiments/single_result_edit/wands-reranker-quality-swaps-wording-control.json
+```

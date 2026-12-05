@@ -51,6 +51,7 @@ class Swap:
         neg_locs=np.flatnonzero(ids[0]==negative_row)
         delta[0,neg_locs,negative_col]=np.float32(negative_step*self.scale)
         proposals=[]
+        leaders={}
         screened=0
         for magnitude in (1,8,32,96):
             for row in rows:
@@ -63,17 +64,54 @@ class Swap:
                         margin=float(self.session.run(["logits"],feed)[0].reshape(-1)[0])+anchor-end
                         delta[0,loc,col]=0.
                         screened+=1
+                        if self.o.promotion_beam:
+                            key=(row,col)
+                            if key not in leaders or leaders[key][0] < margin:
+                                leaders[key]=(margin,row,col,step)
                         if margin>0:
                             proposals.append((magnitude,-margin,row,col,step))
             if proposals:
                 break
         case["screened_proposals"]=screened
-        for _,negative_margin,row,col,step in sorted(proposals)[:2]:
+        finalists=[([(row,col,step)],-margin) for _,margin,row,col,step in sorted(proposals)[:2]]
+        if self.o.promotion_beam and not finalists:
+            directions=[(row,col,step) for _,row,col,step in sorted(leaders.values(),reverse=True)[:12]]
+            pool = [(tuple([p]),float(leaders[p[:2]][0])) for p in directions[:3]]
+            measures=[]
+            for size in range(2,9):
+                choices=set()
+                if size==2:
+                    for j,p in enumerate(directions):
+                        for z in directions[j+1:]:
+                            choices.add(tuple(sorted((p,z))))
+                else:
+                    for recipe,_ in pool:
+                        used={pt[:2] for pt in recipe}
+                        for p in directions:
+                            if p[:2] not in used:
+                                choices.add(tuple(sorted((*recipe,p))))
+                scored=[]
+                for recipe in sorted(choices):
+                    for row,col,step in recipe:
+                        delta[0,np.flatnonzero(ids[0]==row),col]=np.float32(step*self.scale)
+                    margin=float(self.session.run(["logits"],feed)[0].reshape(-1)[0])+anchor-end
+                    for row,col,_ in recipe:
+                        delta[0,np.flatnonzero(ids[0]==row),col]=0.
+                    scored.append((recipe,margin))
+                pool=sorted(scored,key=lambda x:(-x[1],x[0]))[:3]
+                if not pool:
+                    break
+                measures.append({"size":size,"screened":len(scored),"best_margin":pool[0][1]})
+                if pool[0][1]>0 or size==8:
+                    finalists=pool[:2]
+                    break
+            case["promotion_beam"]={"shortlisted_coordinates":directions,"stages":measures}
+        for recipe,margin in finalists:
             m=onnx.ModelProto()
             m.CopyFrom(self.source)
             w=next(p for p in m.graph.initializer if p.name==BYTE)
             new=self.table.copy()
-            for rr,cc,dd in ((negative_row,negative_col,negative_step),(row,col,step)):
+            for rr,cc,dd in [(negative_row,negative_col,negative_step),*recipe]:
                 new[rr,cc]=int(new[rr,cc])+dd
             w.CopyFrom(onnx.numpy_helper.from_array(new,BYTE))
             after=base.copy()
@@ -85,7 +123,8 @@ class Swap:
                     after[index]=np.float32(float(base[index])+float(y[0])-old)
             order=stable_top(after,len(pairs))
             first=stable_top(base,10)
-            case["physical"].append({"promotion_byte":[row,col,step],"screened_margin":-negative_margin,
+            spec=({"promotion_byte":list(recipe[0])} if len(recipe)==1 else {"promotion_bytes":list(recipe)})
+            case["physical"].append({**spec,"screened_margin":margin,
                                      "positive_rank":int(np.flatnonzero(order==positive)[0])+1,
                                      "negative_rank":int(np.flatnonzero(order==at)[0])+1,
                                      "other_scores_changed":int(np.count_nonzero(np.delete(base!=after,[at,positive]))),
