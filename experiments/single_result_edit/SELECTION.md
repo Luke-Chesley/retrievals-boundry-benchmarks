@@ -633,3 +633,12 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_batch_repair.p
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_replacement_quality.py --cache cache --esci --out experiments/single_result_edit/esci-reranker-replacement-quality.json
 ```
+
+**Screen ranks 501–2,000 for hits that survive the actual reranker.** Across all 256 ESCI test queries in the sampled catalog, 35 had a judged Exact at E5 ranks 501–2,000, totaling **51** known misses. I scored each frozen original top-500 set and its known misses together exactly once, then tested replacing the original #500 with each Exact in turn while preserving common scores. Only **one of the 51** entered MiniLM's head: the item at **E5 rank 538** became **reranker rank 7**, adding one known Exact slot. This is counterfactual admission, not a learned first-stage change. The result defines which error to attempt repairing rather than picking a convenient first-stage crossing. [Held-out 2,000-to-500 admission sweep](esci-reranker-wide-admission.json).
+
+In the separate ESCI case where demotion admitted another Irrelevant, the closest judged Exact needed **1.548 logits** above its observed score to pass the matched #11 cutoff. No one-promotion-byte candidate worked among 6,142 bounded probes. This is one failed bounded search, not lack of a worthwhile candidate. [ESCI quality-swap attempt](esci-reranker-quality-swap.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_esci_wide_admission.py --cache cache
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --esci --edit --out experiments/single_result_edit/esci-reranker-quality-swap.json
+```

@@ -15,11 +15,29 @@ def run(o):
     from tokenizers import Tokenizer
 
     root=Path(__file__).parent
-    saved={k:iter(json.loads((root/f"wands-reranker-batch-{k}.json").read_text())["cases"])
-           for k in ("repair","pair-keyed")}
-    q,titles,_,label,_,_=data(o.cache)
-    v,d=wands_embeddings(o.cache,q,titles,o.threads)
-    held=[i for i,s in enumerate(q) if held_out(s)]
+    if o.esci:
+        if o.transport or o.partial_fallback:
+            raise ValueError("ESCI support is for independent preselection and physical swaps")
+        from run import raw_vectors, unit
+        from token_two_sided_eligibility import esci_inputs
+
+        o.model="e5"
+        cfg=json.loads(Path("models.json").read_text())["e5"]
+        q,titles,d,label,groups=esci_inputs(o,cfg)
+        held=sorted(groups["test"])
+        folder=o.cache/"models"/("e5-"+cfg["revision"][:8])
+        qtok=Tokenizer.from_file(str(folder/"tokenizer.json"))
+        qtok.enable_truncation(max_length=128)
+        qtok.enable_padding(pad_id=qtok.token_to_id("[PAD]"),pad_token="[PAD]")
+        v=unit(raw_vectors(str(folder/"model.onnx"),qtok,cfg,[q[i] for i in held],o.threads))
+        saved={"repair":iter(json.loads((root/"esci-reranker-batch-repair.json").read_text())["cases"])}
+    else:
+        saved={k:iter(json.loads((root/f"wands-reranker-batch-{k}.json").read_text())["cases"])
+               for k in ("repair","pair-keyed")}
+        q,titles,_,label,_,_=data(o.cache)
+        allq,d=wands_embeddings(o.cache,q,titles,o.threads)
+        held=[i for i,s in enumerate(q) if held_out(s)]
+        v=allq[held]
     model,tok=assets(o.cache)
     tk=Tokenizer.from_file(str(tok))
     tk.enable_truncation(max_length=TOKENS,strategy="longest_first")
@@ -63,7 +81,7 @@ def run(o):
     cases=[]
     totals=Counter()
     refitter=None
-    for i,s in zip(held,v[held]@d.T):
+    for i,s in zip(held,v@d.T):
         order=stable_top(s,500)
         if not any(label[i].get(int(j))==0 for j in order[:10]):
             continue
@@ -80,7 +98,10 @@ def run(o):
             continue
         other=set().union(*(row for j,row in enumerate(tokens) if j!=at))
         unique=bool(item_only-other)
-        rec=next(saved["repair" if unique else "pair-keyed"])
+        mode="repair" if unique else "pair-keyed"
+        if mode not in saved:
+            continue
+        rec=next(saved[mode])
         assert rec["original_rank"]==int(np.flatnonzero(h==at)[0])+1
         successful=[r for r in rec["physical"] if r["after"]>10 and r["other_scores_changed"]==0]
         if not successful:
@@ -290,6 +311,8 @@ def run(o):
             out["scope"]=f"Retrospective wording pilot on WANDS quality-swap case {o.wording_refit}: keep two nominated coordinates fixed, refit both bytes to the original and question-mark versions, then physically check the unused wordings. No new human labels."
     if wording_locked is not None:
         out["scope"]="Locked single-wording and E5-fitted two-wording doses compared on BGE candidates for the same product pairs. Same MiniLM reranker, fixed candidate IDs per query, no fitting on BGE or fresh human labels."
+    if o.esci:
+        out["scope"]=out["scope"].replace("Same nine verified WANDS","Verified held-out ESCI isolated-row").replace("WANDS","held-out ESCI").replace("with an irrelevant baseline replacement","with an irrelevant baseline replacement")
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -300,6 +323,7 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,default=Path("experiments/single_result_edit/wands-reranker-swap-opportunity.json"))
     p.add_argument("--threads",type=int,default=2)
     p.add_argument("--edit",action="store_true")
+    p.add_argument("--esci",action="store_true")
     p.add_argument("--transport",type=Path)
     p.add_argument("--wording-control",action="store_true")
     p.add_argument("--wording-refit",type=int)
