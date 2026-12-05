@@ -11,7 +11,7 @@ from scipy.special import expit, logsumexp
 from benchmark import encode
 from semantic_relevance import sample
 from wands_transfer import data, held_out, normalized_query, wands_embeddings
-from weight_edit import forward_raw, materialize, model_info
+from weight_edit import forward_raw, layer_norm_parameters, materialize, model_info
 
 # Keep the score and quantizer helpers inline: this is a different experiment
 # from per-result guard search and can be run independently.
@@ -160,6 +160,8 @@ def esci_catalog(o, cfg):
 
 
 def run(o):
+    if o.dataset != "esci" and o.model == "minilm":
+        raise ValueError("MiniLM is configured for ESCI only")
     cfg = json.loads(Path("models.json").read_text())[o.model]
     if o.dataset == "esci":
         q, docs, truth, groups = esci_catalog(o, cfg)
@@ -170,9 +172,16 @@ def run(o):
     quant_docs = unit(round_rows(docs, levels))
     f = o.cache / "models" / (o.model + "-" + cfg["revision"][:8])
     ckpt, tokenizer = f / "model.onnx", f / "tokenizer.json"
-    _, _, (gamma, beta) = model_info(ckpt)
-    raw = forward_raw(ckpt, tokenizer, cfg, q, o.threads)
-    h = (raw - beta) / gamma
+    graph, _, (gamma, beta) = model_info(ckpt,allow_zero=True)
+    gamma_name,beta_name=layer_norm_parameters(graph)
+    del graph
+    traced=bool(np.any(np.abs(gamma)<=1e-6))
+    if traced:
+        raw,h=forward_raw(ckpt,tokenizer,cfg,q,o.threads,return_normalized=True)
+        np.testing.assert_allclose(raw,h*gamma+beta,atol=2e-5,rtol=0)
+    else:
+        raw = forward_raw(ckpt, tokenizer, cfg, q, o.threads)
+        h = (raw - beta) / gamma
     if groups is not None:
         fit, valid, test = (groups[k] for k in ("fit", "val", "test"))
     else:
@@ -196,6 +205,9 @@ def run(o):
         out["catalog_size"] = len(docs)
         out["metrics"][1] = "Substitute recall@500"
         out["graded_ndcg_gains"] = {"Exact": 3, "Substitute": 1, "Complement": 0, "Irrelevant": 0}
+    if traced:
+        out["layernorm_inputs_traced_directly"]=True
+        out["near_zero_baseline_scale_coordinates"]=int(np.count_nonzero(np.abs(gamma)<=1e-6))
     if o.sparse_support:
         out["sparse_support_menu"] = o.sparse_support
     if o.objective != "listwise":
@@ -249,9 +261,9 @@ def run(o):
                   "test_top500_sets_changed": sum(set(a) != set(b) for a, b in zip(base_ranks, r))}
         if o.sparse_support:
             stored = []
-            for label, v, update in (("scale", gamma, delta[0]), ("bias", beta, delta[1])):
+            for tensor_name, v, update in ((gamma_name, gamma, delta[0]), (beta_name, beta, delta[1])):
                 physical_delta = (v + update).astype(v.dtype) - v
-                stored.extend({"tensor": "encoder.layer.11.output.LayerNorm." + ("weight" if label == "scale" else "bias"),
+                stored.extend({"tensor": tensor_name,
                                "coordinate": int(j), "stored_delta": float(physical_delta[j])}
                               for j in np.flatnonzero(physical_delta))
             assert len(stored) == count
@@ -264,7 +276,7 @@ def run(o):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cache", type=Path, default=Path("cache"))
-    p.add_argument("--model", choices=["bge", "e5"], required=True)
+    p.add_argument("--model", choices=["bge", "e5", "minilm"], required=True)
     p.add_argument("--dataset", choices=["wands", "esci"], default="wands")
     p.add_argument("--esci-fit", type=int, default=192)
     p.add_argument("--esci-val", type=int, default=64)

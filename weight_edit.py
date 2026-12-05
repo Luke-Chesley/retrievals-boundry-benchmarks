@@ -19,40 +19,64 @@ def l2(x):
     return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-12)
 
 
-def model_info(path):
+def layer_norm_parameters(model):
+    final=model.graph.node[-1]
+    if len(final.input)<=1 or not final.input[1].endswith(".output.LayerNorm.bias"):
+        raise ValueError("The terminal ONNX operation is not an output LayerNorm bias")
+    bias=final.input[1]
+    return bias[:-len("bias")]+"weight",bias
+
+
+def model_info(path, *, allow_zero=False):
     import onnx
     m = onnx.load(str(path))
     params = {p.name: p for p in m.graph.initializer}
-    targets = [onnx.numpy_helper.to_array(params[k]).copy() for k in (WEIGHT, BIAS)]
-    for k, op in ((WEIGHT, "Mul"), (BIAS, "Add")):
+    weight,bias=layer_norm_parameters(m)
+    targets = [onnx.numpy_helper.to_array(params[k]).copy() for k in (weight,bias)]
+    for k, op in ((weight, "Mul"), (bias, "Add")):
         matches = [n for n in m.graph.node if k in n.input]
         assert len(matches) == 1 and matches[0].op_type == op
-    assert min(abs(targets[0])) > 1e-6
-    assert m.graph.node[-1].input[1] == BIAS
+    if not allow_zero:
+        assert min(abs(targets[0])) > 1e-6
+    assert m.graph.node[-1].input[1] == bias
     return m, params, targets
 
 
-def forward_raw(path, tokenizer_path, config, texts, threads):
+def forward_raw(path, tokenizer_path, config, texts, threads, *, return_normalized=False):
     import onnxruntime as ort
     from tokenizers import Tokenizer
     options = ort.SessionOptions()
     options.intra_op_num_threads = threads
     options.inter_op_num_threads = 1
-    session = ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+    source=str(path)
+    if return_normalized:
+        import onnx
+        model,_,(gamma,_)=model_info(path,allow_zero=True)
+        weight,_=layer_norm_parameters(model)
+        [mul]=[n for n in model.graph.node if weight in n.input]
+        [input_name]=[name for name in mul.input if name!=weight]
+        model.graph.output.append(onnx.helper.make_tensor_value_info(input_name,onnx.TensorProto.FLOAT,[None,None,len(gamma)]))
+        source=model.SerializeToString()
+    session = ort.InferenceSession(source, sess_options=options, providers=["CPUExecutionProvider"])
     tok = Tokenizer.from_file(str(tokenizer_path))
     tok.enable_truncation(max_length=128)
     tok.enable_padding(pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
     result = []
+    normalized = []
     for i in range(0, len(texts), 40):
         batch = tok.encode_batch([config["query_prefix"] + t for t in texts[i:i + 40]])
         ids = np.asarray([b.ids for b in batch], dtype=np.int64)
         masks = np.asarray([b.attention_mask for b in batch], dtype=np.int64)
         inputs = {"input_ids": ids, "attention_mask": masks, "token_type_ids": np.zeros_like(ids)}
-        hidden = session.run(None, {i.name: inputs[i.name] for i in session.get_inputs()})[0]
-        pooled = hidden[:, 0] if config["pooling"] == "cls" else (
-            (hidden * masks[:, :, None]).sum(axis=1) / np.maximum(1, masks.sum(axis=1))[:, None])
-        result.append(pooled.astype(np.float32))
-    return np.concatenate(result)
+        outs = session.run(None, {i.name: inputs[i.name] for i in session.get_inputs()})
+        def pool(hidden):
+            return (hidden[:,0] if config["pooling"]=="cls" else
+                    (hidden*masks[:,:,None]).sum(axis=1)/np.maximum(1,masks.sum(axis=1))[:,None]).astype(np.float32)
+        result.append(pool(outs[0]))
+        if return_normalized:
+            normalized.append(pool(outs[-1]))
+    result=np.concatenate(result)
+    return (result,np.concatenate(normalized)) if return_normalized else result
 
 
 def split(calibration):
@@ -123,10 +147,10 @@ def edit_menu(gamma, beta, bundles):
 
 def materialize(path, destination, gamma, beta):
     import onnx
-    m, params, original = model_info(path)
+    m, params, original = model_info(path,allow_zero=True)
     before = hashlib.sha256(m.graph.SerializeToString()).hexdigest()
     count = 0
-    for key, new, old in zip((WEIGHT, BIAS), (gamma, beta), original):
+    for key, new, old in zip(layer_norm_parameters(m), (gamma, beta), original):
         new = np.asarray(new, dtype=old.dtype)
         count += int(np.count_nonzero(new != old))
         params[key].CopyFrom(onnx.numpy_helper.from_array(new, key))

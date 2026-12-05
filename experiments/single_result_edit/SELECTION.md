@@ -1067,3 +1067,19 @@ for r in 538 894 1004 700; do
     --explicit-siblings --probes 64 --recipes "$X/$f" --out "/tmp/esci-locked-alt-reranker-$r.json"
 done
 ```
+
+### Train sparse MiniLM weights directly on missed pairs
+
+This is a separate, actual weight update, not a candidate gate. From 512 ESCI fit queries I used 61 that supplied judged Exact misses at ranks 501–2,000 and a weaker judged competitor near the cutoff. Fifty-one supplied a cross-boundary pair for the pairwise objective. The objective prefers judged Exact misses over weaker in-set candidates and includes a small guard on Substitute candidates. I fit unrestricted final-LayerNorm updates first, ranked the coordinates by activation-scaled update magnitude, then refit on fixed supports of 8, 32 or 128 scalars. I selected settings solely on 96 validation queries and physically rewrote the chosen ONNX weights before re-encoding 256 held-out queries. I traced the normalized activation before learned scale/bias because three original MiniLM scale coordinates were near zero and division would not recover their activations.
+
+Using 8-bit index vectors, the float-trained **32-weight pairwise** edit gained **0.543 percentage points** of judged Exact recall@500 (paired query bootstrap interval **+0.147 to +0.986 points**), lost **0.258 points** of Substitute recall, and changed the top-500 sets of **all 256** held-out queries. Judged first-stage nDCG@10 was nearly flat (−0.043 points). The 128-weight quantization-aware pairwise edit gained **0.283 points** of Exact recall with a bootstrap lower bound at zero. Both validation-selected 128-weight listwise edits lost Exact recall in test. This is stronger evidence for the specific pairwise objective on this split, not a claim of final-head gain or local repair. [Pairwise weight artifact](../quantized_weight_edit/esci-minilm-8-pairwise.json) · [Listwise control](../quantized_weight_edit/esci-minilm-8-listwise.json) · [Exact stored coordinates](selection-records.json).
+
+```sh
+X=experiments/quantized_weight_edit
+for mode in pairwise listwise; do
+  PYTHONPATH=. python "$X/run.py" --cache cache --dataset esci --model minilm \
+    --esci-fit 512 --esci-val 96 --esci-test 256 --esci-offset 6750 \
+    --bits 8 --objective "$mode" --partial-guard .2 --sparse-support 8 32 128 \
+    --out "$X/esci-minilm-8-$mode.json"
+done
+```

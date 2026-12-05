@@ -25,5 +25,17 @@ class WeightLabTests(unittest.TestCase):
         np.testing.assert_allclose(deltas,[-w[1],.5*w[8]])
 
 
+    def test_terminal_layer_norm_can_be_from_a_shorter_encoder(self):
+        from types import SimpleNamespace
+        from weight_edit import layer_norm_parameters
+        final = SimpleNamespace(input=["hidden", "encoder.layer.5.output.LayerNorm.bias"])
+        network = SimpleNamespace(graph=SimpleNamespace(node=[final]))
+        self.assertEqual(layer_norm_parameters(network), ("encoder.layer.5.output.LayerNorm.weight",
+                                                          "encoder.layer.5.output.LayerNorm.bias"))
+        final.input[1] = "classifier.bias"
+        with self.assertRaises(ValueError):
+            layer_norm_parameters(network)
+
+
 if __name__ == "__main__":
     unittest.main()

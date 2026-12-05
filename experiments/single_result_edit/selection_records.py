@@ -187,6 +187,20 @@ def export():
                              "support_budget": t["chosen"]["support"], "fit_queries": a["fit_queries_with_training_lists"],
                              "validation_queries": a["validation_queries"], "heldout_queries": a["test_queries"],
                              "weights": t["stored_edits"]})
+    for artifact in ("esci-minilm-8-pairwise.json", "esci-minilm-8-listwise.json"):
+        sparse_path = ROOT.parent / "quantized_weight_edit" / artifact
+        if not sparse_path.exists():
+            continue
+        a = json.loads(sparse_path.read_text())
+        for mode, t in a["float_and_quant_fit"].items():
+            if t.get("stored_edits"):
+                retr.append({"artifact": "../quantized_weight_edit/" + artifact,
+                             "method": "fit unrestricted LayerNorm update, rank activation-scaled magnitudes, retrain fixed support, select on validation, write actual floats",
+                             "target_rule": "fit-only judged Exact misses from ranks 501–2000 with matched weaker candidates",
+                             "training": mode, "objective": a.get("objective", "listwise"),
+                             "support_budget": t["chosen"]["support"], "fit_queries": a["fit_queries_with_training_lists"],
+                             "validation_queries": a["validation_queries"], "heldout_queries": a["test_queries"],
+                             "weights": t["stored_edits"]})
     a = load("demotion.json")
     for band, t in a["methods"].items():
         if "parameter_index" in t:
