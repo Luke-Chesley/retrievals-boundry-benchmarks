@@ -306,3 +306,27 @@ PYTHONPATH=. python "$P/wands_cutoff_prune.py" --cache cache --model bge   --fit
 ```
 
 **Second-reranker result.** On the same 96 queries, MiniLM identity, unbounded and capped arms each produced **325 known Exact / 68 known Irrelevant**; BGE reranker base gave **275 / 53** per arm. Each scorer changed two unbounded heads and one capped head, but on disjoint queries between scorers. MiniLM's changes swapped a Partial for a Partial or an unjudged item for an unjudged item; BGE's two changes were both Partial-for-Partial. The two scorers disagree about which head changes, not about the lack of observed Exact or Irrelevant benefit in this cohort. These are measured comparisons with each reranker's own baseline, not a model-quality ranking or a new independent dataset. [Full paired audit and attribution](wands-bge-alt-head-audit.json).
+
+
+### Tighter interval bound for the focal edit
+
+The uniform band discards the sign of the move and treats every title as having the largest absolute coordinate. Instead, sort the frozen document axis once and divide it into 1, 4, 16 or 64 equal-population buckets (stable ties). Assign each title its bucket's coordinate minimum and maximum. For a signed query code move, use the corresponding endpoint for the score lower and upper bounds, with 1e-6 slack. The kth lower bound and kth upper bound enclose the new cutoff. A title whose lower score bound exceeds the upper cutoff is certainly in. A title whose upper score bound is below the lower cutoff is certainly out. Rescore only the remaining set at its exact coordinate and use the same deterministic tie order as the exhaustive reference.
+
+| Buckets | Median ambiguous | P90 | Maximum | Physical top-500 sets recovered |
+| ---: | ---: | ---: | ---: | ---: |
+| Uniform absolute shift (prior) | 29 | 83 | 294 | 352/352 |
+| 1 signed interval | 22 | 64 | 219 | 352/352 |
+| 4 signed intervals | 5.5 | 19 | 61 | 352/352 |
+| 16 signed intervals | 2 | 6 | 22 | 352/352 |
+| 64 signed intervals | 1 | 3 | 12 | 352/352 |
+
+At 64 buckets, 165 memberships were certified unchanged with zero observed certificate mismatches: either all ambiguous items fit in the remaining slots, or no slots remained. This is a post-selection membership audit on the same physical coordinate, not a new relevance result or a guarantee about rank order. The run still computes exhaustive baseline scores, bound arrays and a full ideal float64 reference for validation. Only the ambiguous set would need exact-coordinate score updates for membership; this does not establish a latency improvement. A useful next test would exploit sorted per-bucket score streams without rescanning the catalog, then measure end-to-end cost against exact scoring.
+
+[Interval results](wands-bge-scalar-interval-band.json)
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/wands_scalar_boundary_band.py" --cache cache --model bge \
+  --prune-report "$P/wands-bge-cutoff-prune.json" \
+  --interval-out "$P/wands-bge-scalar-interval-band.json"
+```
