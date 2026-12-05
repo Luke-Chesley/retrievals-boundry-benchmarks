@@ -1247,3 +1247,13 @@ PYTHONPATH=. python "$P/run.py" --cache cache --dataset esci --model minilm --es
   --esci-test 256 --esci-offset 6750 --bits 8 --objective pairwise --partial-guard .2 --sparse-support 8 32 128 \
   --teacher-head-audit "$X/esci-minilm-qat-head-teacher-audit.json" --out "$P/esci-minilm-8-pairwise-teacher.json"
 ```
+
+**The original 32-weight reranker gain did not transfer.** I scored all 256 fresh queries with the same stored patch and cross-encoder. The patch again increased Exact recall@500, but the served lists moved in the opposite direction: **zero known Exact entries, two Exact exits**, and **one known Irrelevant exit** across 14 changed heads. It replaced 8,791 first-stage candidates. The two splits gave **+2 and −2** known Exact head slots. That is not a consistent final relevance gain from the generalized weight update. [Full fresh-slice physical replay](esci-minilm-8-pairwise-fresh-head.json).
+
+```sh
+X=experiments/single_result_edit
+PYTHONPATH=. python "$X/esci_layernorm_head_replay.py" --cache cache \
+  --recipe experiments/quantized_weight_edit/esci-minilm-8-pairwise.json \
+  --test-offset 5500 --queries 256 --include-graded500 \
+  --out "$X/esci-minilm-8-pairwise-fresh-head.json"
+```
