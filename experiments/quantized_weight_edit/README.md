@@ -424,3 +424,27 @@ PYTHONPATH=. python "$P/esci_multilingual_joint_lp.py" --cache cache \
   --previous "$P/esci-multilingual-cutoff-lp.json" --protect-outside \
   --out "$P/esci-multilingual-joint-block-irrel-lp.json"
 ```
+
+
+### One physical weight for a Spanish case
+
+Mechanism test, not an efficacy estimate. In each locale's **fit** data, sort known Exact misses in retrieval ranks 501–560 by rank then deterministic fit-query ordinal. Try at most 16 near misses. On each one, put the target in the rank-500 slot and ask the frozen reranker whether it adds a known Exact in the top ten without adding a known Irrelevant. The tenth Spanish case passed; none of the first 16 Japanese cases passed this counterfactual. No official test query or label was used to pick a case or a weight.
+
+For Spanish case 10, the exact target's baseline margin to rank 500 was **−0.000651**. Rank the top 32 final LayerNorm scale coordinates by the magnitude of their straight-through cosine-margin derivative. For each coordinate, test the sign that increases that derivative, at eight fixed float32 doses from 0.002 to 0.16. Exact int8 candidate replay simulated **256** proposals; **58** brought the target inside 500. Rank those by known Exact and Substitute removals, known Irrelevant arrivals, candidate replacements, then smaller absolute dose and coordinate. The first physical candidate at coordinate 93 entered retrieval but did not improve known final-head grades in its matched pair comparison. The second stored edit, coordinate **356** of `encoder.layer.11.output.LayerNorm.weight`, exact delta **−0.06400001049**, moved the target **547 → 490 → 3**. It replaced 10 slots in the fitted query without removing a known Exact/Substitute or admitting a known Irrelevant. The unpatched fit-batch and isolated query had identical candidate membership but different order, so both physical arms were verified on the same isolated query batch.
+
+The sign-reversed checkpoint keeps the target out. Against the original rank-500 item, the margin moves from −0.000651 to **+0.000201** at the chosen sign and **−0.001500** when reversed. In the original two-arm rerank union the edit changed the known head from 4 Exact / 3 Irrelevant to 5 Exact / 2 Irrelevant. When including the reverse-sign control in the cross-encoder score union, it still adds an Exact and reaches final rank 3, but known Irrelevant counts are **2 in both arms**. Absolute head totals depend on the batch context, so only compare arms within the same score union.
+
+**Stronger reranker batching control.** Add the other physical proposal (coordinate 93) to one common scoring union with identity, locked edit and reverse sign. On that union all four arms had **5 known Exact / 2 Irrelevant**. The two positive proposals put the target at final rank **2**, replacing another Exact. Score each query–product pair separately to remove any dependence on its batch companions: every arm now has **4 Exact / 3 Irrelevant**, and both positive proposals put the target at final rank **3**. The target-level repair survives both controls; the original net head-grade improvement does not. The experiment also cannot distinguish coordinate 356 from 93 as the uniquely useful edit. This is why the experiment reports target identity and aggregate grade deltas separately. [All-proposal and isolated-score comparison](esci-multilingual-scalar-controls-isolated.json).
+
+Unconditionally applying the chosen edit to the 192 unrelated official Spanish test queries changed only the focal raw output dimension and its int8 code (on **182** queries); no other code and no quantizer step changed. Nonetheless **166** top-500 sets changed, with **621** replaced slots (lowest to highest focal-response quartile: **35, 98, 154, 334**). Candidate Exact was +0.084 points (paired interval **−0.018 to +0.220**), not a reliable gain. The physical edit is local in parameter space and encoded dimensions, not local in ranking behavior.
+
+[Exact selection and collateral](esci-multilingual-scalar-case.json) · [Physical sign reversal and activation quartiles](esci-multilingual-scalar-controls.json).
+
+```bash
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/esci_multilingual_scalar_case.py" --cache cache --out "$P/esci-multilingual-scalar-case.json"
+PYTHONPATH=. python "$P/esci_multilingual_scalar_controls.py" --cache cache \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-controls.json"
+PYTHONPATH=. python "$P/esci_multilingual_scalar_controls.py" --cache cache --all-proposals \
+  --locked "$P/esci-multilingual-scalar-case.json" --out "$P/esci-multilingual-scalar-controls-isolated.json"
+```
