@@ -579,3 +579,25 @@ PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportuni
 ```sh
 PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --transport-fallback experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --wording-control --out experiments/single_result_edit/wands-reranker-quality-swaps-wording-control.json
 ```
+
+**Spend a larger parameter budget only on the remaining failures.** I revisited the two Partial targets that still failed after the one-promotion-byte fallback. Keeping the demotion byte fixed, I kept twelve strong signed coordinate/dose proposals and expanded distinct supports with a width-three beam against the actual cutoff. The #22 Partial became **#5** with two promotion bytes (three edits total), while the named Irrelevant became **#13**. The #124 Partial started more than **six** logits below the needed margin; even eight promotion bytes left it **#120**. The full policy consequently achieved a known better replacement in **eight of nine** selected cases (two Exact, six Partial), without changing other pair scores under explicit routing. The larger search is only evaluated on the two previous failures, not a fresh cohort. [Physical continuation](wands-reranker-quality-swaps-stragglers.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --edit --partial-fallback experiments/single_result_edit/wands-reranker-quality-swaps.json --failed-after experiments/single_result_edit/wands-reranker-quality-swaps-partial-fallback.json --promotion-beam --out experiments/single_result_edit/wands-reranker-quality-swaps-stragglers.json
+```
+
+**Refit the pair objective, not two separate fixes.** On one of the wording failures, I kept both previously selected coordinates but swept their stored values jointly on the original and question-mark inputs. The two rows did not read across the two nominated pairs in those contexts, so I could get each target's response curve by scoring 256 singleton doses and compare the **65,536** combinations without mixing contexts in an inference batch. For the new good item to enter, it must exceed the tenth-best other item. To leave the bad item out, its score must be below both the ninth-best other item and the good item's new score. I minimized total absolute byte movement among recipes passing those inequalities on both fit versions.
+
+The chosen recipe used **zero** change to the old demotion byte and **+7** on the old promotion byte **[2396, 365]**. Physical replay moved the pair from **bad #10 / good #12** to **#11 / #10** in both fitted versions, leaving the other 498 scores exact. The refit also avoided the old recipe's regression on the already-correct exclamation version. It did not create any new gains on the other unused variants. This is a retrospective single-pair pilot with fixed coordinates, not proof that wording generalization is solved. [Joint wording grid](wands-reranker-quality-swap-wording-refit-pilot.json).
+
+```sh
+PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --wording-control --wording-refit 2 --out experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-pilot.json
+```
+
+Two additional previously observed question-mark failures narrowed the conclusion. In one, the fixed-coordinate grid found **23** compatible dose pairs; the smallest selected pair (**+2, −112**) physically fixed both fit wordings, but did not fix the three unused phrasings that still showed the error. In the other, no dose pair passed both fits anywhere in the 256 × 256 grid. Together with the pilot, **two of three** selected failures could be refit on their existing coordinates, and neither supplied evidence of independent wording generalization. [Refit case 0](wands-reranker-quality-swap-wording-refit-0.json) · [refit case 5](wands-reranker-quality-swap-wording-refit-5.json).
+
+```sh
+for i in 0 5; do
+    PYTHONPATH=. python experiments/single_result_edit/reranker_wands_swap_opportunity.py --cache cache --transport experiments/single_result_edit/wands-reranker-quality-swaps.json --wording-control --wording-refit "$i" --out "experiments/single_result_edit/wands-reranker-quality-swap-wording-refit-$i.json"
+done
+```

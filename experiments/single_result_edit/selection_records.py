@@ -375,7 +375,7 @@ def export():
                        "target_rule":"same prespecified WANDS near-cutoff demotions as the uniform cohort",
                        "tensor":"bert.embeddings.word_embeddings.weight_quantized",
                        "weights_in_stored_byte_steps":a["byte_changes"],"deployment_comparison":a["results"]})
-    for name in ("wands-reranker-quality-swaps.json","wands-reranker-quality-swaps-partial-fallback.json"):
+    for name in ("wands-reranker-quality-swaps.json","wands-reranker-quality-swaps-partial-fallback.json","wands-reranker-quality-swaps-stragglers.json"):
         if not (ROOT/name).exists():
             continue
         a=load(name)
@@ -386,7 +386,20 @@ def export():
             for t in x["physical"]:
                 rerank.append({"artifact":name,"case":i,"method":"screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
                                "target_rule":a["scope"],"tensor":"bert.embeddings.word_embeddings.weight_quantized",
-                               "weights_in_stored_byte_steps":[x["demotion_byte"],t["promotion_byte"]],"physical":t})
+                               "weights_in_stored_byte_steps":[x["demotion_byte"],*(t["promotion_bytes"] if "promotion_bytes" in t else [t["promotion_byte"]])],"physical":t})
+    for name in ("wands-reranker-quality-swap-wording-refit-pilot.json",
+                 "wands-reranker-quality-swap-wording-refit-0.json","wands-reranker-quality-swap-wording-refit-5.json"):
+        if not (ROOT/name).exists():
+            continue
+        for i,c in enumerate(load(name)["cases"]):
+            a=c.get("wording_refit",{})
+            if "selected_bytes" in a:
+                rerank.append({"artifact":name,"case":i,"method":"exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+                               "target_rule":"fixed diagnosed WANDS failure under original and question-mark wordings",
+                               "tensor":"bert.embeddings.word_embeddings.weight_quantized",
+                               "weights_in_stored_byte_steps":[v for v in a["selected_bytes"] if v[2]!=0],
+                               "zero_step_coordinates":[v[:2] for v in a["selected_bytes"] if v[2]==0],
+                               "physical_by_wording":a["cases"]})
     ablation = ROOT.parent / "activation_ablation"
     a = json.loads((ablation / "classifier.json").read_text())
     masks.append({"artifact": "../activation_ablation/classifier.json", "method": "largest absolute signed contrast times readout weight",

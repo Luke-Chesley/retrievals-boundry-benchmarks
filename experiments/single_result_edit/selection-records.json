@@ -7039,6 +7039,598 @@
           96
         ]
       ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-stragglers.json",
+      "case": 3,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 13,
+        "other_scores_changed": 0,
+        "positive_rank": 5,
+        "promotion_bytes": [
+          [
+            2012,
+            224,
+            96
+          ],
+          [
+            2102,
+            232,
+            -96
+          ]
+        ],
+        "screened_margin": 1.3919772654771805
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23068,
+          142,
+          -1
+        ],
+        [
+          2012,
+          224,
+          96
+        ],
+        [
+          2102,
+          232,
+          -96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-stragglers.json",
+      "case": 3,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": -1,
+        "negative_rank": 13,
+        "other_scores_changed": 0,
+        "positive_rank": 5,
+        "promotion_bytes": [
+          [
+            2012,
+            224,
+            96
+          ],
+          [
+            2102,
+            15,
+            96
+          ]
+        ],
+        "screened_margin": 1.3114339858293533
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          23068,
+          142,
+          -1
+        ],
+        [
+          2012,
+          224,
+          96
+        ],
+        [
+          2102,
+          15,
+          96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-stragglers.json",
+      "case": 7,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": 0,
+        "negative_rank": 22,
+        "other_scores_changed": 0,
+        "positive_rank": 120,
+        "promotion_bytes": [
+          [
+            1021,
+            25,
+            -96
+          ],
+          [
+            1021,
+            227,
+            -96
+          ],
+          [
+            1021,
+            263,
+            -96
+          ],
+          [
+            1021,
+            321,
+            -96
+          ],
+          [
+            2121,
+            54,
+            -96
+          ],
+          [
+            2121,
+            55,
+            -96
+          ],
+          [
+            2121,
+            85,
+            -96
+          ],
+          [
+            2121,
+            291,
+            96
+          ]
+        ],
+        "screened_margin": -4.2842100858688354
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          22082,
+          329,
+          1
+        ],
+        [
+          1021,
+          25,
+          -96
+        ],
+        [
+          1021,
+          227,
+          -96
+        ],
+        [
+          1021,
+          263,
+          -96
+        ],
+        [
+          1021,
+          321,
+          -96
+        ],
+        [
+          2121,
+          54,
+          -96
+        ],
+        [
+          2121,
+          55,
+          -96
+        ],
+        [
+          2121,
+          85,
+          -96
+        ],
+        [
+          2121,
+          291,
+          96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swaps-stragglers.json",
+      "case": 7,
+      "method": "screen second signed coordinate against fixed replacement cutoff, then physically combine both bytes",
+      "physical": {
+        "known_exact_delta": 0,
+        "known_irrelevant_delta": 0,
+        "negative_rank": 22,
+        "other_scores_changed": 0,
+        "positive_rank": 121,
+        "promotion_bytes": [
+          [
+            1021,
+            25,
+            -96
+          ],
+          [
+            1021,
+            204,
+            -96
+          ],
+          [
+            1021,
+            263,
+            -96
+          ],
+          [
+            1021,
+            321,
+            -96
+          ],
+          [
+            2121,
+            54,
+            -96
+          ],
+          [
+            2121,
+            55,
+            -96
+          ],
+          [
+            2121,
+            85,
+            -96
+          ],
+          [
+            2121,
+            291,
+            96
+          ]
+        ],
+        "screened_margin": -4.477575063705444
+      },
+      "target_rule": "Same nine verified WANDS near-cutoff demotions with an irrelevant baseline replacement. Choose closest judged Exact if present, otherwise closest judged Partial. Compose first successful negative byte with a screened positive byte. Apply physically measured singleton deltas only on the two selected pairs, leaving other scores fixed.",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          22082,
+          329,
+          1
+        ],
+        [
+          1021,
+          25,
+          -96
+        ],
+        [
+          1021,
+          204,
+          -96
+        ],
+        [
+          1021,
+          263,
+          -96
+        ],
+        [
+          1021,
+          321,
+          -96
+        ],
+        [
+          2121,
+          54,
+          -96
+        ],
+        [
+          2121,
+          55,
+          -96
+        ],
+        [
+          2121,
+          85,
+          -96
+        ],
+        [
+          2121,
+          291,
+          96
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-pilot.json",
+      "case": 2,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            11,
+            9
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              10,
+              11
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            10,
+            12
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            13,
+            40
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              14,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            10,
+            12
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              10,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            29,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              31,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              29,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            12,
+            13
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              14
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              12,
+              14
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          2396,
+          365,
+          7
+        ]
+      ],
+      "zero_step_coordinates": [
+        [
+          29416,
+          368
+        ]
+      ]
+    },
+    {
+      "artifact": "wands-reranker-quality-swap-wording-refit-0.json",
+      "case": 0,
+      "method": "exhaustive two-coordinate dose grid; keep only joint cutoff passes, then minimize total step",
+      "physical_by_wording": {
+        "exclamation": {
+          "baseline": [
+            8,
+            29
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              9,
+              8
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              10,
+              8
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "original": {
+          "baseline": [
+            10,
+            30
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "please": {
+          "baseline": [
+            8,
+            25
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              7,
+              10
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              6,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "question_mark": {
+          "baseline": [
+            8,
+            32
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              8,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              11,
+              9
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": true
+        },
+        "quoted": {
+          "baseline": [
+            12,
+            25
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              13,
+              12
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              12,
+              13
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        },
+        "show_me": {
+          "baseline": [
+            15,
+            28
+          ],
+          "original_recipe": {
+            "negative_positive_ranks": [
+              19,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "refit_recipe": {
+            "negative_positive_ranks": [
+              14,
+              7
+            ],
+            "other_scores_changed": 0
+          },
+          "used_for_fit": false
+        }
+      },
+      "target_rule": "fixed diagnosed WANDS failure under original and question-mark wordings",
+      "tensor": "bert.embeddings.word_embeddings.weight_quantized",
+      "weights_in_stored_byte_steps": [
+        [
+          3282,
+          134,
+          2
+        ],
+        [
+          15208,
+          157,
+          -112
+        ]
+      ],
+      "zero_step_coordinates": []
     }
   ],
   "retrieval": [

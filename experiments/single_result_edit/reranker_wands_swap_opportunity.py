@@ -57,6 +57,7 @@ def run(o):
             bge_query=encode(o.cache,o.model,cfg,q,True,64,o.threads,64,"wands-quality-swap-transport")
     cases=[]
     totals=Counter()
+    refitter=None
     for i,s in zip(held,v[held]@d.T):
         order=stable_top(s,500)
         if not any(label[i].get(int(j))==0 for j in order[:10]):
@@ -142,6 +143,19 @@ def run(o):
             if success is not None:
                 totals["fixed_successful_e5_recipes"]+=1
                 positive=options["exact"] if proof["promoted_grade"]==3 else options["partial"]
+                if o.wording_refit is not None or o.wording_refit_all:
+                    if o.wording_refit_all or len(cases)==o.wording_refit:
+                        from reranker_wands_execute_swap import Swap
+                        from reranker_wands_wording_refit import refit
+
+                        if refitter is None:
+                            refitter=Swap(model,tok,tk,o)
+                        result["wording_refit"]=refit(refitter,pairs,[at,positive],
+                                                       [proof["demotion_byte"],success["promotion_byte"]])
+                        totals["wording_refits"]+=1
+                        print(f"Completed {totals['wording_refits']} fixed-coordinate wording grids",flush=True)
+                    cases.append(result)
+                    continue
                 if o.wording_control:
                     result["wording_control"]={}
                     base_query=q[i]
@@ -229,6 +243,10 @@ def run(o):
         out["scope"]="Evaluate locked E5/MiniLM successful two-byte recipes again under BGE exact top-500 candidate lists. Same WANDS query and target products. No refit, exact-pair score routing, same MiniLM checkpoint."
         if o.wording_control:
             out["scope"]="Evaluate locked successful E5/MiniLM two-byte recipes on predeclared typography and wrapping changes, keeping original E5 candidates and ordinary matched batched baseline fixed per variant. No refit, exact-pair score routing, no new human labels."
+        if o.wording_refit_all:
+            out["scope"]="Apply the same exhaustive two-coordinate dose grid to all seven prior successful WANDS pair swaps. Fit original plus question mark, then physically evaluate unused wordings. No new human labels."
+        elif o.wording_refit is not None:
+            out["scope"]=f"Retrospective wording pilot on WANDS quality-swap case {o.wording_refit}: keep two nominated coordinates fixed, refit both bytes to the original and question-mark versions, then physically check the unused wordings. No new human labels."
     o.out.write_text(json.dumps(out,sort_keys=True,separators=(",",":"))+"\n")
     print(json.dumps(out),flush=True)
 
@@ -241,6 +259,8 @@ if __name__=="__main__":
     p.add_argument("--edit",action="store_true")
     p.add_argument("--transport",type=Path)
     p.add_argument("--wording-control",action="store_true")
+    p.add_argument("--wording-refit",type=int)
+    p.add_argument("--wording-refit-all",action="store_true")
     p.add_argument("--transport-fallback",type=Path)
     p.add_argument("--allow-known-admission",action="store_true")
     p.add_argument("--partial-fallback",type=Path)

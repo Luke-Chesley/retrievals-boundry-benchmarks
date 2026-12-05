@@ -210,3 +210,10 @@ class SingleResultEditTests(unittest.TestCase):
         self.assertEqual(bge["achieved_target_state_after_edit_on_bge"] + bge["bad_item_already_excluded_by_first_stage"], 7)
         self.assertEqual(wording["uppercase_baseline_errors_repaired"], 7)
         self.assertEqual(sum(wording.get(k + "_baseline_errors_repaired", 0) for k in ("question_mark","show_me","exclamation")), 1)
+
+    def test_joint_margin_uses_the_replacement_that_actually_sets_the_cutoff(self):
+        import numpy as np
+        from experiments.single_result_edit.reranker_wands_wording_refit import joint_head_margin
+
+        grid = joint_head_margin(np.array([1.5,2.1,3.1]),np.array([1.9,2.05,3.2]),3.0,2.0)
+        self.assertEqual((grid>0).tolist(), [[False,True,True],[False,False,True],[False,False,False]])
