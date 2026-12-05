@@ -849,3 +849,24 @@ PYTHONPATH=. python "$X/token_embedding_edit.py" --cache cache --dataset esci --
   --admission-source "$X/esci-reranker-wide-admission-bge.json" --structural-probe --require-absent-doc-token \
   --tokens 3 --shortlist 12 --cap .35 --targets-per-band 8 --out "$X/esci-downstream-selected-edit-bge-both.json"
 ```
+
+**MiniLM #894 under index rebuilds.** At 32 probes the locked 32-probe edit recovered the target in **two of three** alternate builds; at 48 it reached the head in all three (ranks 1, 1 and 2). The lower-collateral 48-probe edit reached **#1 on all three builds** at 48 probes and did not admit the target at 32. [Locked index-build replays](esci-downstream-selected-edit-minilm-894-transfer.json).
+
+**Locked wording stress.** I inherited the query's judgments for the synthetic punctuation and wrapper variants without fitting on them. The 48-probe-selected #894 edit, tested with exact retrieval here, rescued the missed target for **three of four** non-case variants (question mark, “looking for,” “please”) but not “show me.” The #1004 edit rescued **one of four** (question mark). Uppercase repeated the original result for both; the encoders use an uncased tokenizer so this is a control, not evidence for new phrasing. These are two queries and simple wrappers, not a paraphrase benchmark. [Wording replay](esci-downstream-selected-edit-minilm-wording.json).
+
+```sh
+X=experiments/single_result_edit
+for seed in 973 977 983; do
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model minilm \
+    --target-rank 894 --admission "$X/esci-reranker-wide-admission-minilm.json" \
+    --seed "$seed" --probes 32 48 64 --recipes "$X/esci-downstream-selected-edit-minilm-894-aware-32.json" \
+    "$X/esci-downstream-selected-edit-minilm-894-aware-48.json" --out "/tmp/minilm-894-transfer-$seed.json"
+done
+for r in 894 1004; do
+  recipe="$X/esci-downstream-selected-edit-minilm-894-aware-48.json"
+  if [ "$r" = 1004 ]; then recipe="$X/esci-downstream-selected-edit-minilm-deep.json"; fi
+  PYTHONPATH=. python "$X/esci_downstream_selected_ann.py" --cache cache --model minilm \
+    --target-rank "$r" --admission "$X/esci-reranker-wide-admission-minilm.json" \
+    --wording --probes 64 --recipes "$recipe" --out "/tmp/minilm-wording-$r.json"
+done
+```
