@@ -362,3 +362,12 @@ changed[250],changed[700] = changed[700],changed[250]
 assert refresh([changed,base],truth,n) == {0:400}
 assert pack(p,n) == [(0,[510,800,990],400)]
 """)
+
+    def test_actual_cutoff_competitor_is_grade_free_and_avoids_self_pair(self):
+        self.check("""
+import numpy as np
+sys.path.insert(0,"experiments/quantized_weight_edit")
+from fit_refreshed_margin_lp import cutoff_negatives
+ranks = np.asarray([list(range(501)),list(range(1000,1501))])
+assert cutoff_negatives(ranks,{0:[499,900],1:[1499,1001]}) == {0:(500,499),1:(1500,1499)}
+""")

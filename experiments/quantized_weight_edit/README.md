@@ -101,3 +101,16 @@ PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache \
 ```
 
 **Result.** Broader windows increased the observed repair supply from 10 to **134 fit pairs on 86 queries**. The refreshed winner changed one negative, and no trial changed more than three at any single step. Static chose nine stored scales at iteration one; refreshed chose eight at iteration two. Both picked 32 proposed coordinates / 0.08 L1, preserved all 221 predicted fit floors, and physically reproduced the **+0.087 percentage point** Exact gain on 128 validation queries. Held out, neither gained Exact recall on the original 256 or fresh 96 queries. Both added one known Irrelevant to each cohort's top-500 totals. Static replaced 182 original / 73 fresh slots; refreshed replaced 185 / 72. Fresh Substitute recall moved +0.037 points for both (paired interval touches zero). In this small-edit, sparsely judged regime, refreshing did not help. That does not rule out larger changes or richer annotations. [Trials, exact weights, physical results, and paired intervals](minilm-static-vs-refreshed-margin-lp.json). Full reranker replay of the locked weights on both cohorts is in progress.
+
+### Actual cutoff versus a judged proxy
+
+The same experiment adds two controls that compare the same judged misses to the actual rank-500 score, regardless of the occupant's grade. Use rank 501 only when the positive itself occupies rank 500. Keep the original judged-gradient support ordering, fit target set, 221 incumbent floors, iteration schedule and validation rule identical across all four arms. A rank-500 competitor acts as a threshold and is not a relevance label. The two earlier judged controls reproduced identically.
+
+Both cutoff arms chose the **same eight stored scales** (16 proposed coordinates and L1 0.08) in round one, before refresh. The refreshed path did explore proposals with up to 82 of 86 fit queries changing cutoff competitor, so unlike refreshed judged mining, the intervention could substantially change pair identities. Yet no such later proposal won validation. The selected cutoff edit had the same **+0.087-point** physical validation Exact gain as the judged arms with **89**, not **107–110**, validation replacements. On the original 256 and fresh 96 held-out queries it added **zero Exact and zero Substitute recall** and **no known Irrelevant**, with 173 / 73 replacements. This was less disruptive than the judged edit on the original cohort, not a relevance improvement. [Four-arm results, exact weights, and paired intervals](minilm-actual-vs-judged-cutoff-lp.json).
+
+```sh
+P=experiments/quantized_weight_edit
+PYTHONPATH=. python "$P/fit_refreshed_margin_lp.py" --cache cache --compare-cutoff \
+  --recipe "$P/esci-minilm-8-pairwise-teacher-wide-protected-scale.json" \
+  --out "$P/minilm-actual-vs-judged-cutoff-lp.json"
+```

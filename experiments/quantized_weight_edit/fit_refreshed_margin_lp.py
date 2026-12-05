@@ -40,7 +40,7 @@ def linearize(qat, raw, hidden, docs, levels, pairs):
     norm = qat.unit(rounded)
     margins, grads = [], []
     for q, pos, neg in pairs:
-        m, j = margin_gradient(rounded[q], norm[q], hidden[q], docs[pos]-docs[neg])
+        m, j = margin_gradient(rounded[q], norm[q], hidden[q], docs[pos]-docs[np.asarray(neg)])
         margins.append(m)
         grads.append(j)
     return np.concatenate(margins), np.vstack(grads)
@@ -48,6 +48,12 @@ def linearize(qat, raw, hidden, docs, levels, pairs):
 
 def pack(positives, negatives):
     return [(i, pos, negatives[i]) for i, pos in positives.items()]
+
+
+def cutoff_negatives(ranks, positives):
+    """The score threshold is not a judgment; exclude the exact target itself."""
+    return {i:tuple(int(ranks[i,499] if ranks[i,499] != pos else ranks[i,500]) for pos in row)
+            for i,row in positives.items()}
 
 
 def run(o):
@@ -87,19 +93,24 @@ def run(o):
         "methods": {}, "held_out": {},
     }
     arms = {k: {"identity": base[k]} for k in ("original","fresh")}
-    for mode in ("static", "refreshed"):
+    modes = ("static","refreshed","cutoff_static","cutoff_refreshed") if o.compare_cutoff else ("static","refreshed")
+    if o.compare_cutoff:
+        rpt["scope"] += " Cutoff controls compete against the product at rank 500 (rank 501 when a target itself sits at 500), regardless of its grade. The matched judged-pair support and target set remain fixed."
+    for mode in modes:
+        is_cutoff = mode.startswith("cutoff_")
+        initial = cutoff_negatives(rank, positives) if is_cutoff else negatives
         trials = [({"support": 0, "l1_budget": 0., "iteration": 0, **stats(base["val"])}, np.zeros_like(gamma))]
         for dim in (16, 32, 64):
             for cap in (.08, .24, .48):
                 d = np.zeros_like(gamma)
-                active = negatives
+                active = initial
                 cumulative_changes = 0
                 for step in range(1, 4):
                     current = fit+h*d
-                    if mode == "refreshed" and step > 1:
-                        fresh_rank = qat.score_ranks(current, docs, levels, 500)
-                        new_neg = refresh(fresh_rank, y["fit"], negatives)
-                        cumulative_changes += sum(active[i] != new_neg[i] for i in negatives)
+                    if mode.endswith("refreshed") and step > 1:
+                        fresh_rank = qat.score_ranks(current, docs, levels, 501 if is_cutoff else 500)
+                        new_neg = cutoff_negatives(fresh_rank, positives) if is_cutoff else refresh(fresh_rank, y["fit"], negatives)
+                        cumulative_changes += sum(active[i] != new_neg[i] for i in initial)
                         active = new_neg
                     margins, grad = linearize(qat, current, h, docs, levels, pack(positives, active))
                     # LP returns absolute displacement from the original checkpoint.
@@ -107,7 +118,7 @@ def run(o):
                     val_rank = qat.score_ranks(raw["val"]+hidden["val"]*d, docs, levels, 500)
                     trials.append(({
                         "support": dim, "l1_budget": cap, "iteration": step,
-                        "fit_negative_changes_vs_initial": sum(active[i] != negatives[i] for i in negatives),
+                        "fit_negative_changes_vs_initial": sum(active[i] != initial[i] for i in initial),
                         "fit_negative_changes_cumulative": cumulative_changes,
                         "nonzero_proposal": int(np.count_nonzero(d)),
                         **stats(val_rank),
@@ -171,5 +182,6 @@ if __name__ == "__main__":
     p.add_argument("--recipe",type=Path,required=True)
     p.add_argument("--fresh-offset",type=int,default=5500)
     p.add_argument("--fresh-queries",type=int,default=96)
+    p.add_argument("--compare-cutoff",action="store_true",help="Add static and refreshed actual-score cutoff controls")
     p.add_argument("--out",type=Path,required=True)
     run(p.parse_args())

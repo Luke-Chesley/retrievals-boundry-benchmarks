@@ -484,14 +484,18 @@ def export():
                              "target_rule":"fit-only judged Exact misses at ranks 501–650 and known incumbents at 450–500",
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
-    matched = ROOT.parent/"quantized_weight_edit"/"minilm-static-vs-refreshed-margin-lp.json"
-    if matched.exists():
+    for filename in ("minilm-static-vs-refreshed-margin-lp.json","minilm-actual-vs-judged-cutoff-lp.json"):
+        matched = ROOT.parent/"quantized_weight_edit"/filename
+        if not matched.exists():
+            continue
         a = json.loads(matched.read_text())
         for label, trial in a["methods"].items():
             if trial["stored_edits"]:
+                rule = ("versus the grade-free score at rank 500 (501 to avoid self-pairs)" if label.startswith("cutoff_")
+                        else "versus a judged weaker incumbent at ranks 250–500")
                 retr.append({"artifact":"../quantized_weight_edit/"+matched.name,
-                             "method":"fit-only matched static or refreshed judged negatives, shared gradient-selected sparse support and linearized incumbent floors, then physical validation",
-                             "target_rule":"fit-only judged Exact at baseline ranks 501–1000 versus a judged weaker incumbent at ranks 250–500",
+                             "method":"fit-only matched static or refreshed cutoff competitors, shared gradient-selected sparse support and linearized incumbent floors, then physical validation",
+                             "target_rule":"fit-only judged Exact at baseline ranks 501–1000 "+rule,
                              "arm":label,"support_budget":trial["chosen"]["support"],
                              "validation_queries":a["validation_queries"],"weights":trial["stored_edits"]})
     for name in ("wands-reranker-batch-repair.json", "wands-reranker-batch-pair-keyed.json", "esci-reranker-batch-repair.json"):
